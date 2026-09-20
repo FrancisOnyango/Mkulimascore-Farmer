@@ -41,7 +41,18 @@ export async function getAskMkulimaIntegrationStatus(): Promise<AskMkulimaIntegr
     };
   }
 
-  const token = await getAccessToken();
+  let token: string | null = null;
+  try {
+    token = await getAccessToken();
+  } catch {
+    return {
+      mode,
+      state: 'unavailable',
+      baseUrl,
+      endpoint,
+      statusText: 'Live sign-in could not be checked. Answers stay on this phone.'
+    };
+  }
   if (!token) {
     return {
       mode,

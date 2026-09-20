@@ -1,9 +1,10 @@
 import '@/lib/debug/bootstrap';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { colors } from '@/constants/theme';
+import { AppDataProvider } from '@/context/AppDataContext';
 
 type StartupBoundaryState = { error: Error | null };
 
@@ -28,17 +29,6 @@ class StartupBoundary extends React.Component<React.PropsWithChildren, StartupBo
 }
 
 export default function RootLayout() {
-  const [Provider, setProvider] = useState<React.ComponentType<{ children: React.ReactNode }> | null>(null);
-
-  useEffect(() => {
-    const handle = setTimeout(() => {
-      void import('@/context/AppDataContext')
-        .then((module) => setProvider(() => module.AppDataProvider))
-        .catch(() => undefined);
-    }, 0);
-    return () => clearTimeout(handle);
-  }, []);
-
   const stack = (
     <>
       <StatusBar style="dark" />
@@ -87,7 +77,7 @@ export default function RootLayout() {
 
   return (
     <StartupBoundary>
-      {Provider ? <Provider>{stack}</Provider> : stack}
+      <AppDataProvider>{stack}</AppDataProvider>
     </StartupBoundary>
   );
 }

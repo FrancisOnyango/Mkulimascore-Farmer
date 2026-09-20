@@ -22,7 +22,7 @@ import type {
   PersonalizedAlert
 } from '@/domain/types';
 import { FarmerAppService } from '@/application/FarmerAppService';
-import { createAskMkulimaClient, type AskActionConfirmPayload, type AskMkulimaAskOptions } from '@/lib/ai/AskMkulimaService';
+import { createAskMkulimaClient, type AskActionConfirmPayload, type AskMkulimaAskOptions, type AskMkulimaReply } from '@/lib/ai/AskMkulimaService';
 import { localizeAskText } from '@/lib/i18n/askLanguage';
 import { createFarmerApi } from '@/lib/api/ApiClient';
 import { isLiveBackend } from '@/lib/api/mode';
@@ -56,6 +56,7 @@ import {
   saveMarket,
   setMarketChangeThresholdPct,
   setSevereWeatherAlerts,
+  updateAskMkulimaMessage,
   listRequests
 } from '@/db/database';
 import { fetchLiveWeather } from '@/lib/weather/liveWeather';
@@ -104,6 +105,29 @@ interface AppData {
 const Context = createContext<AppData | null>(null);
 type AppDataState = Omit<AppData, 'refresh' | 'askMkulima' | 'confirmAskDraft' | 'confirmAskAction' | 'dismissAskDraft' | 'selectedFarmId' | 'setSelectedFarmId' | 'deleteAskMessage' | 'clearAskConversation' | 'saveLanguage' | 'saveMarketChangeThreshold' | 'saveSevereWeatherAlerts'>;
 
+async function readLocalSnapshot() {
+  const [passport, farms, enterprises, insights, records, requests, consents, financing, notifications, weather, climate, markets, alerts, settings, activity, outbox, askMessages] = await Promise.all([
+    getPassport(),
+    listFarms(),
+    listEnterprises(),
+    listInsights(),
+    listEvidence(),
+    listRequests(),
+    listConsents(),
+    listFinancing(),
+    listNotifications(),
+    listWeather(),
+    listClimate(),
+    listMarkets(),
+    listPersonalizedAlerts(),
+    getSettings(),
+    listActivity(),
+    listOutbox(),
+    listAskMkulimaMessages()
+  ]);
+  return { passport, farms, enterprises, insights, records, requests, consents, financing, notifications, weather, climate, markets, alerts, settings, activity, outbox, askMessages };
+}
+
 export function AppDataProvider({ children }: { children: React.ReactNode }) {
   const [data, setData] = useState<AppDataState>({
     ready: false,
@@ -139,6 +163,17 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     setData((current) => ({ ...current, refreshing: true, refreshError: null }));
     try {
       await initDb();
+      const local = await readLocalSnapshot();
+      setData((current) => ({
+        ...current,
+        ...local,
+        ready: true,
+        refreshing: true,
+        refreshError: null,
+        lastUpdatedAt: new Date()
+      }));
+      if (local.passport?.msid) void setStoredMsid(local.passport.msid);
+
       let offline = false;
       let synced = false;
       try {
@@ -161,8 +196,8 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         // Local SQLite data remains usable when network status or sync is unavailable.
         offline = true;
       }
-      const farmSnapshot = await listFarms();
-      const settingsSnapshot = await getSettings();
+      const farmSnapshot = local.farms;
+      const settingsSnapshot = local.settings;
       const allowLiveFetch = !offline && !settingsSnapshot.lowDataMode;
       if (allowLiveFetch) {
         await Promise.all(farmSnapshot.filter((farm) => farm.latitude != null && farm.longitude != null).map(async (farm) => {
@@ -182,56 +217,26 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         })
         : { status: 'cached' as const, sourceLabel: 'Saved market reference', markets: [] };
       await Promise.all(marketResult.markets.map((market) => saveMarket(market)));
-      const [passport, farms, enterprises, insights, records, requests, consents, financing, notifications, weather, climate, markets, alerts, settings, activity, outbox, askMessages] = await Promise.all([
-        getPassport(),
-        listFarms(),
-        listEnterprises(),
-        listInsights(),
-        listEvidence(),
-        listRequests(),
-        listConsents(),
-        listFinancing(),
-        listNotifications(),
-        listWeather(),
-        listClimate(),
-        listMarkets(),
-        listPersonalizedAlerts(),
-        getSettings(),
-        listActivity(),
-        listOutbox(),
-        listAskMkulimaMessages()
-      ]);
-      if (passport?.msid) await setStoredMsid(passport.msid);
+      const latest = await readLocalSnapshot();
+      if (latest.passport?.msid) void setStoredMsid(latest.passport.msid);
       setData((current) => ({
+        ...current,
+        ...latest,
         ready: true,
         refreshing: false,
         refreshError: null,
         offline,
         lastUpdatedAt: new Date(),
         lastSyncAt: synced ? new Date() : current.lastSyncAt,
-        passport,
-        farms,
-        enterprises,
-        insights,
-        records,
-        requests,
-        consents,
-        financing,
-        notifications,
-        weather,
-        climate,
-        markets: markets.map((market) => market.dataStatus ? market : { ...market, dataStatus: marketResult.status === 'unavailable' ? 'cached' : marketResult.status, sourceLabel: marketResult.sourceLabel }),
-        alerts,
-        settings,
-        activity,
-        outbox,
-        askMessages
+        markets: latest.markets.map((market) => market.dataStatus ? market : { ...market, dataStatus: marketResult.status === 'unavailable' ? 'cached' : marketResult.status, sourceLabel: marketResult.sourceLabel })
       }));
-    } catch (error) {
+    } catch {
       setData((current) => ({
         ...current,
+        ready: true,
         refreshing: false,
-        refreshError: 'We could not refresh your data. Check your connection and try again.'
+        offline: true,
+        refreshError: 'Your saved farm book could not be opened. Try refreshing before asking about this farm.'
       }));
     } finally {
       refreshInFlight.current = false;
@@ -243,9 +248,10 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     if (!trimmed) return;
     await initDb();
     const farmerMessage = await addAskMkulimaMessage({ role: 'farmer', text: trimmed });
+    setData((current) => ({ ...current, askMessages: [...current.askMessages, farmerMessage] }));
     const farmId = options?.farmId ?? selectedFarmId;
     const farm = data.farms.find((item) => item.id === farmId) ?? data.farms[0];
-    const extras = await listFarmerPlaces();
+    const extras = await listFarmerPlaces().catch(() => []);
     const places = listNearbyPlaces({
       farm,
       enterprises: data.enterprises.filter((item) => !farm || item.farmId === farm.id),
@@ -271,21 +277,39 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       activity: data.activity,
       places
     };
+    let assistantMessage: AskMkulimaMessage | null = null;
     try {
+      const persistReply = async (reply: AskMkulimaReply) => {
+        if (!assistantMessage) {
+          assistantMessage = await addAskMkulimaMessage({ role: 'assistant', text: reply.text, metadata: reply.metadata });
+          const created = assistantMessage;
+          setData((current) => ({ ...current, askMessages: [...current.askMessages, created] }));
+          return;
+        }
+        await updateAskMkulimaMessage(assistantMessage.id, { text: reply.text, metadata: reply.metadata });
+        const updated = { ...assistantMessage, text: reply.text, metadata: reply.metadata };
+        assistantMessage = updated;
+        setData((current) => ({
+          ...current,
+          askMessages: current.askMessages.map((item) => item.id === updated.id ? updated : item)
+        }));
+      };
       const reply = await createAskMkulimaClient().ask(
         trimmed,
         { ...snapshot, language: data.settings.language },
         [...data.askMessages, farmerMessage],
-        { imageDataUrl: options?.imageDataUrl, attachmentId: options?.attachmentId }
+        { imageDataUrl: options?.imageDataUrl, attachmentId: options?.attachmentId, onLocalDraft: persistReply }
       );
-      await addAskMkulimaMessage({ role: 'assistant', text: reply.text, metadata: reply.metadata });
-      await refresh();
+      await persistReply(reply);
     } catch (error) {
+      // Once a grounded local brief exists, keep it even if live enrichment fails.
+      if (assistantMessage) return;
       // Do not leave an unanswered farmer message that would be duplicated by Retry.
       await deleteAskMkulimaMessage(farmerMessage.id);
+      setData((current) => ({ ...current, askMessages: current.askMessages.filter((item) => item.id !== farmerMessage.id) }));
       throw error;
     }
-  }, [data.activity, data.alerts, data.askMessages, data.climate, data.consents, data.enterprises, data.farms, data.financing, data.insights, data.markets, data.outbox, data.passport, data.records, data.requests, data.settings.language, data.weather, refresh, selectedFarmId]);
+  }, [data.activity, data.alerts, data.askMessages, data.climate, data.consents, data.enterprises, data.farms, data.financing, data.insights, data.markets, data.outbox, data.passport, data.records, data.requests, data.settings.language, data.weather, selectedFarmId]);
 
   const confirmAskAction = useCallback(async (card: { type: string; label: string }, options?: { farmId?: string; question?: string }) => {
     await initDb();

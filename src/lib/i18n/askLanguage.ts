@@ -121,7 +121,7 @@ export const ASK_UI = {
     saveDraft: 'Save to records',
     notNow: 'Not now',
     retry: 'Try again',
-    typing: 'Looking at your farm book…',
+    typing: 'Checking live sources…',
     opening: 'Opening…',
     live: 'Live · your farm records',
     phoneSignIn: 'On this phone · sign in for live',
@@ -139,7 +139,15 @@ export const ASK_UI = {
     listen: 'Listen',
     stopListen: 'Stop',
     confirmAction: 'Confirm provisional',
-    photoPrompt: 'What do you see on these leaves or animals?'
+    photoPrompt: 'What do you see on these leaves or animals?',
+    decisionBrief: 'Farm decision brief',
+    whyThisFits: 'Why this fits your farm',
+    nextSteps: 'Next best steps',
+    confidence: 'Confidence',
+    farmContext: 'Farm context',
+    generalContext: 'General agriculture mode',
+    recordsReady: 'saved records',
+    refreshFarmBook: 'Refresh farm book'
   },
   sw: {
     title: 'Uliza Mkulima',
@@ -152,7 +160,7 @@ export const ASK_UI = {
     saveDraft: 'Hifadhi kwenye kumbukumbu',
     notNow: 'Sio sasa',
     retry: 'Jaribu tena',
-    typing: 'Naangalia kumbukumbu za shamba…',
+    typing: 'Naangalia vyanzo vya moja kwa moja…',
     opening: 'Inafungua…',
     live: 'Moja kwa moja · kumbukumbu za shamba',
     phoneSignIn: 'Simu hii · ingia kwa moja kwa moja',
@@ -170,6 +178,14 @@ export const ASK_UI = {
     listen: 'Sikiliza',
     stopListen: 'Simama',
     confirmAction: 'Thibitisha kwa muda',
-    photoPrompt: 'Unaona nini kwenye majani au mifugo?'
+    photoPrompt: 'Unaona nini kwenye majani au mifugo?',
+    decisionBrief: 'Muhtasari wa uamuzi wa shamba',
+    whyThisFits: 'Kwa nini inafaa shamba lako',
+    nextSteps: 'Hatua bora zinazofuata',
+    confidence: 'Uhakika',
+    farmContext: 'Muktadha wa shamba',
+    generalContext: 'Hali ya kilimo kwa ujumla',
+    recordsReady: 'rekodi zilizohifadhiwa',
+    refreshFarmBook: 'Fungua tena kumbukumbu'
   }
 } as const;

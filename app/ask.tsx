@@ -89,11 +89,18 @@ export default function AskMkulima() {
     insights,
     outbox,
     offline,
-    ready
+    ready,
+    refreshError,
+    refresh
   } = useAppData();
   const ui = ASK_UI[settings.language];
   const { screenPad, narrow } = useMobileLayout();
   const insets = useSafeAreaInsets();
+  const currentFarm = farms.find((farm) => farm.id === params.farmId) ?? farms[0];
+  const currentEnterprise = enterprises.find((enterprise) => enterprise.farmId === currentFarm?.id && enterprise.primary)
+    ?? enterprises.find((enterprise) => enterprise.farmId === currentFarm?.id)
+    ?? enterprises[0];
+  const farmRecordCount = records.filter((record) => !currentFarm || record.associatedFarmId === currentFarm.id).length;
   const starters = useMemo(() => {
     const fromScreen = startersForScreen(screen, settings.language);
     if (fromScreen.length) return fromScreen;
@@ -265,6 +272,31 @@ export default function AskMkulima() {
               <BrandMark size={narrow ? 48 : 56} />
               <Text style={styles.emptyTitle}>{ui.emptyTitle}</Text>
               <Text style={styles.emptyBody}>{ui.emptyBody}</Text>
+              <View style={styles.contextPanel}>
+                <View style={styles.contextHeading}>
+                  <Ionicons name="sparkles-outline" size={16} color={colors.brand} />
+                  <Text style={styles.contextEyebrow}>{ui.farmContext}</Text>
+                </View>
+                <Text style={styles.contextName} numberOfLines={1}>{currentFarm?.name ?? ui.generalContext}</Text>
+                <View style={styles.contextSignals}>
+                  {currentFarm ? (
+                    <View style={styles.contextSignal}>
+                      <Ionicons name="location-outline" size={14} color={colors.success} />
+                      <Text style={styles.contextSignalText} numberOfLines={1}>{currentFarm.location}</Text>
+                    </View>
+                  ) : null}
+                  {currentEnterprise ? (
+                    <View style={styles.contextSignal}>
+                      <Ionicons name="leaf-outline" size={14} color={colors.success} />
+                      <Text style={styles.contextSignalText} numberOfLines={1}>{currentEnterprise.name}</Text>
+                    </View>
+                  ) : null}
+                  <View style={styles.contextSignal}>
+                    <Ionicons name="document-text-outline" size={14} color={colors.info} />
+                    <Text style={styles.contextSignalText}>{farmRecordCount} {ui.recordsReady}</Text>
+                  </View>
+                </View>
+              </View>
               <View style={styles.starters}>
                 {starters.map((starter) => (
                   <Pressable key={starter} onPress={() => void send(starter)} disabled={sending} accessibilityRole="button" accessibilityLabel={`Ask: ${starter}`} style={styles.starter}>
@@ -308,6 +340,15 @@ export default function AskMkulima() {
             <Text style={styles.errorText}>{error}</Text>
             <Pressable onPress={() => void send(failedQuestion)} disabled={!failedQuestion || sending} style={styles.retry}>
               <Text style={styles.retryText}>{ui.retry}</Text>
+            </Pressable>
+          </View>
+        ) : null}
+
+        {refreshError && !error ? (
+          <View style={[styles.errorRow, { marginHorizontal: screenPad }]}>
+            <Text style={styles.errorText}>{refreshError}</Text>
+            <Pressable onPress={() => void refresh()} style={styles.retry} accessibilityRole="button">
+              <Text style={styles.retryText}>{ui.refreshFarmBook}</Text>
             </Pressable>
           </View>
         ) : null}
@@ -395,12 +436,44 @@ function MessageBubble({
 
   const sources = message.metadata?.sources ?? [];
   const localOnly = message.metadata?.localOnly;
+  const basis = message.metadata?.basis ?? [];
+  const recommendations = message.metadata?.recommendations ?? [];
+  const confidence = message.metadata?.confidence;
 
   return (
     <View style={styles.assistantRow}>
       <BrandMark size={28} />
       <View style={[styles.bubble, styles.assistantBubble]}>
+        <View style={styles.briefHeader}>
+          <View style={styles.briefTitleRow}>
+            <Ionicons name="sparkles-outline" size={15} color={colors.brand} />
+            <Text style={styles.briefTitle}>{ui.decisionBrief}</Text>
+          </View>
+          {confidence ? <Text style={styles.confidence}>{ui.confidence}: {confidence}</Text> : null}
+        </View>
         <Text style={styles.assistantText}>{message.text}</Text>
+        {basis.length ? (
+          <View style={styles.briefSection}>
+            <Text style={styles.briefSectionTitle}>{ui.whyThisFits}</Text>
+            {basis.slice(0, 3).map((item) => (
+              <View key={`${message.id}-basis-${item}`} style={styles.briefLine}>
+                <View style={styles.briefDot} />
+                <Text style={styles.briefLineText}>{item}</Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
+        {recommendations.length ? (
+          <View style={styles.briefSection}>
+            <Text style={styles.briefSectionTitle}>{ui.nextSteps}</Text>
+            {recommendations.slice(0, 3).map((item) => (
+              <View key={`${message.id}-step-${item}`} style={styles.briefLine}>
+                <Ionicons name="arrow-forward-circle-outline" size={16} color={colors.success} />
+                <Text style={styles.briefLineText}>{item}</Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
         <Pressable onPress={onSpeak} accessibilityRole="button" accessibilityLabel={speaking ? ui.stopListen : ui.listen} style={styles.speakBtn}>
           <Ionicons name={speaking ? 'stop-circle-outline' : 'volume-medium-outline'} size={16} color={colors.brand} />
           <Text style={styles.speakText}>{speaking ? ui.stopListen : ui.listen}</Text>
@@ -498,6 +571,22 @@ const styles = StyleSheet.create({
   empty: { alignItems: 'center', paddingTop: spacing.xxl, paddingHorizontal: spacing.sm },
   emptyTitle: { color: colors.ink, fontSize: 20, fontWeight: '800', marginTop: spacing.lg },
   emptyBody: { color: colors.muted, fontSize: 14, lineHeight: 21, textAlign: 'center', marginTop: spacing.sm, maxWidth: 320 },
+  contextPanel: {
+    width: '100%',
+    maxWidth: 420,
+    marginTop: spacing.lg,
+    padding: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.surface
+  },
+  contextHeading: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  contextEyebrow: { color: colors.brand, fontSize: 11, fontWeight: '800', textTransform: 'uppercase' },
+  contextName: { color: colors.ink, fontSize: 16, fontWeight: '800', marginTop: spacing.sm },
+  contextSignals: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.sm },
+  contextSignal: { flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '100%' },
+  contextSignalText: { color: colors.muted, fontSize: 12, fontWeight: '700', flexShrink: 1 },
   starters: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.sm, marginTop: spacing.lg },
   starter: {
     minHeight: 38,
@@ -515,7 +604,16 @@ const styles = StyleSheet.create({
   farmerText: { color: '#fff', fontSize: 15, lineHeight: 22 },
   assistantRow: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, maxWidth: '96%' },
   assistantBubble: { flexShrink: 1, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderBottomLeftRadius: 6 },
+  briefHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, marginBottom: spacing.sm },
+  briefTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 5, flexShrink: 1 },
+  briefTitle: { color: colors.brandDark, fontSize: 12, fontWeight: '900', textTransform: 'uppercase', flexShrink: 1 },
+  confidence: { color: colors.success, fontSize: 10, fontWeight: '800', textTransform: 'capitalize' },
   assistantText: { color: colors.text, fontSize: 15, lineHeight: 22 },
+  briefSection: { marginTop: spacing.md, gap: 6 },
+  briefSectionTitle: { color: colors.ink, fontSize: 12, fontWeight: '800' },
+  briefLine: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+  briefDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.info, marginTop: 6 },
+  briefLineText: { flex: 1, color: colors.muted, fontSize: 12, lineHeight: 18 },
   speakBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: spacing.sm },
   speakText: { color: colors.brand, fontWeight: '800', fontSize: 12 },
   fromPhone: { color: colors.faint, fontSize: 11, fontWeight: '700', marginTop: spacing.sm },

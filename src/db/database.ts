@@ -844,6 +844,16 @@ export async function addAskMkulimaMessage(input: Omit<AskMkulimaMessage, 'id' |
   return message;
 }
 
+export async function updateAskMkulimaMessage(id: string, input: Pick<AskMkulimaMessage, 'text' | 'metadata'>) {
+  const db = await getDb();
+  await db.runAsync(
+    'UPDATE ask_mkulima_messages SET text = ?, metadata = ? WHERE id = ?',
+    input.text,
+    input.metadata ? JSON.stringify(input.metadata) : null,
+    id
+  );
+}
+
 export async function deleteAskMkulimaMessage(id: string) {
   const db = await getDb();
   await db.runAsync('DELETE FROM ask_mkulima_messages WHERE id = ?', id);

@@ -26,6 +26,7 @@ export interface AskMkulimaReply {
 export type AskMkulimaAskOptions = {
   imageDataUrl?: string;
   attachmentId?: string;
+  onLocalDraft?: (reply: AskMkulimaReply) => void | Promise<void>;
 };
 
 export type AskActionConfirmPayload = {
@@ -782,6 +783,7 @@ function makeReply(answer: string, intent: AskMkulimaIntent, recommendations: st
       latencyMs: 0,
       risk: extras?.risk,
       draft,
+      basis: sources.slice(0, 3).map((item) => localizeAskText(item.label, language)),
       actionCards: extras?.actionCards,
       requiresConfirmation: extras?.requiresConfirmation
     }
@@ -902,7 +904,13 @@ class ProductionAskMkulimaClient implements AskMkulimaClient {
     const hasImage = Boolean(options?.imageDataUrl || options?.attachmentId);
     const draft = await this.fallback.ask(question, context, history, options);
     if (!hasImage && (draft.metadata.risk === 'high' || draft.metadata.draft || draft.metadata.intent === 'draft')) return draft;
-    const token = await getAccessToken();
+    await options?.onLocalDraft?.(draft);
+    let token: string | null = null;
+    try {
+      token = await getAccessToken();
+    } catch {
+      return draft;
+    }
     const endpoint = getAskMkulimaEndpoint(this.baseUrl);
     if (!token || !endpoint) return draft;
 
@@ -980,7 +988,7 @@ class ProductionAskMkulimaClient implements AskMkulimaClient {
           sources: payload.metadata?.sources?.length ? payload.metadata.sources : draft.metadata.sources,
           recommendations: payload.metadata?.recommendations?.length ? payload.metadata.recommendations : draft.metadata.recommendations,
           actionCards: payload.metadata?.actionCards ?? [],
-          basis: payload.metadata?.basis,
+          basis: payload.metadata?.basis?.length ? payload.metadata.basis : draft.metadata.basis,
           toolsUsed: payload.metadata?.toolsUsed,
           orchestrator: payload.metadata?.orchestrator,
           localOnly: payload.metadata?.localOnly ?? false,

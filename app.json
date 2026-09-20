@@ -5,15 +5,11 @@
     "version": "0.1.6",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "splash": {
-      "image": "./assets/icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#F2EEF6"
-    },
     "scheme": "mkulima",
     "userInterfaceStyle": "light",
     "android": {
       "package": "com.mkulimascore.farmer",
+      "versionCode": 7,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#F2EEF6"
@@ -32,6 +28,7 @@
     },
     "ios": {
       "bundleIdentifier": "com.mkulimascore.farmer",
+      "buildNumber": "7",
       "supportsTablet": true,
       "requireFullScreen": false
     },
@@ -56,7 +53,17 @@
           "photosPermission": "Mkulima uses photos only when you choose to attach a farm record."
         }
       ],
-      "expo-document-picker"
+      "expo-document-picker",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/icon.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "backgroundColor": "#F2EEF6"
+        }
+      ]
     ],
     "extra": {
       "appRole": "farmer"
