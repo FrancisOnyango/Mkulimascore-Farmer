@@ -475,3 +475,57 @@ export interface OutboxItem {
   createdAt: string;
   updatedAt: string;
 }
+
+/** Soil intelligence profile for a farm — may be model-derived or lab-tested. §6.2 */
+export interface SoilProfile {
+  id: string;
+  farmId: string;
+  estimatedPh?: number | null;
+  phClass?: 'strongly_acidic' | 'moderately_acidic' | 'slightly_acidic' | 'neutral' | 'slightly_alkaline' | 'moderately_alkaline' | null;
+  estimatedTexture?: string | null;
+  textureClass?: 'sandy' | 'sandy_loam' | 'loam' | 'silt_loam' | 'clay_loam' | 'clay' | null;
+  estimatedOrganicCarbonPct?: number | null;
+  estimatedNitrogenPct?: number | null;
+  estimatedBulkDensityGcm3?: number | null;
+  drainageClass?: 'poor' | 'moderate' | 'good' | 'excessive' | null;
+  depthCm?: number | null;
+  slopeClass?: 'flat' | 'gentle' | 'moderate' | 'steep' | null;
+  erosionRisk?: 'low' | 'moderate' | 'high' | null;
+  source: 'SOILGRIDS' | 'LABORATORY_TEST' | 'FIELD_OBSERVATION';
+  spatialResolutionM?: number | null;
+  measurementType: 'MODELLED_ESTIMATE' | 'LABORATORY_TEST' | 'FIELD_OBSERVATION';
+  confidence: 'high' | 'moderate' | 'low';
+  limitations: string[];
+  datasetVersion?: string | null;
+  generatedAt: string;
+  validUntil?: string | null;
+  labTestDate?: string | null;
+  advisorySummary?: string | null;
+  advisoryAction?: string | null;
+}
+
+/** Crop condition indicator derived from satellite observations or models. §6.3 */
+export interface CropIndicator {
+  id: string;
+  farmId: string;
+  enterpriseId?: string | null;
+  cropName?: string | null;
+  currentStage?: string | null;
+  stageLabel: string;
+  conditionLabel: string;
+  conditionClass: 'stable' | 'improving' | 'stress_possible' | 'stress_likely' | 'unknown';
+  vegetationIndex?: number | null;
+  referenceIndex?: number | null;
+  seasonTimeline?: { week: string; value: number; referenceValue?: number | null }[];
+  recommendedAction: string;
+  watchList: string[];
+  source: 'SENTINEL2' | 'LANDSAT' | 'MODIS' | 'MODEL';
+  spatialResolutionM?: number | null;
+  measurementType: 'SATELLITE_DERIVED' | 'MODELLED_ESTIMATE';
+  confidence: 'high' | 'moderate' | 'low';
+  limitations: string[];
+  observationDate?: string | null;
+  cloudCoverage?: number | null;
+  updatedAt: string;
+  validUntil?: string | null;
+}

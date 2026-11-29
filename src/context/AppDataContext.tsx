@@ -7,6 +7,7 @@ import type {
   AppSettings,
   AskMkulimaMessage,
   ConsentGrant,
+  CropIndicator,
   Enterprise,
   EvidenceRecord,
   FarmerNotification,
@@ -19,7 +20,8 @@ import type {
   MarketSignal,
   OutboxItem,
   Passport,
-  PersonalizedAlert
+  PersonalizedAlert,
+  SoilProfile
 } from '@/domain/types';
 import { FarmerAppService } from '@/application/FarmerAppService';
 import { createAskMkulimaClient, type AskActionConfirmPayload, type AskMkulimaAskOptions, type AskMkulimaReply } from '@/lib/ai/AskMkulimaService';
@@ -38,6 +40,7 @@ import {
   initDb,
   listActivity,
   listConsents,
+  listCropIndicators,
   listEnterprises,
   listEvidence,
   listFinancing,
@@ -50,6 +53,7 @@ import {
   listNotifications,
   listOutbox,
   listPersonalizedAlerts,
+  listSoilProfiles,
   listWeather,
   listFarmerPlaces,
   saveWeather,
@@ -84,6 +88,8 @@ interface AppData {
   climate: ClimateSignal[];
   markets: MarketSignal[];
   alerts: PersonalizedAlert[];
+  soilProfiles: SoilProfile[];
+  cropIndicators: CropIndicator[];
   settings: AppSettings;
   activity: ActivityItem[];
   outbox: OutboxItem[];
@@ -106,7 +112,7 @@ const Context = createContext<AppData | null>(null);
 type AppDataState = Omit<AppData, 'refresh' | 'askMkulima' | 'confirmAskDraft' | 'confirmAskAction' | 'dismissAskDraft' | 'selectedFarmId' | 'setSelectedFarmId' | 'deleteAskMessage' | 'clearAskConversation' | 'saveLanguage' | 'saveMarketChangeThreshold' | 'saveSevereWeatherAlerts'>;
 
 async function readLocalSnapshot() {
-  const [passport, farms, enterprises, insights, records, requests, consents, financing, notifications, weather, climate, markets, alerts, settings, activity, outbox, askMessages] = await Promise.all([
+  const [passport, farms, enterprises, insights, records, requests, consents, financing, notifications, weather, climate, markets, alerts, soilProfiles, cropIndicators, settings, activity, outbox, askMessages] = await Promise.all([
     getPassport(),
     listFarms(),
     listEnterprises(),
@@ -120,12 +126,14 @@ async function readLocalSnapshot() {
     listClimate(),
     listMarkets(),
     listPersonalizedAlerts(),
+    listSoilProfiles(),
+    listCropIndicators(),
     getSettings(),
     listActivity(),
     listOutbox(),
     listAskMkulimaMessages()
   ]);
-  return { passport, farms, enterprises, insights, records, requests, consents, financing, notifications, weather, climate, markets, alerts, settings, activity, outbox, askMessages };
+  return { passport, farms, enterprises, insights, records, requests, consents, financing, notifications, weather, climate, markets, alerts, soilProfiles, cropIndicators, settings, activity, outbox, askMessages };
 }
 
 export function AppDataProvider({ children }: { children: React.ReactNode }) {
@@ -149,6 +157,8 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     climate: [],
     markets: [],
     alerts: [],
+    soilProfiles: [],
+    cropIndicators: [],
     settings: { lowDataMode: false, language: 'en', marketChangeThresholdPct: 2, severeWeatherAlerts: true },
     activity: [],
     outbox: [],

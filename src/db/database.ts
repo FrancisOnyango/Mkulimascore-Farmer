@@ -7,6 +7,7 @@ import type {
   ConsentGrant,
   CostSubmission,
   CorrectionSubmission,
+  CropIndicator,
   Enterprise,
   EvidenceRecord,
   FarmerMarketNote,
@@ -28,6 +29,7 @@ import type {
   SaleSubmission,
   SessionKind,
   SessionState,
+  SoilProfile,
   ProductionSubmission
 } from '@/domain/types';
 import type { AgriculturalPlace } from '@/domain/places';
@@ -181,6 +183,7 @@ export async function initDb() {
   await migrateOutboxContract(db);
   await migrateAskMkulimaMessages(db);
   await migratePlaces(db);
+  await migrateSoilAndCrop(db);
 
   const seed = await db.getFirstAsync<{ value: string }>('SELECT value FROM app_metadata WHERE key = ?', ['seeded']);
   if (!seed) {
@@ -225,6 +228,24 @@ async function migratePlaces(db: SQLite.SQLiteDatabase) {
   await db.execAsync(`
     CREATE TABLE IF NOT EXISTS places (
       id TEXT PRIMARY KEY NOT NULL,
+      data TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+  `);
+}
+
+async function migrateSoilAndCrop(db: SQLite.SQLiteDatabase) {
+  await db.execAsync(`
+    CREATE TABLE IF NOT EXISTS soil_profiles (
+      id TEXT PRIMARY KEY NOT NULL,
+      farm_id TEXT NOT NULL,
+      data TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS crop_indicators (
+      id TEXT PRIMARY KEY NOT NULL,
+      farm_id TEXT NOT NULL,
+      enterprise_id TEXT,
       data TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
@@ -749,6 +770,130 @@ async function seedDemoData(db: SQLite.SQLiteDatabase) {
   for (const item of activity) {
     await db.runAsync('INSERT OR REPLACE INTO activity (id, data, occurred_at) VALUES (?, ?, ?)', item.id, JSON.stringify(item), item.occurredAt);
   }
+
+  const soilProfiles: SoilProfile[] = [
+    {
+      id: 'soil-home',
+      farmId: 'farm-home',
+      estimatedPh: 5.4,
+      phClass: 'moderately_acidic',
+      estimatedTexture: 'Clay loam',
+      textureClass: 'clay_loam',
+      estimatedOrganicCarbonPct: 2.1,
+      estimatedNitrogenPct: 0.19,
+      estimatedBulkDensityGcm3: 1.22,
+      drainageClass: 'moderate',
+      depthCm: 110,
+      slopeClass: 'gentle',
+      erosionRisk: 'low',
+      source: 'SOILGRIDS',
+      spatialResolutionM: 250,
+      measurementType: 'MODELLED_ESTIMATE',
+      confidence: 'moderate',
+      limitations: [
+        'Modelled estimate — not a laboratory measurement.',
+        'Farm is smaller than the 250 m source grid cell.',
+        'Consider a soil test before making fertilizer or amendment decisions.'
+      ],
+      datasetVersion: 'SoilGrids v2.0',
+      generatedAt: '2026-08-20T06:00:00Z',
+      validUntil: '2027-08-20T06:00:00Z',
+      labTestDate: null,
+      advisorySummary: 'Soil may be moderately acidic. Organic carbon is adequate.',
+      advisoryAction: 'Consider a laboratory soil test before applying lime or fertilizer.'
+    }
+  ];
+  for (const item of soilProfiles) {
+    await db.runAsync(
+      'INSERT OR REPLACE INTO soil_profiles (id, farm_id, data, updated_at) VALUES (?, ?, ?, ?)',
+      item.id, item.farmId, JSON.stringify(item), item.generatedAt
+    );
+  }
+
+  const cropIndicators: CropIndicator[] = [
+    {
+      id: 'crop-maize-home',
+      farmId: 'farm-home',
+      enterpriseId: 'ent-maize',
+      cropName: 'Maize',
+      currentStage: 'Vegetative growth',
+      stageLabel: 'Vegetative growth · week 6',
+      conditionLabel: 'Stable',
+      conditionClass: 'stable',
+      vegetationIndex: 0.61,
+      referenceIndex: 0.58,
+      seasonTimeline: [
+        { week: 'W1', value: 0.18, referenceValue: 0.20 },
+        { week: 'W2', value: 0.29, referenceValue: 0.28 },
+        { week: 'W3', value: 0.42, referenceValue: 0.40 },
+        { week: 'W4', value: 0.51, referenceValue: 0.49 },
+        { week: 'W5', value: 0.57, referenceValue: 0.54 },
+        { week: 'W6', value: 0.61, referenceValue: 0.58 }
+      ],
+      recommendedAction: 'Continue routine monitoring. No intervention needed this week.',
+      watchList: [
+        'Inspect crop for leaf discolouration or pest damage.',
+        'Check soil moisture if rainfall is delayed more than 10 days.'
+      ],
+      source: 'SENTINEL2',
+      spatialResolutionM: 10,
+      measurementType: 'SATELLITE_DERIVED',
+      confidence: 'moderate',
+      limitations: [
+        'Satellite signal based on 10 m resolution — small or fragmented plots may show mixed pixels.',
+        'Cloud cover can delay observations by several days.',
+        'Vegetation index is not equivalent to a direct crop health measurement.'
+      ],
+      observationDate: '2026-09-16T07:30:00Z',
+      cloudCoverage: 12,
+      updatedAt: '2026-09-16T10:00:00Z',
+      validUntil: '2026-09-30T10:00:00Z'
+    },
+    {
+      id: 'crop-dairy-home',
+      farmId: 'farm-home',
+      enterpriseId: 'ent-dairy',
+      cropName: 'Napier grass / fodder',
+      currentStage: 'Active growth',
+      stageLabel: 'Active growth',
+      conditionLabel: 'Improving',
+      conditionClass: 'improving',
+      vegetationIndex: 0.73,
+      referenceIndex: 0.68,
+      seasonTimeline: [
+        { week: 'W1', value: 0.55, referenceValue: 0.60 },
+        { week: 'W2', value: 0.59, referenceValue: 0.62 },
+        { week: 'W3', value: 0.64, referenceValue: 0.64 },
+        { week: 'W4', value: 0.69, referenceValue: 0.66 },
+        { week: 'W5', value: 0.71, referenceValue: 0.67 },
+        { week: 'W6', value: 0.73, referenceValue: 0.68 }
+      ],
+      recommendedAction: 'Fodder is responding well to recent rainfall. Plan your next cut based on plant height.',
+      watchList: [
+        'Check for signs of stem borer in Napier grass.',
+        'Assess whether fodder can support herd through dry spell if rainfall delays.'
+      ],
+      source: 'SENTINEL2',
+      spatialResolutionM: 10,
+      measurementType: 'SATELLITE_DERIVED',
+      confidence: 'moderate',
+      limitations: [
+        'Satellite signal based on 10 m resolution — small or fragmented plots may show mixed pixels.',
+        'Cloud cover can delay observations by several days.',
+        'Vegetation index is not equivalent to a direct crop health measurement.'
+      ],
+      observationDate: '2026-09-16T07:30:00Z',
+      cloudCoverage: 12,
+      updatedAt: '2026-09-16T10:00:00Z',
+      validUntil: '2026-09-30T10:00:00Z'
+    }
+  ];
+  for (const item of cropIndicators) {
+    await db.runAsync(
+      'INSERT OR REPLACE INTO crop_indicators (id, farm_id, enterprise_id, data, updated_at) VALUES (?, ?, ?, ?, ?)',
+      item.id, item.farmId, item.enterpriseId ?? null, JSON.stringify(item), item.updatedAt
+    );
+  }
 }
 
 async function listJson<T>(table: string, orderBy = 'updated_at DESC'): Promise<T[]> {
@@ -803,6 +948,50 @@ export async function saveMarket(item: MarketSignal) {
   await upsertJson(db, 'markets', item.id, item, { enterpriseId: item.enterpriseId });
 }
 export const listPersonalizedAlerts = () => listJson<PersonalizedAlert>('personalized_alerts', 'created_at DESC');
+
+export async function listSoilProfiles(farmId?: string): Promise<SoilProfile[]> {
+  await initDb();
+  const db = await getDb();
+  if (farmId) {
+    const rows = await db.getAllAsync<{ data: string }>(
+      'SELECT data FROM soil_profiles WHERE farm_id = ? ORDER BY updated_at DESC',
+      farmId
+    );
+    return rows.map((r) => JSON.parse(r.data) as SoilProfile);
+  }
+  return listJson<SoilProfile>('soil_profiles');
+}
+
+export async function upsertSoilProfile(item: SoilProfile): Promise<void> {
+  await initDb();
+  const db = await getDb();
+  await db.runAsync(
+    'INSERT OR REPLACE INTO soil_profiles (id, farm_id, data, updated_at) VALUES (?, ?, ?, ?)',
+    item.id, item.farmId, JSON.stringify(item), item.generatedAt
+  );
+}
+
+export async function listCropIndicators(farmId?: string): Promise<CropIndicator[]> {
+  await initDb();
+  const db = await getDb();
+  if (farmId) {
+    const rows = await db.getAllAsync<{ data: string }>(
+      'SELECT data FROM crop_indicators WHERE farm_id = ? ORDER BY updated_at DESC',
+      farmId
+    );
+    return rows.map((r) => JSON.parse(r.data) as CropIndicator);
+  }
+  return listJson<CropIndicator>('crop_indicators');
+}
+
+export async function upsertCropIndicator(item: CropIndicator): Promise<void> {
+  await initDb();
+  const db = await getDb();
+  await db.runAsync(
+    'INSERT OR REPLACE INTO crop_indicators (id, farm_id, enterprise_id, data, updated_at) VALUES (?, ?, ?, ?, ?)',
+    item.id, item.farmId, item.enterpriseId ?? null, JSON.stringify(item), item.updatedAt
+  );
+}
 
 export async function listAskMkulimaMessages(): Promise<AskMkulimaMessage[]> {
   const db = await getDb();

@@ -1,32 +1,64 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
 import { AskBar } from '@/components/AskBar';
 import { Caption, H1, H3 } from '@/components/Typography';
 import { useAppData } from '@/context/AppDataContext';
 import { colors, radius, shadow, spacing } from '@/constants/theme';
 
-const sections = [
-  { title: 'For my farm', detail: 'Health, season and the living farm profile', route: '/(tabs)/farm' },
-  { title: 'Weather & early warning', detail: 'Forecast, preparedness watches and seasonal outlook', route: '/insights/weather' },
-  { title: 'Markets', detail: 'Nearby options, when a source exists', route: '/insights/markets' },
-  { title: 'My profile', detail: 'What can strengthen the Passport', route: '/passport' }
-] as const;
+type InsightSection = {
+  title: string;
+  detail: string;
+  route: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  badge?: string;
+};
 
 export default function Insights() {
-  const { farms, selectedFarmId, setSelectedFarmId } = useAppData();
+  const { farms, soilProfiles, cropIndicators, selectedFarmId, setSelectedFarmId } = useAppData();
   const selectedFarm = farms.find((farm) => farm.id === selectedFarmId) ?? farms[0];
+
+  const soilProfile = soilProfiles.find((p) => p.farmId === selectedFarm?.id) ?? soilProfiles[0];
+  const cropCount = cropIndicators.filter((c) => c.farmId === selectedFarm?.id).length;
+
+  const sections: InsightSection[] = [
+    { title: 'For my farm', detail: 'Health, season and the living farm profile', route: '/(tabs)/farm', icon: 'map-outline' },
+    { title: 'Weather & early warning', detail: 'Forecast, preparedness watches and seasonal outlook', route: '/insights/weather', icon: 'partly-sunny-outline' },
+    {
+      title: 'Soil intelligence',
+      detail: soilProfile
+        ? soilProfile.measurementType === 'LABORATORY_TEST'
+          ? `Lab test · pH ${soilProfile.estimatedPh?.toFixed(1) ?? '—'} · ${soilProfile.estimatedTexture ?? '—'}`
+          : `Modelled estimate · pH ${soilProfile.estimatedPh?.toFixed(1) ?? '—'} · ${soilProfile.estimatedTexture ?? '—'}`
+        : 'Soil profile — available after farm mapping',
+      route: selectedFarm ? `/insights/soil?farmId=${selectedFarm.id}` : '/insights/soil',
+      icon: 'layers-outline',
+      badge: soilProfile ? (soilProfile.measurementType === 'LABORATORY_TEST' ? 'Lab' : 'Est') : undefined
+    },
+    {
+      title: 'Crop monitoring',
+      detail: cropCount
+        ? `${cropCount} enterprise${cropCount !== 1 ? 's' : ''} · satellite-derived vegetation track`
+        : 'Crop condition and satellite vegetation track',
+      route: selectedFarm ? `/insights/crop?farmId=${selectedFarm.id}` : '/insights/crop',
+      icon: 'leaf-outline',
+      badge: cropCount ? String(cropCount) : undefined
+    },
+    { title: 'Markets', detail: 'Nearby options, when a source exists', route: '/insights/markets', icon: 'storefront-outline' },
+    { title: 'My profile', detail: 'What can strengthen the Passport', route: '/passport', icon: 'person-outline' }
+  ];
 
   return (
     <AppShell ask={{ screen: 'insights' }}>
       <View style={styles.hero}>
         <Text style={styles.heroKicker}>Intelligence layer</Text>
         <H1 style={styles.heroTitle}>Insights</H1>
-        <Caption style={styles.heroCopy}>Weather, early warning, markets and profile - from the farm, not a dashboard.</Caption>
+        <Caption style={styles.heroCopy}>Farm intelligence — soil, crops, weather and markets — from the farm, not a dashboard.</Caption>
       </View>
       <View style={{ marginTop: spacing.lg }}>
-        <AskBar hint="Weather, prices or why the profile needs work" onPress={() => router.push({ pathname: '/ask', params: { screen: 'insights' } })} />
+        <AskBar hint="Soil acidity, crop condition or market prices" onPress={() => router.push({ pathname: '/ask', params: { screen: 'insights' } })} />
       </View>
 
       {farms.length > 1 ? (
@@ -43,13 +75,19 @@ export default function Insights() {
         </View>
       ) : null}
 
-      <View style={{ gap: spacing.md, marginTop: spacing.xl }}>
+      <View style={{ gap: spacing.sm, marginTop: spacing.xl }}>
         {sections.map((section) => (
           <Pressable key={section.title} onPress={() => router.push(section.route as never)} style={styles.row} accessibilityRole="button">
+            <View style={styles.rowIcon}>
+              <Ionicons name={section.icon} size={20} color={colors.brand} />
+            </View>
             <View style={{ flex: 1 }}>
               <H3>{section.title}</H3>
               <Caption style={{ marginTop: 4 }}>{section.detail}</Caption>
             </View>
+            {section.badge ? (
+              <View style={styles.badge}><Text style={styles.badgeText}>{section.badge}</Text></View>
+            ) : null}
             <Text style={styles.link}>Open</Text>
           </Pressable>
         ))}
@@ -69,5 +107,8 @@ const styles = StyleSheet.create({
   farmChipText: { color: colors.muted, fontWeight: '800', fontSize: 12 },
   farmChipTextActive: { color: '#fff' },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surfaceGlass, borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, padding: spacing.lg, ...shadow.card },
+  rowIcon: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: colors.brandMist, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  badge: { minWidth: 28, height: 22, borderRadius: 11, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  badgeText: { color: '#fff', fontSize: 11, fontWeight: '800' },
   link: { color: colors.info, fontWeight: '800' }
 });
