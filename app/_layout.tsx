@@ -61,6 +61,10 @@ export default function RootLayout() {
           <Stack.Screen name="request/[id]" options={{ title: 'Request' }} />
           <Stack.Screen name="records/[id]" options={{ title: 'Record' }} />
           <Stack.Screen name="insights/[kind]" options={{ title: 'Insights' }} />
+          <Stack.Screen name="insights/weather" options={{ title: 'Weather & early warning' }} />
+          <Stack.Screen name="insights/markets" options={{ title: 'Market intelligence' }} />
+          <Stack.Screen name="insights/livestock" options={{ title: 'Livestock intelligence' }} />
+          <Stack.Screen name="insights/water" options={{ title: 'Water & irrigation' }} />
           <Stack.Screen name="passport" options={{ title: 'Mkulima Passport' }} />
           <Stack.Screen name="ask" options={{ title: 'Ask Mkulima', headerShown: false }} />
           <Stack.Screen name="financing" options={{ title: 'Financing readiness' }} />

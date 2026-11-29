@@ -17,11 +17,13 @@ type InsightSection = {
 };
 
 export default function Insights() {
-  const { farms, soilProfiles, cropIndicators, selectedFarmId, setSelectedFarmId } = useAppData();
+  const { farms, soilProfiles, cropIndicators, livestockIndicators, waterIndicators, selectedFarmId, setSelectedFarmId } = useAppData();
   const selectedFarm = farms.find((farm) => farm.id === selectedFarmId) ?? farms[0];
 
   const soilProfile = soilProfiles.find((p) => p.farmId === selectedFarm?.id) ?? soilProfiles[0];
   const cropCount = cropIndicators.filter((c) => c.farmId === selectedFarm?.id).length;
+  const livestock = livestockIndicators.find((l) => l.farmId === selectedFarm?.id) ?? livestockIndicators[0];
+  const water = waterIndicators.find((w) => w.farmId === selectedFarm?.id) ?? waterIndicators[0];
 
   const sections: InsightSection[] = [
     { title: 'For my farm', detail: 'Health, season and the living farm profile', route: '/(tabs)/farm', icon: 'map-outline' },
@@ -46,7 +48,26 @@ export default function Insights() {
       icon: 'leaf-outline',
       badge: cropCount ? String(cropCount) : undefined
     },
-    { title: 'Markets', detail: 'Nearby options, when a source exists', route: '/insights/markets', icon: 'storefront-outline' },
+    {
+      title: 'Livestock intelligence',
+      detail: livestock
+        ? `${livestock.species} · ${livestock.healthLabel}`
+        : 'Herd health, disease risk and reproduction overview',
+      route: selectedFarm ? `/insights/livestock?farmId=${selectedFarm.id}` : '/insights/livestock',
+      icon: 'paw-outline',
+      badge: livestock ? (livestock.healthClass === 'good' ? 'Good' : livestock.healthClass === 'watch' ? 'Watch' : livestock.healthClass === 'concern' ? 'Concern' : undefined) : undefined
+    },
+    {
+      title: 'Water & irrigation',
+      detail: water
+        ? water.availabilityLabel
+        : 'Soil moisture, rainfall deficit and irrigation need',
+      route: selectedFarm ? `/insights/water?farmId=${selectedFarm.id}` : '/insights/water',
+      icon: 'water-outline',
+      badge: water ? (water.availabilityClass === 'adequate' ? 'OK' : water.availabilityClass === 'marginal' ? 'Low' : water.availabilityClass === 'scarce' ? 'Scarce' : undefined) : undefined
+    },
+    { title: 'Markets', detail: 'Nearby options, price context and buyer intelligence', route: '/insights/markets', icon: 'storefront-outline' },
+    { title: 'Financial opportunities', detail: 'Loans, insurance and grants matched to your farm', route: '/financing', icon: 'cash-outline' },
     { title: 'My profile', detail: 'What can strengthen the Passport', route: '/passport', icon: 'person-outline' }
   ];
 
@@ -55,7 +76,7 @@ export default function Insights() {
       <View style={styles.hero}>
         <Text style={styles.heroKicker}>Intelligence layer</Text>
         <H1 style={styles.heroTitle}>Insights</H1>
-        <Caption style={styles.heroCopy}>Farm intelligence — soil, crops, weather and markets — from the farm, not a dashboard.</Caption>
+        <Caption style={styles.heroCopy}>Soil, crops, livestock, water, weather, markets — from your farm, not a generic dashboard.</Caption>
       </View>
       <View style={{ marginTop: spacing.lg }}>
         <AskBar hint="Soil acidity, crop condition or market prices" onPress={() => router.push({ pathname: '/ask', params: { screen: 'insights' } })} />

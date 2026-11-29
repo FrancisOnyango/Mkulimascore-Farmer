@@ -504,6 +504,84 @@ export interface SoilProfile {
   advisoryAction?: string | null;
 }
 
+/** Livestock herd health and production indicator. §6.4 */
+export interface LivestockIndicator {
+  id: string;
+  farmId: string;
+  enterpriseId?: string | null;
+  species: string;
+  herdSize?: number | null;
+  lactatingCount?: number | null;
+  healthClass: 'good' | 'watch' | 'concern' | 'unknown';
+  healthLabel: string;
+  dailyYieldL?: number | null;
+  yieldTrend?: 'up' | 'flat' | 'down' | null;
+  bodyConditionScore?: number | null;
+  bodyConditionClass?: 'poor' | 'moderate' | 'good' | null;
+  lastWeighDate?: string | null;
+  diseaseRiskClass?: 'low' | 'moderate' | 'high' | null;
+  diseaseRiskNotes?: string[];
+  reproductionStatus?: string | null;
+  nextEventLabel?: string | null;
+  nextEventDate?: string | null;
+  feedAdequacy?: 'adequate' | 'marginal' | 'insufficient' | null;
+  recommendedAction: string;
+  watchList: string[];
+  source: 'FARMER_REPORTED' | 'VETERINARY_RECORD' | 'MODELLED';
+  measurementType: 'FIELD_OBSERVATION' | 'VETERINARY_MEASUREMENT' | 'MODELLED_ESTIMATE';
+  confidence: 'high' | 'moderate' | 'low';
+  limitations: string[];
+  observedAt?: string | null;
+  updatedAt: string;
+  validUntil?: string | null;
+}
+
+/** Water availability and irrigation need indicator. §6.5 */
+export interface WaterIndicator {
+  id: string;
+  farmId: string;
+  availabilityClass: 'adequate' | 'marginal' | 'scarce' | 'unknown';
+  availabilityLabel: string;
+  soilMoisturePct?: number | null;
+  soilMoistureClass?: 'wet' | 'moist' | 'dry' | 'very_dry' | null;
+  rainfallDeficitMm?: number | null;
+  rainfallDeficitPeriodDays?: number | null;
+  irrigationNeedClass?: 'none' | 'supplemental' | 'required' | null;
+  irrigationNeedLabel?: string | null;
+  primaryWaterSource?: string | null;
+  sourceReliabilityClass?: 'reliable' | 'seasonal' | 'unreliable' | null;
+  recommendedAction: string;
+  watchList: string[];
+  source: 'ERA5' | 'CHIRPS' | 'SOILGRIDS' | 'FARMER_REPORTED';
+  spatialResolutionM?: number | null;
+  measurementType: 'MODELLED_ESTIMATE' | 'SATELLITE_DERIVED' | 'FIELD_OBSERVATION';
+  confidence: 'high' | 'moderate' | 'low';
+  limitations: string[];
+  observationDate?: string | null;
+  updatedAt: string;
+  validUntil?: string | null;
+}
+
+/** Financial product card for the product discovery screen. §8 */
+export interface FinancialProduct {
+  id: string;
+  institution: string;
+  productName: string;
+  productType: 'loan' | 'insurance' | 'grant' | 'savings';
+  description: string;
+  targetSectors?: string[];
+  minAmountKes?: number | null;
+  maxAmountKes?: number | null;
+  tenorLabel?: string | null;
+  interestRateLabel?: string | null;
+  coverageLabel?: string | null;
+  eligibilityHighlights: string[];
+  applyRoute?: string | null;
+  externalUrl?: string | null;
+  badge?: string | null;
+  updatedAt: string;
+}
+
 /** Crop condition indicator derived from satellite observations or models. §6.3 */
 export interface CropIndicator {
   id: string;

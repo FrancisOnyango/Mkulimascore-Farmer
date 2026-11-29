@@ -11,17 +11,20 @@ import type {
   Enterprise,
   EvidenceRecord,
   FarmerNotification,
+  FinancialProduct,
   FinancingFacility,
   Farm,
   FarmWeather,
   Insight,
   InstitutionRequest,
   ClimateSignal,
+  LivestockIndicator,
   MarketSignal,
   OutboxItem,
   Passport,
   PersonalizedAlert,
-  SoilProfile
+  SoilProfile,
+  WaterIndicator
 } from '@/domain/types';
 import { FarmerAppService } from '@/application/FarmerAppService';
 import { createAskMkulimaClient, type AskActionConfirmPayload, type AskMkulimaAskOptions, type AskMkulimaReply } from '@/lib/ai/AskMkulimaService';
@@ -43,17 +46,20 @@ import {
   listCropIndicators,
   listEnterprises,
   listEvidence,
+  listFinancialProducts,
   listFinancing,
   listFarms,
   listAskMkulimaMessages,
   setLanguage,
   listClimate,
   listInsights,
+  listLivestockIndicators,
   listMarkets,
   listNotifications,
   listOutbox,
   listPersonalizedAlerts,
   listSoilProfiles,
+  listWaterIndicators,
   listWeather,
   listFarmerPlaces,
   saveWeather,
@@ -90,6 +96,9 @@ interface AppData {
   alerts: PersonalizedAlert[];
   soilProfiles: SoilProfile[];
   cropIndicators: CropIndicator[];
+  livestockIndicators: LivestockIndicator[];
+  waterIndicators: WaterIndicator[];
+  financialProducts: FinancialProduct[];
   settings: AppSettings;
   activity: ActivityItem[];
   outbox: OutboxItem[];
@@ -112,7 +121,7 @@ const Context = createContext<AppData | null>(null);
 type AppDataState = Omit<AppData, 'refresh' | 'askMkulima' | 'confirmAskDraft' | 'confirmAskAction' | 'dismissAskDraft' | 'selectedFarmId' | 'setSelectedFarmId' | 'deleteAskMessage' | 'clearAskConversation' | 'saveLanguage' | 'saveMarketChangeThreshold' | 'saveSevereWeatherAlerts'>;
 
 async function readLocalSnapshot() {
-  const [passport, farms, enterprises, insights, records, requests, consents, financing, notifications, weather, climate, markets, alerts, soilProfiles, cropIndicators, settings, activity, outbox, askMessages] = await Promise.all([
+  const [passport, farms, enterprises, insights, records, requests, consents, financing, notifications, weather, climate, markets, alerts, soilProfiles, cropIndicators, livestockIndicators, waterIndicators, financialProducts, settings, activity, outbox, askMessages] = await Promise.all([
     getPassport(),
     listFarms(),
     listEnterprises(),
@@ -128,12 +137,15 @@ async function readLocalSnapshot() {
     listPersonalizedAlerts(),
     listSoilProfiles(),
     listCropIndicators(),
+    listLivestockIndicators(),
+    listWaterIndicators(),
+    listFinancialProducts(),
     getSettings(),
     listActivity(),
     listOutbox(),
     listAskMkulimaMessages()
   ]);
-  return { passport, farms, enterprises, insights, records, requests, consents, financing, notifications, weather, climate, markets, alerts, soilProfiles, cropIndicators, settings, activity, outbox, askMessages };
+  return { passport, farms, enterprises, insights, records, requests, consents, financing, notifications, weather, climate, markets, alerts, soilProfiles, cropIndicators, livestockIndicators, waterIndicators, financialProducts, settings, activity, outbox, askMessages };
 }
 
 export function AppDataProvider({ children }: { children: React.ReactNode }) {
@@ -159,6 +171,9 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     alerts: [],
     soilProfiles: [],
     cropIndicators: [],
+    livestockIndicators: [],
+    waterIndicators: [],
+    financialProducts: [],
     settings: { lowDataMode: false, language: 'en', marketChangeThresholdPct: 2, severeWeatherAlerts: true },
     activity: [],
     outbox: [],

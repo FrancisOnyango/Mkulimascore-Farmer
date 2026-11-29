@@ -12,7 +12,7 @@ import { FarmPlaceMap } from '@/components/FarmPlaceMap';
 import { FarmerAppService } from '@/application/FarmerAppService';
 import { useAppData } from '@/context/AppDataContext';
 import { FarmerRow, FarmerSection } from '@/components/FarmerUX';
-import type { Farm, FieldLook, SoilProfile } from '@/domain/types';
+import type { Farm, FieldLook, LivestockIndicator, SoilProfile, WaterIndicator } from '@/domain/types';
 import { PLACE_PIN_COLORS } from '@/domain/places';
 import { listNearbyPlaces } from '@/lib/places/nearby';
 import { locationEvidence } from '@/lib/geo/locationLevel';
@@ -24,7 +24,7 @@ import { formatDate, formatFarmArea, freshnessLabel } from '@/lib/utils/format';
 export default function FarmDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [farm, setFarm] = useState<Farm | null>(null);
-  const { enterprises, records, weather, climate, farms, consents, passport, activity, markets, soilProfiles, cropIndicators, refresh } = useAppData();
+  const { enterprises, records, weather, climate, farms, consents, passport, activity, markets, soilProfiles, cropIndicators, livestockIndicators, waterIndicators, refresh } = useAppData();
   const [basemap, setBasemap] = useState<'map' | 'satellite'>('satellite');
   const [showAdvanced, setShowAdvanced] = useState(false);
 
@@ -202,7 +202,13 @@ export default function FarmDetail() {
         </Card>
       ) : null}
 
-      <GeoIntelPanel farmId={farm.id} soilProfile={soilProfiles.find((p) => p.farmId === farm.id)} cropCount={cropIndicators.filter((c) => c.farmId === farm.id).length} />
+      <GeoIntelPanel
+        farmId={farm.id}
+        soilProfile={soilProfiles.find((p) => p.farmId === farm.id)}
+        cropCount={cropIndicators.filter((c) => c.farmId === farm.id).length}
+        livestockIndicator={livestockIndicators.find((l) => l.farmId === farm.id)}
+        waterIndicator={waterIndicators.find((w) => w.farmId === farm.id)}
+      />
 
       <FarmerSection title="Enterprises on this farm" detail="Activities connected to this farm profile." action="Add update" onAction={() => router.push({ pathname: '/add', params: { context: 'farm', farmId: farm.id } })}>
         {farmEnterprises.length ? farmEnterprises.map((enterprise, index) => (
@@ -248,60 +254,85 @@ export default function FarmDetail() {
   );
 }
 
-function GeoIntelPanel({ farmId, soilProfile, cropCount }: { farmId: string; soilProfile?: SoilProfile; cropCount: number }) {
+function GeoIntelPanel({ farmId, soilProfile, cropCount, livestockIndicator, waterIndicator }: {
+  farmId: string;
+  soilProfile?: SoilProfile;
+  cropCount: number;
+  livestockIndicator?: LivestockIndicator;
+  waterIndicator?: WaterIndicator;
+}) {
+  const tiles = [
+    {
+      route: '/insights/soil',
+      icon: 'layers-outline' as const,
+      color: colors.brand,
+      label: 'Soil',
+      value: soilProfile
+        ? soilProfile.estimatedPh != null ? `pH ${soilProfile.estimatedPh.toFixed(1)}` : soilProfile.estimatedTexture ?? 'Available'
+        : 'Not available',
+      sub: soilProfile ? (soilProfile.measurementType === 'LABORATORY_TEST' ? 'Lab test' : 'Modelled') : undefined
+    },
+    {
+      route: '/insights/crop',
+      icon: 'leaf-outline' as const,
+      color: colors.success,
+      label: 'Crops',
+      value: cropCount ? `${cropCount} monitored` : 'Not available',
+      sub: cropCount ? 'Satellite' : undefined
+    },
+    {
+      route: '/insights/livestock',
+      icon: 'paw-outline' as const,
+      color: colors.warning,
+      label: 'Livestock',
+      value: livestockIndicator ? livestockIndicator.healthLabel.split(' — ')[0] : 'Not available',
+      sub: livestockIndicator ? capitalize(livestockIndicator.healthClass) : undefined
+    },
+    {
+      route: '/insights/water',
+      icon: 'water-outline' as const,
+      color: colors.info,
+      label: 'Water',
+      value: waterIndicator ? capitalize(waterIndicator.availabilityClass) : 'Not available',
+      sub: waterIndicator ? capitalize(waterIndicator.irrigationNeedClass ?? 'unknown') + ' need' : undefined
+    }
+  ];
+
   return (
     <View style={geoStyles.panel}>
       <Caption style={geoStyles.heading}>Farm intelligence</Caption>
       <View style={geoStyles.tiles}>
-        <Pressable
-          onPress={() => router.push({ pathname: '/insights/soil', params: { farmId } } as never)}
-          style={geoStyles.tile}
-          accessibilityRole="button"
-        >
-          <View style={geoStyles.tileIcon}>
-            <Ionicons name="layers-outline" size={18} color={colors.brand} />
-          </View>
-          <Caption style={geoStyles.tileLabel}>Soil</Caption>
-          <Body style={geoStyles.tileValue}>
-            {soilProfile
-              ? soilProfile.estimatedPh != null
-                ? `pH ${soilProfile.estimatedPh.toFixed(1)}`
-                : soilProfile.estimatedTexture ?? 'Profile available'
-              : 'Not yet available'}
-          </Body>
-          {soilProfile ? (
-            <Caption style={geoStyles.tileSub}>
-              {soilProfile.measurementType === 'LABORATORY_TEST' ? 'Lab test' : 'Modelled estimate'}
-            </Caption>
-          ) : null}
-        </Pressable>
-        <Pressable
-          onPress={() => router.push({ pathname: '/insights/crop', params: { farmId } } as never)}
-          style={geoStyles.tile}
-          accessibilityRole="button"
-        >
-          <View style={geoStyles.tileIcon}>
-            <Ionicons name="leaf-outline" size={18} color={colors.success} />
-          </View>
-          <Caption style={geoStyles.tileLabel}>Crops</Caption>
-          <Body style={geoStyles.tileValue}>
-            {cropCount ? `${cropCount} monitored` : 'Not yet available'}
-          </Body>
-          {cropCount ? (
-            <Caption style={geoStyles.tileSub}>Satellite-derived</Caption>
-          ) : null}
-        </Pressable>
+        {tiles.map((tile) => (
+          <Pressable
+            key={tile.label}
+            onPress={() => router.push({ pathname: tile.route, params: { farmId } } as never)}
+            style={geoStyles.tile}
+            accessibilityRole="button"
+          >
+            <View style={[geoStyles.tileIcon, { backgroundColor: colors.brandMist }]}>
+              <Ionicons name={tile.icon} size={18} color={tile.color} />
+            </View>
+            <Caption style={geoStyles.tileLabel}>{tile.label}</Caption>
+            <Body style={geoStyles.tileValue}>{tile.value}</Body>
+            {tile.sub ? <Caption style={geoStyles.tileSub}>{tile.sub}</Caption> : null}
+          </Pressable>
+        ))}
       </View>
     </View>
   );
 }
 
+function capitalize(str: string) {
+  return str.charAt(0).toUpperCase() + str.slice(1).replace(/_/g, ' ');
+}
+
 const geoStyles = StyleSheet.create({
   panel: { marginTop: spacing.xl },
   heading: { marginBottom: spacing.sm },
-  tiles: { flexDirection: 'row', gap: spacing.sm },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tile: {
-    flex: 1,
+    flexBasis: '47%',
+    flexGrow: 1,
     backgroundColor: colors.surfaceGlass,
     borderWidth: 1,
     borderColor: colors.line,
@@ -309,9 +340,9 @@ const geoStyles = StyleSheet.create({
     padding: spacing.md,
     gap: spacing.xs
   },
-  tileIcon: { width: 36, height: 36, borderRadius: radius.md, backgroundColor: colors.brandMist, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xs },
+  tileIcon: { width: 36, height: 36, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xs },
   tileLabel: { textTransform: 'uppercase', letterSpacing: 0.4, fontSize: 10 },
-  tileValue: { fontWeight: '800', fontSize: 15, lineHeight: 20, color: colors.ink },
+  tileValue: { fontWeight: '800', fontSize: 14, lineHeight: 20, color: colors.ink },
   tileSub: { color: colors.muted, fontSize: 11 }
 });
 

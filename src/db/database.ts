@@ -13,6 +13,7 @@ import type {
   FarmerMarketNote,
   FarmerNotification,
   FieldLook,
+  FinancialProduct,
   FinancingFacility,
   Farm,
   FarmPlaceKind,
@@ -20,6 +21,7 @@ import type {
   Insight,
   InstitutionRequest,
   ClimateSignal,
+  LivestockIndicator,
   MarketSignal,
   OnboardingDraft,
   OnboardingStep,
@@ -30,7 +32,8 @@ import type {
   SessionKind,
   SessionState,
   SoilProfile,
-  ProductionSubmission
+  ProductionSubmission,
+  WaterIndicator
 } from '@/domain/types';
 import type { AgriculturalPlace } from '@/domain/places';
 import { FARMER_CONSENT_VERSION } from '@/domain/types';
@@ -184,6 +187,7 @@ export async function initDb() {
   await migrateAskMkulimaMessages(db);
   await migratePlaces(db);
   await migrateSoilAndCrop(db);
+  await migrateIntelligenceV2(db);
 
   const seed = await db.getFirstAsync<{ value: string }>('SELECT value FROM app_metadata WHERE key = ?', ['seeded']);
   if (!seed) {
@@ -246,6 +250,30 @@ async function migrateSoilAndCrop(db: SQLite.SQLiteDatabase) {
       id TEXT PRIMARY KEY NOT NULL,
       farm_id TEXT NOT NULL,
       enterprise_id TEXT,
+      data TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+  `);
+}
+
+async function migrateIntelligenceV2(db: SQLite.SQLiteDatabase) {
+  await db.execAsync(`
+    CREATE TABLE IF NOT EXISTS livestock_indicators (
+      id TEXT PRIMARY KEY NOT NULL,
+      farm_id TEXT NOT NULL,
+      enterprise_id TEXT,
+      data TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS water_indicators (
+      id TEXT PRIMARY KEY NOT NULL,
+      farm_id TEXT NOT NULL,
+      data TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS financial_products (
+      id TEXT PRIMARY KEY NOT NULL,
+      product_type TEXT NOT NULL,
       data TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
@@ -894,6 +922,195 @@ async function seedDemoData(db: SQLite.SQLiteDatabase) {
       item.id, item.farmId, item.enterpriseId ?? null, JSON.stringify(item), item.updatedAt
     );
   }
+
+  const livestockIndicators: LivestockIndicator[] = [
+    {
+      id: 'livestock-dairy-home',
+      farmId: 'farm-home',
+      enterpriseId: 'ent-dairy',
+      species: 'Dairy cattle',
+      herdSize: 12,
+      lactatingCount: 7,
+      healthClass: 'watch',
+      healthLabel: 'Generally well — one animal needs attention',
+      dailyYieldL: 62,
+      yieldTrend: 'up',
+      bodyConditionScore: 3.2,
+      bodyConditionClass: 'moderate',
+      lastWeighDate: '2026-09-02T08:00:00+03:00',
+      diseaseRiskClass: 'moderate',
+      diseaseRiskNotes: [
+        'East Coast Fever risk elevated after recent rainfall — tick monitoring recommended.',
+        'One animal reported with reduced appetite — monitor for 48 hours.'
+      ],
+      reproductionStatus: '3 animals at various pregnancy stages',
+      nextEventLabel: 'Expected calving',
+      nextEventDate: '2026-10-14T00:00:00+03:00',
+      feedAdequacy: 'adequate',
+      recommendedAction: 'Conduct a tick spray this week given recent rainfall. Monitor the animal with reduced appetite.',
+      watchList: [
+        'Check tick burden on all animals after field grazing.',
+        'Isolate the animal showing reduced appetite if no improvement in 48 hours.',
+        'Confirm dry-cow management plan for animal #4 expected to calve in mid-October.'
+      ],
+      source: 'FARMER_REPORTED',
+      measurementType: 'FIELD_OBSERVATION',
+      confidence: 'moderate',
+      limitations: [
+        'Health status is based on farmer-reported observations, not veterinary examination.',
+        'Disease risk class is contextual and not a clinical diagnosis.',
+        'Body condition score is an estimate from production records, not a physical assessment.'
+      ],
+      observedAt: '2026-09-16T07:00:00+03:00',
+      updatedAt: '2026-09-16T10:00:00Z',
+      validUntil: '2026-09-23T10:00:00Z'
+    }
+  ];
+  for (const item of livestockIndicators) {
+    await db.runAsync(
+      'INSERT OR REPLACE INTO livestock_indicators (id, farm_id, enterprise_id, data, updated_at) VALUES (?, ?, ?, ?, ?)',
+      item.id, item.farmId, item.enterpriseId ?? null, JSON.stringify(item), item.updatedAt
+    );
+  }
+
+  const waterIndicators: WaterIndicator[] = [
+    {
+      id: 'water-home',
+      farmId: 'farm-home',
+      availabilityClass: 'marginal',
+      availabilityLabel: 'Marginal — rainfall slightly below seasonal average',
+      soilMoisturePct: 38,
+      soilMoistureClass: 'moist',
+      rainfallDeficitMm: 24,
+      rainfallDeficitPeriodDays: 30,
+      irrigationNeedClass: 'supplemental',
+      irrigationNeedLabel: 'Supplemental irrigation may be beneficial for maize in next 7–10 days if no rainfall.',
+      primaryWaterSource: 'Piped + rainwater harvesting',
+      sourceReliabilityClass: 'seasonal',
+      recommendedAction: 'Monitor maize soil moisture. Consider supplemental irrigation if no rainfall within 7 days.',
+      watchList: [
+        'Check piped water pressure — supply may reduce during dry periods.',
+        'Inspect rainwater harvesting tank level before any irrigation.',
+        'Napier grass is more drought-tolerant; prioritise maize if water is limited.'
+      ],
+      source: 'ERA5',
+      spatialResolutionM: 9000,
+      measurementType: 'MODELLED_ESTIMATE',
+      confidence: 'low',
+      limitations: [
+        'ERA5 reanalysis data at ~9 km resolution — not a direct measurement at this farm.',
+        'Soil moisture estimate is modelled from rainfall and temperature data.',
+        'Local micro-topography and soil type affect actual soil moisture significantly.',
+        'Always confirm with field observation before making irrigation decisions.'
+      ],
+      observationDate: '2026-09-15T06:00:00Z',
+      updatedAt: '2026-09-16T10:00:00Z',
+      validUntil: '2026-09-23T10:00:00Z'
+    }
+  ];
+  for (const item of waterIndicators) {
+    await db.runAsync(
+      'INSERT OR REPLACE INTO water_indicators (id, farm_id, data, updated_at) VALUES (?, ?, ?, ?)',
+      item.id, item.farmId, JSON.stringify(item), item.updatedAt
+    );
+  }
+
+  const financialProducts: FinancialProduct[] = [
+    {
+      id: 'prod-sacco-dairy-loan',
+      institution: 'Demo SACCO',
+      productName: 'Dairy Working Capital Loan',
+      productType: 'loan',
+      description: 'Short-term working capital for dairy farmers — covers feed, veterinary costs, and inputs during low-production periods.',
+      targetSectors: ['Dairy', 'Livestock'],
+      minAmountKes: 20000,
+      maxAmountKes: 500000,
+      tenorLabel: '6 – 24 months',
+      interestRateLabel: '14% p.a. reducing balance',
+      coverageLabel: null,
+      eligibilityHighlights: [
+        'Active member for at least 6 months',
+        'Verified milk delivery records for 3 consecutive months',
+        'No outstanding arrears on previous facilities'
+      ],
+      applyRoute: '/financing',
+      externalUrl: null,
+      badge: 'Matched',
+      updatedAt: now
+    },
+    {
+      id: 'prod-mfi-crop-inputs',
+      institution: 'Demo MFI',
+      productName: 'Crop Inputs Loan',
+      productType: 'loan',
+      description: 'Seasonal inputs finance for smallholder crop farmers — disbursed in-kind or cash for certified seed, fertilizer, and crop protection.',
+      targetSectors: ['Maize', 'Wheat', 'Beans', 'Tea', 'Coffee'],
+      minAmountKes: 5000,
+      maxAmountKes: 150000,
+      tenorLabel: 'One season (5 – 7 months)',
+      interestRateLabel: '18% p.a. flat',
+      coverageLabel: null,
+      eligibilityHighlights: [
+        'Mapped farm with verified acreage',
+        'At least one season of production records',
+        'Group or individual guarantee required'
+      ],
+      applyRoute: '/financing',
+      externalUrl: null,
+      badge: null,
+      updatedAt: now
+    },
+    {
+      id: 'prod-insurer-wii',
+      institution: 'Demo Insurer',
+      productName: 'Weather Index Crop Insurance',
+      productType: 'insurance',
+      description: 'Index-based insurance that pays out automatically when rainfall falls below a defined threshold during the season — no loss assessment required.',
+      targetSectors: ['Maize', 'Beans', 'Sorghum', 'Millet'],
+      minAmountKes: null,
+      maxAmountKes: null,
+      tenorLabel: 'Per season (register before planting)',
+      interestRateLabel: null,
+      coverageLabel: 'Up to KES 20,000 / acre per season',
+      eligibilityHighlights: [
+        'Farm GPS point required at registration',
+        'Covers main and short rain seasons',
+        'Payout triggered automatically — no claim required'
+      ],
+      applyRoute: '/financing',
+      externalUrl: null,
+      badge: 'New',
+      updatedAt: now
+    },
+    {
+      id: 'prod-county-hort-grant',
+      institution: 'County Government',
+      productName: 'Horticulture Development Grant',
+      productType: 'grant',
+      description: 'County-level grant for smallholder horticulture and high-value crop producers. Covers certified planting material, drip irrigation kits, and post-harvest handling.',
+      targetSectors: ['Avocado', 'French beans', 'Tomato', 'Capsicum', 'Mango'],
+      minAmountKes: null,
+      maxAmountKes: 80000,
+      tenorLabel: 'One-off (application window: October – November)',
+      interestRateLabel: null,
+      coverageLabel: 'Up to KES 80,000 per applicant',
+      eligibilityHighlights: [
+        'Smallholder with less than 5 acres under horticulture',
+        'Registered with a county farmer group or cooperative',
+        'Application with photos of current farm required'
+      ],
+      applyRoute: null,
+      externalUrl: null,
+      badge: 'Grant',
+      updatedAt: now
+    }
+  ];
+  for (const item of financialProducts) {
+    await db.runAsync(
+      'INSERT OR REPLACE INTO financial_products (id, product_type, data, updated_at) VALUES (?, ?, ?, ?)',
+      item.id, item.productType, JSON.stringify(item), item.updatedAt
+    );
+  }
 }
 
 async function listJson<T>(table: string, orderBy = 'updated_at DESC'): Promise<T[]> {
@@ -992,6 +1209,52 @@ export async function upsertCropIndicator(item: CropIndicator): Promise<void> {
     item.id, item.farmId, item.enterpriseId ?? null, JSON.stringify(item), item.updatedAt
   );
 }
+
+export async function listLivestockIndicators(farmId?: string): Promise<LivestockIndicator[]> {
+  await initDb();
+  const db = await getDb();
+  if (farmId) {
+    const rows = await db.getAllAsync<{ data: string }>(
+      'SELECT data FROM livestock_indicators WHERE farm_id = ? ORDER BY updated_at DESC',
+      farmId
+    );
+    return rows.map((r) => JSON.parse(r.data) as LivestockIndicator);
+  }
+  return listJson<LivestockIndicator>('livestock_indicators');
+}
+
+export async function upsertLivestockIndicator(item: LivestockIndicator): Promise<void> {
+  await initDb();
+  const db = await getDb();
+  await db.runAsync(
+    'INSERT OR REPLACE INTO livestock_indicators (id, farm_id, enterprise_id, data, updated_at) VALUES (?, ?, ?, ?, ?)',
+    item.id, item.farmId, item.enterpriseId ?? null, JSON.stringify(item), item.updatedAt
+  );
+}
+
+export async function listWaterIndicators(farmId?: string): Promise<WaterIndicator[]> {
+  await initDb();
+  const db = await getDb();
+  if (farmId) {
+    const rows = await db.getAllAsync<{ data: string }>(
+      'SELECT data FROM water_indicators WHERE farm_id = ? ORDER BY updated_at DESC',
+      farmId
+    );
+    return rows.map((r) => JSON.parse(r.data) as WaterIndicator);
+  }
+  return listJson<WaterIndicator>('water_indicators');
+}
+
+export async function upsertWaterIndicator(item: WaterIndicator): Promise<void> {
+  await initDb();
+  const db = await getDb();
+  await db.runAsync(
+    'INSERT OR REPLACE INTO water_indicators (id, farm_id, data, updated_at) VALUES (?, ?, ?, ?)',
+    item.id, item.farmId, JSON.stringify(item), item.updatedAt
+  );
+}
+
+export const listFinancialProducts = () => listJson<FinancialProduct>('financial_products');
 
 export async function listAskMkulimaMessages(): Promise<AskMkulimaMessage[]> {
   const db = await getDb();

@@ -78,6 +78,12 @@ export default function Profile() {
         <FarmerRow value="Who can see this?" label="Only you, until you share" onPress={() => router.push('/consents')} last />
       </FarmerSection>
 
+      <FarmerSection title="Account">
+        <FarmerRow value="Edit display name" label="Change how your name appears on this phone" onPress={() => router.push('/add/correction')} />
+        <FarmerRow value="Export my data" label="Download a copy of your Passport and records" onPress={() => router.push('/passport')} />
+        <FarmerRow value="Delete account" label="Remove all data from this phone" onPress={() => router.push('/settings')} last />
+      </FarmerSection>
+
       <Pressable onPress={() => void signOut()} disabled={signingOut} accessibilityRole="button" accessibilityLabel="Sign out" style={({ pressed }) => [styles.logout, pressed && { opacity: 0.82 }]}>
         <Text style={styles.logoutText}>{signingOut ? 'Signing out...' : 'Sign out'}</Text>
       </Pressable>
