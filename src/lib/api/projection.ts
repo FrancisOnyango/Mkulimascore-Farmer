@@ -2,14 +2,19 @@ import {
   FARM_SECTORS,
   type ActivityItem,
   type ConsentGrant,
+  type CropIndicator,
   type Enterprise,
   type EvidenceRecord,
   type Farm,
   type FarmSector,
+  type FinancialProduct,
   type FinancingFacility,
   type Insight,
   type InstitutionRequest,
-  type Passport
+  type LivestockIndicator,
+  type Passport,
+  type SoilProfile,
+  type WaterIndicator
 } from '@/domain/types';
 
 export interface FarmerProjection {
@@ -23,6 +28,11 @@ export interface FarmerProjection {
   consents: ConsentGrant[];
   financing: FinancingFacility[];
   activity: ActivityItem[];
+  soilProfiles: SoilProfile[];
+  cropIndicators: CropIndicator[];
+  livestockIndicators: LivestockIndicator[];
+  waterIndicators: WaterIndicator[];
+  financialProducts: FinancialProduct[];
   available: boolean;
 }
 
@@ -36,6 +46,11 @@ export function emptyProjection(): FarmerProjection {
     consents: [],
     financing: [],
     activity: [],
+    soilProfiles: [],
+    cropIndicators: [],
+    livestockIndicators: [],
+    waterIndicators: [],
+    financialProducts: [],
     available: false
   };
 }
@@ -269,4 +284,165 @@ function recordStatus(value: unknown): EvidenceRecord['status'] {
 function financingStatus(value: unknown): FinancingFacility['status'] {
   const allowed: FinancingFacility['status'][] = ['submitted', 'institution_review', 'approved', 'declined', 'disbursed', 'active', 'repaid', 'restructured'];
   return typeof value === 'string' && (allowed as string[]).includes(value) ? value as FinancingFacility['status'] : 'submitted';
+}
+
+export function mapSoilProfile(raw: unknown): SoilProfile | null {
+  const row = readObject(raw);
+  if (!row) return null;
+  const id = str(row.id);
+  if (!id) return null;
+  const farmId = str(row.farmId ?? row.farm_id);
+  if (!farmId) return null;
+  return {
+    id,
+    farmId,
+    source: str(row.source) as SoilProfile['source'] ?? 'SOILGRIDS',
+    spatialResolutionM: num(row.spatialResolutionM ?? row.spatial_resolution_m) ?? null,
+    estimatedPh: num(row.estimatedPh ?? row.estimated_ph) ?? null,
+    estimatedTexture: str(row.estimatedTexture ?? row.estimated_texture) ?? null,
+    estimatedOrganicCarbonPct: num(row.estimatedOrganicCarbonPct ?? row.estimated_organic_carbon_pct) ?? null,
+    estimatedCecMeq: num(row.estimatedCecMeq ?? row.estimated_cec_meq) ?? null,
+    estimatedBulkDensity: num(row.estimatedBulkDensity ?? row.estimated_bulk_density) ?? null,
+    depthCm: num(row.depthCm ?? row.depth_cm) ?? null,
+    profileClass: str(row.profileClass ?? row.profile_class) ?? null,
+    limitations: stringList(row.limitations),
+    recommendedAmendments: stringList(row.recommendedAmendments ?? row.recommended_amendments),
+    suitableCrops: stringList(row.suitableCrops ?? row.suitable_crops),
+    measurementType: (str(row.measurementType ?? row.measurement_type) ?? 'MODELLED_ESTIMATE') as SoilProfile['measurementType'],
+    confidence: (str(row.confidence) ?? 'moderate') as SoilProfile['confidence'],
+    observationDate: str(row.observationDate ?? row.observation_date) ?? null,
+    updatedAt: str(row.updatedAt ?? row.updated_at) ?? new Date().toISOString(),
+    validUntil: str(row.validUntil ?? row.valid_until) ?? null
+  };
+}
+
+export function mapCropIndicator(raw: unknown): CropIndicator | null {
+  const row = readObject(raw);
+  if (!row) return null;
+  const id = str(row.id);
+  if (!id) return null;
+  const farmId = str(row.farmId ?? row.farm_id);
+  if (!farmId) return null;
+  return {
+    id,
+    farmId,
+    enterpriseId: str(row.enterpriseId ?? row.enterprise_id) ?? null,
+    cropName: str(row.cropName ?? row.crop_name) ?? '',
+    growthStage: str(row.growthStage ?? row.growth_stage) ?? null,
+    growthStageLabel: str(row.growthStageLabel ?? row.growth_stage_label) ?? null,
+    healthClass: (str(row.healthClass ?? row.health_class) ?? 'unknown') as CropIndicator['healthClass'],
+    healthLabel: str(row.healthLabel ?? row.health_label) ?? '',
+    ndviValue: num(row.ndviValue ?? row.ndvi_value) ?? null,
+    ndviClass: str(row.ndviClass ?? row.ndvi_class) as CropIndicator['ndviClass'] ?? null,
+    ndviTrend: str(row.ndviTrend ?? row.ndvi_trend) as CropIndicator['ndviTrend'] ?? null,
+    estimatedYieldPct: num(row.estimatedYieldPct ?? row.estimated_yield_pct) ?? null,
+    stressFlags: stringList(row.stressFlags ?? row.stress_flags),
+    recommendedAction: str(row.recommendedAction ?? row.recommended_action) ?? '',
+    watchList: stringList(row.watchList ?? row.watch_list),
+    source: (str(row.source) ?? 'SENTINEL2') as CropIndicator['source'],
+    spatialResolutionM: num(row.spatialResolutionM ?? row.spatial_resolution_m) ?? null,
+    measurementType: (str(row.measurementType ?? row.measurement_type) ?? 'SATELLITE_DERIVED') as CropIndicator['measurementType'],
+    confidence: (str(row.confidence) ?? 'moderate') as CropIndicator['confidence'],
+    limitations: stringList(row.limitations),
+    observationDate: str(row.observationDate ?? row.observation_date) ?? null,
+    updatedAt: str(row.updatedAt ?? row.updated_at) ?? new Date().toISOString(),
+    validUntil: str(row.validUntil ?? row.valid_until) ?? null
+  };
+}
+
+export function mapLivestockIndicator(raw: unknown): LivestockIndicator | null {
+  const row = readObject(raw);
+  if (!row) return null;
+  const id = str(row.id);
+  if (!id) return null;
+  const farmId = str(row.farmId ?? row.farm_id);
+  if (!farmId) return null;
+  return {
+    id,
+    farmId,
+    enterpriseId: str(row.enterpriseId ?? row.enterprise_id) ?? null,
+    species: str(row.species) ?? 'Cattle',
+    herdSize: num(row.herdSize ?? row.herd_size) ?? null,
+    lactatingCount: num(row.lactatingCount ?? row.lactating_count) ?? null,
+    healthClass: (str(row.healthClass ?? row.health_class) ?? 'unknown') as LivestockIndicator['healthClass'],
+    healthLabel: str(row.healthLabel ?? row.health_label) ?? '',
+    dailyYieldL: num(row.dailyYieldL ?? row.daily_yield_l) ?? null,
+    yieldTrend: str(row.yieldTrend ?? row.yield_trend) as LivestockIndicator['yieldTrend'] ?? null,
+    bodyConditionScore: num(row.bodyConditionScore ?? row.body_condition_score) ?? null,
+    bodyConditionClass: str(row.bodyConditionClass ?? row.body_condition_class) as LivestockIndicator['bodyConditionClass'] ?? null,
+    lastWeighDate: str(row.lastWeighDate ?? row.last_weigh_date) ?? null,
+    diseaseRiskClass: str(row.diseaseRiskClass ?? row.disease_risk_class) as LivestockIndicator['diseaseRiskClass'] ?? null,
+    diseaseRiskNotes: stringList(row.diseaseRiskNotes ?? row.disease_risk_notes),
+    reproductionStatus: str(row.reproductionStatus ?? row.reproduction_status) ?? null,
+    nextEventLabel: str(row.nextEventLabel ?? row.next_event_label) ?? null,
+    nextEventDate: str(row.nextEventDate ?? row.next_event_date) ?? null,
+    feedAdequacy: str(row.feedAdequacy ?? row.feed_adequacy) as LivestockIndicator['feedAdequacy'] ?? null,
+    recommendedAction: str(row.recommendedAction ?? row.recommended_action) ?? '',
+    watchList: stringList(row.watchList ?? row.watch_list),
+    source: (str(row.source) ?? 'FARMER_REPORTED') as LivestockIndicator['source'],
+    measurementType: (str(row.measurementType ?? row.measurement_type) ?? 'FIELD_OBSERVATION') as LivestockIndicator['measurementType'],
+    confidence: (str(row.confidence) ?? 'moderate') as LivestockIndicator['confidence'],
+    limitations: stringList(row.limitations),
+    observedAt: str(row.observedAt ?? row.observed_at) ?? null,
+    updatedAt: str(row.updatedAt ?? row.updated_at) ?? new Date().toISOString(),
+    validUntil: str(row.validUntil ?? row.valid_until) ?? null
+  };
+}
+
+export function mapWaterIndicator(raw: unknown): WaterIndicator | null {
+  const row = readObject(raw);
+  if (!row) return null;
+  const id = str(row.id);
+  if (!id) return null;
+  const farmId = str(row.farmId ?? row.farm_id);
+  if (!farmId) return null;
+  return {
+    id,
+    farmId,
+    availabilityClass: (str(row.availabilityClass ?? row.availability_class) ?? 'unknown') as WaterIndicator['availabilityClass'],
+    availabilityLabel: str(row.availabilityLabel ?? row.availability_label) ?? '',
+    soilMoisturePct: num(row.soilMoisturePct ?? row.soil_moisture_pct) ?? null,
+    soilMoistureClass: str(row.soilMoistureClass ?? row.soil_moisture_class) as WaterIndicator['soilMoistureClass'] ?? null,
+    rainfallDeficitMm: num(row.rainfallDeficitMm ?? row.rainfall_deficit_mm) ?? null,
+    rainfallDeficitPeriodDays: num(row.rainfallDeficitPeriodDays ?? row.rainfall_deficit_period_days) ?? null,
+    irrigationNeedClass: str(row.irrigationNeedClass ?? row.irrigation_need_class) as WaterIndicator['irrigationNeedClass'] ?? null,
+    irrigationNeedLabel: str(row.irrigationNeedLabel ?? row.irrigation_need_label) ?? null,
+    primaryWaterSource: str(row.primaryWaterSource ?? row.primary_water_source) ?? null,
+    sourceReliabilityClass: str(row.sourceReliabilityClass ?? row.source_reliability_class) as WaterIndicator['sourceReliabilityClass'] ?? null,
+    recommendedAction: str(row.recommendedAction ?? row.recommended_action) ?? '',
+    watchList: stringList(row.watchList ?? row.watch_list),
+    source: (str(row.source) ?? 'ERA5') as WaterIndicator['source'],
+    spatialResolutionM: num(row.spatialResolutionM ?? row.spatial_resolution_m) ?? null,
+    measurementType: (str(row.measurementType ?? row.measurement_type) ?? 'MODELLED_ESTIMATE') as WaterIndicator['measurementType'],
+    confidence: (str(row.confidence) ?? 'moderate') as WaterIndicator['confidence'],
+    limitations: stringList(row.limitations),
+    observationDate: str(row.observationDate ?? row.observation_date) ?? null,
+    updatedAt: str(row.updatedAt ?? row.updated_at) ?? new Date().toISOString(),
+    validUntil: str(row.validUntil ?? row.valid_until) ?? null
+  };
+}
+
+export function mapFinancialProduct(raw: unknown): FinancialProduct | null {
+  const row = readObject(raw);
+  if (!row) return null;
+  const id = str(row.id);
+  if (!id) return null;
+  return {
+    id,
+    institution: str(row.institution) ?? '',
+    productName: str(row.productName ?? row.product_name) ?? '',
+    productType: (str(row.productType ?? row.product_type) ?? 'loan') as FinancialProduct['productType'],
+    description: str(row.description) ?? '',
+    targetSectors: stringList(row.targetSectors ?? row.target_sectors),
+    minAmountKes: num(row.minAmountKes ?? row.min_amount_kes) ?? null,
+    maxAmountKes: num(row.maxAmountKes ?? row.max_amount_kes) ?? null,
+    tenorLabel: str(row.tenorLabel ?? row.tenor_label) ?? null,
+    interestRateLabel: str(row.interestRateLabel ?? row.interest_rate_label) ?? null,
+    coverageLabel: str(row.coverageLabel ?? row.coverage_label) ?? null,
+    eligibilityHighlights: stringList(row.eligibilityHighlights ?? row.eligibility_highlights),
+    applyRoute: str(row.applyRoute ?? row.apply_route) ?? null,
+    externalUrl: str(row.externalUrl ?? row.external_url) ?? null,
+    badge: str(row.badge) ?? null,
+    updatedAt: str(row.updatedAt ?? row.updated_at) ?? new Date().toISOString()
+  };
 }

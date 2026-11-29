@@ -1,4 +1,4 @@
-import { clearAccessToken, getAccessToken, setAccessToken } from '@/lib/auth/tokenStore';
+import { clearAccessToken, getAccessToken, getRefreshToken, isTokenExpired, setAccessToken, setRefreshToken } from '@/lib/auth/tokenStore';
 import { clearStoredMsid, clearStoredNationalId, setStoredMsid } from '@/lib/session/sessionStore';
 import { isPlausibleKenyaPhone } from '@/lib/phone/kenya';
 import {
@@ -58,7 +58,7 @@ class ProductionAuthService implements AuthService {
 
   async requestOtp(identifier: string) {
     const normalized = identifier.trim();
-    if (isTrialPhone(normalized)) return { challengeId: TRIAL_CHALLENGE_ID };
+    if (trialAccessEnabled() && isTrialPhone(normalized)) return { challengeId: TRIAL_CHALLENGE_ID };
     if (normalized.length < 3) throw new Error('IDENTIFIER_INVALID');
     if (isAccountLogin(normalized)) {
       return { challengeId: `staff:${normalized}` };
@@ -75,10 +75,11 @@ class ProductionAuthService implements AuthService {
   }
 
   async verifyOtp(challengeId: string, code: string) {
-    if (isTrialChallenge(challengeId)) {
+    if (trialAccessEnabled() && isTrialChallenge(challengeId)) {
       if (!isTrialOtp(code)) throw new Error('OTP_INVALID');
       return createTrialSession();
     }
+    if (isTrialChallenge(challengeId)) throw new Error('OTP_INVALID');
     if (challengeId.startsWith('staff:')) {
       return this.verifyStaffPassword(challengeId.slice('staff:'.length), code);
     }
@@ -89,10 +90,11 @@ class ProductionAuthService implements AuthService {
       body: JSON.stringify({ challengeId: otpChallenge, code })
     });
     if (!response.ok) throw new Error(`OTP_INVALID_${response.status}`);
-    const result = (await response.json()) as { access_token?: string; msid?: string; farmer_msid?: string };
+    const result = (await response.json()) as { access_token?: string; refresh_token?: string; expires_in?: number; msid?: string; farmer_msid?: string };
     if (!result.access_token) throw new Error('OTP_INVALID');
     const msid = result.msid || result.farmer_msid || '';
-    await setAccessToken(result.access_token);
+    await setAccessToken(result.access_token, result.expires_in);
+    if (result.refresh_token) await setRefreshToken(result.refresh_token);
     await setStoredMsid(msid);
     return { accessToken: result.access_token, msid };
   }

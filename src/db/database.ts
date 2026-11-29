@@ -43,6 +43,7 @@ import { setStoredNationalId } from '@/lib/session/sessionStore';
 import { summarizeEnterprise } from '@/lib/onboarding/enterprises';
 import type { FarmerProjection } from '@/lib/api/projection';
 import { setStoredMsid } from '@/lib/session/sessionStore';
+import { appMode } from '@/lib/api/mode';
 
 let databasePromise: Promise<SQLite.SQLiteDatabase> | null = null;
 
@@ -191,11 +192,15 @@ export async function initDb() {
 
   const seed = await db.getFirstAsync<{ value: string }>('SELECT value FROM app_metadata WHERE key = ?', ['seeded']);
   if (!seed) {
-    await seedDemoData(db);
+    if (appMode() !== 'production') {
+      await seedDemoData(db);
+    }
     await db.runAsync('INSERT INTO app_metadata (key, value) VALUES (?, ?)', 'seeded', '1');
   }
-  await ensureDemoFarmBoundaries(db);
-  await ensureDemoIntelligence(db);
+  if (appMode() !== 'production') {
+    await ensureDemoFarmBoundaries(db);
+    await ensureDemoIntelligence(db);
+  }
 }
 
 async function migrateOutboxContract(db: SQLite.SQLiteDatabase) {
@@ -2140,6 +2145,36 @@ export async function applyFarmerProjection(projection: FarmerProjection) {
   for (const facility of projection.financing) await upsertJson(db, 'financing', facility.id, facility);
   for (const item of projection.activity) {
     await db.runAsync('INSERT OR REPLACE INTO activity (id, data, occurred_at) VALUES (?, ?, ?)', item.id, JSON.stringify(item), item.occurredAt);
+  }
+  for (const profile of projection.soilProfiles ?? []) {
+    await db.runAsync(
+      'INSERT OR REPLACE INTO soil_profiles (id, farm_id, data, updated_at) VALUES (?, ?, ?, ?)',
+      profile.id, profile.farmId, JSON.stringify(profile), profile.updatedAt
+    );
+  }
+  for (const indicator of projection.cropIndicators ?? []) {
+    await db.runAsync(
+      'INSERT OR REPLACE INTO crop_indicators (id, farm_id, enterprise_id, data, updated_at) VALUES (?, ?, ?, ?, ?)',
+      indicator.id, indicator.farmId, indicator.enterpriseId ?? null, JSON.stringify(indicator), indicator.updatedAt
+    );
+  }
+  for (const indicator of projection.livestockIndicators ?? []) {
+    await db.runAsync(
+      'INSERT OR REPLACE INTO livestock_indicators (id, farm_id, enterprise_id, data, updated_at) VALUES (?, ?, ?, ?, ?)',
+      indicator.id, indicator.farmId, indicator.enterpriseId ?? null, JSON.stringify(indicator), indicator.updatedAt
+    );
+  }
+  for (const indicator of projection.waterIndicators ?? []) {
+    await db.runAsync(
+      'INSERT OR REPLACE INTO water_indicators (id, farm_id, data, updated_at) VALUES (?, ?, ?, ?)',
+      indicator.id, indicator.farmId, JSON.stringify(indicator), indicator.updatedAt
+    );
+  }
+  for (const product of projection.financialProducts ?? []) {
+    await db.runAsync(
+      'INSERT OR REPLACE INTO financial_products (id, product_type, data, updated_at) VALUES (?, ?, ?, ?)',
+      product.id, product.productType, JSON.stringify(product), product.updatedAt
+    );
   }
   await setMeta('last_projection_at', now);
   if (nextMsid) await setStoredMsid(nextMsid);

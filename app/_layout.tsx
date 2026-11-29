@@ -1,7 +1,7 @@
 import '@/lib/debug/bootstrap';
-import React from 'react';
-import { Text, View } from 'react-native';
-import { Stack } from 'expo-router';
+import React, { useEffect } from 'react';
+import { Linking, Text, View } from 'react-native';
+import { Stack, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { colors } from '@/constants/theme';
 import { AppDataProvider } from '@/context/AppDataContext';
@@ -28,7 +28,42 @@ class StartupBoundary extends React.Component<React.PropsWithChildren, StartupBo
   }
 }
 
+function useDeepLinkHandler() {
+  useEffect(() => {
+    function handleUrl({ url }: { url: string }) {
+      try {
+        const parsed = new URL(url);
+        const path = parsed.pathname.replace(/^\/+/, '');
+        const params = Object.fromEntries(parsed.searchParams.entries());
+        if (path === 'auth/verify' || path === 'otp') {
+          router.replace({ pathname: '/(auth)/verify', params });
+        } else if (path.startsWith('farm/')) {
+          const farmId = path.split('/')[1];
+          if (farmId) router.push({ pathname: '/farm/[id]', params: { id: farmId } });
+        } else if (path.startsWith('request/')) {
+          const id = path.split('/')[1];
+          if (id) router.push({ pathname: '/request/[id]', params: { id } });
+        } else if (path === 'notifications') {
+          router.push('/notifications');
+        } else if (path === 'sync') {
+          router.push('/sync');
+        }
+      } catch {
+        // malformed URL — ignore
+      }
+    }
+
+    void Linking.getInitialURL().then((url) => {
+      if (url) handleUrl({ url });
+    });
+
+    const subscription = Linking.addEventListener('url', handleUrl);
+    return () => subscription.remove();
+  }, []);
+}
+
 export default function RootLayout() {
+  useDeepLinkHandler();
   const stack = (
     <>
       <StatusBar style="dark" />
