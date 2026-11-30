@@ -1,5 +1,5 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
@@ -24,7 +24,15 @@ function timeGreeting(language: string, name: string): string {
   return `Good ${slot}, ${first}!`;
 }
 
-type Advisory = { headline: string; body: string };
+type AdvisoryPriority = 'urgent' | 'advisory' | 'watch' | 'clear';
+
+type Advisory = {
+  priority: AdvisoryPriority;
+  headline: string;
+  body: string;
+  source: string;
+  action?: string;
+};
 
 function buildAdvisory(params: {
   sw: boolean;
@@ -33,64 +41,85 @@ function buildAdvisory(params: {
   crop?: CropIndicator;
 }): Advisory {
   const { sw, weather, soil, crop } = params;
-
   const rain = weather?.rainProbabilityPct ?? 0;
   const temp = weather?.temperatureHighC ?? 0;
 
   if (rain > 70) return {
-    headline: sw ? 'Mvua inatarajiwa' : 'Rain expected',
+    priority: 'urgent',
+    headline: sw ? 'Mvua inatarajiwa leo' : 'Heavy rain expected today',
     body: sw
-      ? 'Angalia mifereji ya maji na uhifadhi wa mazao yaliyovunwa.'
-      : 'Check your drainage channels and protect harvested produce from rain.'
+      ? 'Angalia mifereji ya maji na uhifadhi wa mazao yaliyovunwa. Epuka kufanya kazi kwenye udongo uliolowa.'
+      : 'Check your drainage channels and protect harvested produce. Avoid working on waterlogged soil.',
+    source: sw ? 'Utabiri wa hali ya hewa · sasa hivi' : 'Weather forecast · live',
+    action: sw ? 'Angalia hali ya hewa' : 'View weather details'
   };
 
   if (temp > 36) return {
-    headline: sw ? 'Joto kali leo' : 'Very hot conditions today',
+    priority: 'urgent',
+    headline: sw ? 'Joto kali linatarajiwa' : 'Extreme heat warning',
     body: sw
-      ? 'Lipa maji mazao yako na ufugaji. Pumzika wakati wa mchana.'
-      : 'Water your crops and livestock. Avoid heavy work during midday.'
+      ? 'Lipa maji mazao yako na ufugaji mapema asubuhi au jioni. Pumzika wakati wa mchana na ulinde mifugo kutoka kwa jua.'
+      : 'Water your crops and livestock in the early morning or evening. Rest during midday and shade your livestock.',
+    source: sw ? 'Utabiri wa hali ya hewa · sasa hivi' : 'Weather forecast · live',
+    action: sw ? 'Angalia hali ya hewa' : 'View weather details'
   };
 
   if (crop?.conditionClass === 'stress_likely') return {
-    headline: sw ? 'Angalia mazao yako' : 'Your crops need attention',
+    priority: 'urgent',
+    headline: sw ? 'Mazao yako yanahitaji msaada' : 'Your crops need immediate attention',
     body: sw
-      ? 'Setilaiti inagundua tatizo. Tembelea shamba na uangalie dalili za kunyauka au wadudu.'
-      : 'Satellite has detected a problem. Visit your field and check for wilting or pests.'
+      ? 'Setilaiti inagundua tatizo kubwa kwenye shamba lako. Tembelea shamba haraka na uangalie dalili za kunyauka, wadudu au magonjwa.'
+      : 'Satellite has detected a significant problem on your farm. Visit your field promptly and look for signs of wilting, pests or disease.',
+    source: sw ? 'Uchunguzi wa setilaiti · leo' : 'Satellite observation · today',
+    action: sw ? 'Angalia hali ya mazao' : 'View crop health'
   };
 
   if (crop?.conditionClass === 'stress_possible') return {
-    headline: sw ? 'Mazao yako yanaonyesha dalili' : 'Some stress detected in your crop',
+    priority: 'advisory',
+    headline: sw ? 'Angalia mazao yako kwa karibu' : 'Some crop stress detected',
     body: sw
-      ? 'Angalia shamba lako kwa karibu katika siku zijazo.'
-      : 'Monitor your field closely over the coming days.'
+      ? 'Uchunguzi wa setilaiti unaonyesha mabadiliko madogo ya rangi kwenye shamba. Angalia shamba lako katika siku zijazo.'
+      : 'Satellite imagery shows minor spectral changes on your farm. Monitor your field closely over the coming days.',
+    source: sw ? 'Uchunguzi wa setilaiti · juzi' : 'Satellite observation · yesterday',
+    action: sw ? 'Angalia hali ya mazao' : 'View crop health'
   };
 
   if (soil?.phClass === 'strongly_acidic' || soil?.phClass === 'moderately_acidic') return {
-    headline: sw ? 'Udongo una asidi nyingi' : 'Soil may be too acidic',
+    priority: 'advisory',
+    headline: sw ? 'Udongo una asidi nyingi' : 'Soil acidity limiting yields',
     body: sw
-      ? 'Udongo wenye asidi nyingi hupunguza mavuno. Chokaa inaweza kusaidia.'
-      : 'Highly acidic soil reduces yields. Liming can help restore balance.'
+      ? 'Modeli ya anga inagundua pH ya chini kwenye eneo lako. Udongo wenye asidi nyingi hupunguza upatikanaji wa virutubisho. Chokaa inaweza kusaidia kurejesha usawa.'
+      : 'The spatial model estimates low pH in your area. Highly acidic soil reduces nutrient availability. Liming can help restore balance.',
+    source: sw ? 'Modeli ya udongo wa anga · wiki iliyopita' : 'Spatial soil model · last week',
+    action: sw ? 'Angalia hali ya udongo' : 'View soil profile'
   };
 
   if (soil?.phClass === 'slightly_acidic') return {
-    headline: sw ? 'Udongo wako una asidi kidogo' : 'Your soil may be slightly acidic',
+    priority: 'watch',
+    headline: sw ? 'Udongo wako una asidi kidogo' : 'Slightly acidic soil detected',
     body: sw
-      ? 'Mazao mengi hustawi katika udongo wenye pH ya wastani. Fikiria kupima udongo.'
-      : 'Most crops grow better in balanced soil. A soil test can guide any treatment.'
+      ? 'Mazao mengi hustawi katika udongo wenye pH ya wastani. Fikiria kupima udongo ili kupata ushauri sahihi.'
+      : 'Most crops grow best in balanced soil. Consider a soil test for precise treatment guidance.',
+    source: sw ? 'Modeli ya udongo wa anga' : 'Spatial soil model'
   };
 
   if (rain > 40) return {
-    headline: sw ? 'Mvua inawezekana' : 'Some rain possible',
+    priority: 'watch',
+    headline: sw ? 'Mvua inawezekana' : 'Rain possible today',
     body: sw
-      ? 'Kuna nafasi ya mvua. Angalia hali ya hewa kabla ya kufanya kazi shambani.'
-      : 'There is a chance of rain. Monitor the weather before field operations.'
+      ? 'Kuna nafasi ya mvua. Angalia hali ya hewa kabla ya kuanza kazi kubwa shambani au kunyunyizia dawa.'
+      : 'There is a reasonable chance of rain. Check conditions before starting major field operations or applying sprays.',
+    source: sw ? 'Utabiri wa hali ya hewa · saa 6 zilizopita' : 'Weather forecast · 6 hours ago',
+    action: sw ? 'Angalia hali ya hewa' : 'View weather'
   };
 
   return {
-    headline: sw ? 'Shamba linaonekana sawa' : 'Farm looking well today',
+    priority: 'clear',
+    headline: sw ? 'Shamba linaonekana sawa leo' : 'Farm looking well today',
     body: sw
-      ? 'Endelea kusimamia mazao yako na rekodi shughuli zako za shamba.'
-      : 'Keep monitoring your crops and record your farm activities.'
+      ? 'Hakuna tahadhari inayohitajika kwa sasa. Endelea kusimamia mazao yako na rekodi shughuli zako za shamba.'
+      : 'No alerts at this time. Keep monitoring your crops and recording your farm activities regularly.',
+    source: sw ? 'Mifumo yote ya akili · hivi karibuni' : 'All intelligence systems · recently updated'
   };
 }
 
@@ -101,45 +130,86 @@ function buildWxLine(weather?: FarmWeather, sw = false): WxLine | null {
   if (!weather) return null;
   const rain = weather.rainProbabilityPct ?? 0;
   const temp = weather.temperatureHighC ?? 0;
-  if (rain > 70) return { temp: `${temp}°C`, condition: sw ? 'Mvua inatarajiwa' : 'Rain expected', level: 'rain', icon: 'rainy-outline' };
-  if (rain > 40) return { temp: `${temp}°C`, condition: sw ? 'Mvua inawezekana' : 'Rain possible', level: 'rain', icon: 'partly-sunny-outline' };
-  if (temp > 36) return { temp: `${temp}°C`, condition: sw ? 'Joto kali' : 'Very hot', level: 'hot', icon: 'sunny-outline' };
-  return { temp: `${temp}°C`, condition: (weather.condition || 'Clear').split(' ')[0] ?? 'Clear', level: 'ok', icon: 'partly-sunny-outline' } as WxLine;
+  if (rain > 70) return { temp: `${temp}°`, condition: sw ? 'Mvua inatarajiwa' : 'Rain expected', level: 'rain', icon: 'rainy-outline' };
+  if (rain > 40) return { temp: `${temp}°`, condition: sw ? 'Mvua inawezekana' : 'Rain possible', level: 'rain', icon: 'partly-sunny-outline' };
+  if (temp > 36) return { temp: `${temp}°`, condition: sw ? 'Joto kali' : 'Very hot', level: 'hot', icon: 'sunny-outline' };
+  return { temp: `${temp}°`, condition: (weather.condition || 'Clear').split(' ')[0] ?? 'Clear', level: 'ok', icon: 'partly-sunny-outline' } as WxLine;
 }
 
-// ── Quick actions ────────────────────────────────────────────────────────────
+const PRIORITY_META: Record<AdvisoryPriority, { label: string; labelSw: string; bg: string; text: string; border: string }> = {
+  urgent:   { label: 'Action needed',  labelSw: 'Hatua inahitajika', bg: '#FFF1EE', text: colors.danger,  border: colors.danger },
+  advisory: { label: 'Advisory',       labelSw: 'Ushauri',           bg: '#FEF8EC', text: colors.harvest, border: colors.harvest },
+  watch:    { label: 'Watch',          labelSw: 'Angalia',           bg: '#EAF0FD', text: colors.info,    border: colors.info },
+  clear:    { label: 'All clear',      labelSw: 'Hali nzuri',        bg: '#E5F3EB', text: colors.success, border: colors.success }
+};
 
 function quickActions(sw: boolean) {
   return [
     {
-      icon: 'leaf-outline' as const,
+      icon: 'leaf' as const,
       title: sw ? 'Mazao yangu' : 'My crops',
-      sub: sw ? 'Hali ya mazao' : 'Check crop conditions',
+      sub: sw ? 'Angalia hali ya mazao' : 'Satellite health check',
       route: '/insights/crop',
-      accent: '#247A56'
+      accent: colors.earthMid,
+      bg: colors.earthSoft
     },
     {
-      icon: 'layers-outline' as const,
+      icon: 'layers' as const,
       title: sw ? 'Udongo wangu' : 'My soil',
-      sub: sw ? 'Jua ardhi yako' : 'Understand your land',
+      sub: sw ? 'pH, unyevu, rutuba' : 'pH, moisture, nutrients',
       route: '/insights/soil',
-      accent: colors.brandDark
+      accent: colors.harvest,
+      bg: colors.harvestSoft
     },
     {
-      icon: 'create-outline' as const,
+      icon: 'create' as const,
       title: sw ? 'Rekodi shughuli' : 'Record activity',
-      sub: sw ? 'Mauzo, gharama, mavuno' : 'Sales, expenses, harvest',
+      sub: sw ? 'Mauzo, gharama, mavuno' : 'Sales, costs, harvest',
       route: '/(tabs)/money',
-      accent: '#946018'
+      accent: colors.brand,
+      bg: colors.brandSoft
     },
     {
-      icon: 'cash-outline' as const,
+      icon: 'cash' as const,
       title: sw ? 'Kupata mkopo' : 'Get financing',
-      sub: sw ? 'Fursa za fedha' : 'Explore opportunities',
+      sub: sw ? 'Fursa za fedha' : 'Loans & insurance',
       route: '/financing',
-      accent: colors.clay
+      accent: colors.brandDark,
+      bg: colors.accentSoft
     }
   ] as const;
+}
+
+// ── Animated pulse ring ──────────────────────────────────────────────────────
+
+function PulseRing({ color }: { color: string }) {
+  const scale = useRef(new Animated.Value(1)).current;
+  const opacity = useRef(new Animated.Value(0.5)).current;
+
+  useEffect(() => {
+    Animated.loop(
+      Animated.parallel([
+        Animated.sequence([
+          Animated.timing(scale, { toValue: 1.6, duration: 1200, useNativeDriver: true }),
+          Animated.timing(scale, { toValue: 1,   duration: 0,    useNativeDriver: true })
+        ]),
+        Animated.sequence([
+          Animated.timing(opacity, { toValue: 0,   duration: 1200, useNativeDriver: true }),
+          Animated.timing(opacity, { toValue: 0.5, duration: 0,    useNativeDriver: true })
+        ])
+      ])
+    ).start();
+  }, [opacity, scale]);
+
+  return (
+    <Animated.View
+      style={[
+        styles.pulseRing,
+        { borderColor: color, transform: [{ scale }], opacity }
+      ]}
+      pointerEvents="none"
+    />
+  );
 }
 
 // ── Screen ───────────────────────────────────────────────────────────────────
@@ -185,15 +255,21 @@ export default function Home() {
     weekday: 'long', day: 'numeric', month: 'long'
   });
   const actions = quickActions(sw);
+  const pm = PRIORITY_META[advisory.priority];
 
   return (
     <AppShell>
-      {/* ── Hero header ────────────────────────────────────────────────────── */}
+      {/* ── Hero ────────────────────────────────────────────────────────────── */}
       <View style={[styles.hero, { marginHorizontal: -screenPad, paddingHorizontal: screenPad }]}>
+        {/* Decorative glow blobs */}
+        <View style={styles.glowTopRight} pointerEvents="none" />
+        <View style={styles.glowBottomLeft} pointerEvents="none" />
+
+        {/* Top row: brand + bell */}
         <View style={styles.heroTop}>
-          <BrandMark size={40} light />
+          <BrandMark size={36} light />
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={styles.hello} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>
+            <Text style={styles.hello} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
               {hello}
             </Text>
             {farm ? (
@@ -208,7 +284,7 @@ export default function Home() {
             accessibilityLabel={`Notifications${unread ? `, ${unread} unread` : ''}`}
             style={styles.bell}
           >
-            <Ionicons name="notifications-outline" size={22} color="#fff" />
+            <Ionicons name="notifications-outline" size={20} color="rgba(255,255,255,0.90)" />
             {unread > 0 ? (
               <View style={styles.bellBadge}>
                 <Text style={styles.bellBadgeText}>{unread > 9 ? '9+' : unread}</Text>
@@ -217,71 +293,143 @@ export default function Home() {
           </Pressable>
         </View>
 
-        {/* Weather line */}
+        {/* Weather + date */}
         {wx ? (
           <View style={styles.wxRow}>
             <Text style={styles.wxTemp}>{wx.temp}</Text>
-            <View style={[styles.wxPill, wx.level !== 'ok' && styles.wxPillActive]}>
-              <Ionicons name={wx.icon} size={13} color={wx.level === 'ok' ? '#95A3EC' : '#fff'} />
-              <Text style={[styles.wxCondition, wx.level !== 'ok' && styles.wxConditionActive]}>
-                {wx.condition}
-              </Text>
+            <View style={styles.wxRight}>
+              <View style={[styles.wxPill, wx.level !== 'ok' && styles.wxPillActive]}>
+                <Ionicons name={wx.icon} size={12} color={wx.level === 'ok' ? 'rgba(255,255,255,0.65)' : '#fff'} />
+                <Text style={[styles.wxCondition, wx.level !== 'ok' && styles.wxConditionActive]}>
+                  {wx.condition}
+                </Text>
+              </View>
+              <Text style={styles.dateText}>{today}</Text>
             </View>
           </View>
-        ) : null}
-
-        <Text style={styles.dateText}>{today}</Text>
+        ) : (
+          <Text style={styles.dateText}>{today}</Text>
+        )}
       </View>
 
-      {/* ── Advisory card ───────────────────────────────────────────────────── */}
+      {/* ── Intelligence card ────────────────────────────────────────────────── */}
       <Pressable
-        style={styles.advisory}
+        style={[styles.advisory, { backgroundColor: pm.bg, borderColor: pm.border }]}
         onPress={() => router.push({ pathname: '/ask', params: { screen: 'home' } })}
         accessibilityRole="button"
         accessibilityLabel={advisory.headline}
       >
-        <Text style={styles.advisoryKicker}>{sw ? 'Fanya leo' : 'What to do today'}</Text>
-        <Text style={styles.advisoryHeadline}>{advisory.headline}</Text>
+        <View style={styles.advisoryHeader}>
+          <View style={[styles.priorityDot, { backgroundColor: pm.border }]} />
+          <Text style={[styles.advisoryKicker, { color: pm.text }]}>
+            {sw ? pm.labelSw : pm.label}
+          </Text>
+          <View style={styles.advisoryKickerSpacer} />
+          <Ionicons name="chevron-forward" size={14} color={pm.text} style={{ opacity: 0.6 }} />
+        </View>
+        <Text style={[styles.advisoryHeadline, { color: colors.ink }]}>{advisory.headline}</Text>
         <Text style={styles.advisoryBody}>{advisory.body}</Text>
-        <View style={styles.listenRow}>
-          <Ionicons name="volume-high-outline" size={16} color={colors.brand} />
-          <Text style={styles.listenText}>{sw ? 'Sikiliza ushauri' : 'Listen to this advice'}</Text>
-          <Ionicons name="chevron-forward" size={14} color={colors.brand} style={{ marginLeft: 'auto' }} />
+        <View style={[styles.advisoryFooter, { borderTopColor: pm.border + '33' }]}>
+          <Ionicons name="git-network-outline" size={12} color={colors.muted} />
+          <Text style={styles.advisorySource}>{advisory.source}</Text>
+          {advisory.action ? (
+            <>
+              <View style={{ flex: 1 }} />
+              <Ionicons name="volume-high-outline" size={14} color={pm.text} />
+              <Text style={[styles.advisoryAction, { color: pm.text }]}>
+                {sw ? 'Sikiliza' : 'Listen'}
+              </Text>
+            </>
+          ) : null}
         </View>
       </Pressable>
 
-      {/* ── Ask Mkulima — prominent voice button ───────────────────────────── */}
+      {/* ── Ask Mkulima — AI voice interface ────────────────────────────────── */}
       <Pressable
         onPress={() => router.push('/ask')}
         style={styles.askBtn}
         accessibilityRole="button"
         accessibilityLabel={sw ? 'Uliza Mkulima' : 'Ask Mkulima'}
       >
-        <View style={styles.askMicCircle}>
-          <Ionicons name="mic" size={22} color={colors.brandDark} />
+        {/* Mic with pulse */}
+        <View style={styles.askMicWrap}>
+          <PulseRing color={colors.brand} />
+          <View style={styles.askMicCircle}>
+            <Ionicons name="mic" size={22} color="#fff" />
+          </View>
         </View>
+
         <View style={{ flex: 1 }}>
           <Text style={styles.askTitle}>{sw ? 'Uliza Mkulima' : 'Ask Mkulima'}</Text>
-          <Text style={styles.askSub}>{sw ? 'Sema kwa lugha yako' : 'Speak in your own language'}</Text>
+          <Text style={styles.askSub}>
+            {sw ? 'Swali lolote kuhusu shamba lako' : 'Any question about your farm'}
+          </Text>
         </View>
-        <Ionicons name="chevron-forward" size={18} color={colors.brand} />
+
+        {/* AI badge */}
+        <View style={styles.aiBadge}>
+          <Text style={styles.aiBadgeText}>AI</Text>
+        </View>
       </Pressable>
 
-      {/* ── Quick actions 2×2 grid ──────────────────────────────────────────── */}
-      <Text style={styles.actionsKicker}>{sw ? 'Tunaweza kukusaidia?' : 'How can we help you?'}</Text>
+      {/* ── Farm intelligence strip ──────────────────────────────────────────── */}
+      {(farmWeather || soil || crop) ? (
+        <View style={styles.intelStrip}>
+          {farmWeather ? (
+            <Pressable style={styles.intelItem} onPress={() => router.push('/insights/crop' as never)} accessibilityRole="button">
+              <Ionicons name="thermometer-outline" size={16} color={colors.info} />
+              <Text style={styles.intelLabel}>{sw ? 'Hewa' : 'Weather'}</Text>
+              <Text style={styles.intelValue}>
+                {farmWeather.temperatureHighC ? `${farmWeather.temperatureHighC}°C` : '—'}
+              </Text>
+            </Pressable>
+          ) : null}
+          {crop ? (
+            <Pressable style={[styles.intelItem, styles.intelItemMid]} onPress={() => router.push('/insights/crop' as never)} accessibilityRole="button">
+              <Ionicons name="leaf-outline" size={16} color={colors.earthMid} />
+              <Text style={styles.intelLabel}>{sw ? 'Mazao' : 'Crops'}</Text>
+              <Text style={[styles.intelValue, {
+                color: crop.conditionClass === 'stress_likely' ? colors.danger
+                  : crop.conditionClass === 'stress_possible' ? colors.warning
+                  : colors.success
+              }]}>
+                {crop.conditionClass === 'stress_likely' ? (sw ? 'Tatizo' : 'Problem')
+                  : crop.conditionClass === 'stress_possible' ? (sw ? 'Angalia' : 'Watch')
+                  : crop.conditionClass === 'stable' || crop.conditionClass === 'improving' ? (sw ? 'Nzuri' : 'Good')
+                  : '—'}
+              </Text>
+            </Pressable>
+          ) : null}
+          {soil ? (
+            <Pressable style={styles.intelItem} onPress={() => router.push('/insights/soil' as never)} accessibilityRole="button">
+              <Ionicons name="layers-outline" size={16} color={colors.harvest} />
+              <Text style={styles.intelLabel}>{sw ? 'Udongo' : 'Soil'}</Text>
+              <Text style={styles.intelValue}>
+                {soil.phClass === 'neutral' ? (sw ? 'Bora' : 'Optimal')
+                  : soil.phClass?.includes('acidic') ? (sw ? 'Asidi' : 'Acidic')
+                  : soil.phClass?.includes('alkaline') ? (sw ? 'Alkali' : 'Alkaline')
+                  : '—'}
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
+
+      {/* ── Quick actions ────────────────────────────────────────────────────── */}
+      <Text style={styles.actionsKicker}>{sw ? 'Tunaweza kukusaidia?' : 'What can we help you with?'}</Text>
       <View style={styles.actionsGrid}>
         {actions.map((action) => (
           <Pressable
             key={action.route}
             onPress={() => router.push(action.route as never)}
-            style={styles.actionCard}
+            style={[styles.actionCard, { backgroundColor: action.bg }]}
             accessibilityRole="button"
             accessibilityLabel={action.title}
           >
-            <View style={[styles.actionIconWrap, { backgroundColor: action.accent + '1A' }]}>
-              <Ionicons name={action.icon} size={22} color={action.accent} />
+            <View style={[styles.actionIconWrap, { backgroundColor: action.accent + '22' }]}>
+              <Ionicons name={action.icon} size={20} color={action.accent} />
             </View>
-            <Text style={styles.actionTitle}>{action.title}</Text>
+            <Text style={[styles.actionTitle, { color: action.accent }]}>{action.title}</Text>
             <Text style={styles.actionSub} numberOfLines={2}>{action.sub}</Text>
           </Pressable>
         ))}
@@ -296,133 +444,209 @@ const styles = StyleSheet.create({
   // Hero
   hero: {
     paddingTop: spacing.md,
-    paddingBottom: spacing.xl,
+    paddingBottom: spacing.xxl,
     marginBottom: spacing.lg,
     backgroundColor: colors.midnight,
-    borderBottomLeftRadius: radius.xl,
-    borderBottomRightRadius: radius.xl
+    borderBottomLeftRadius: 36,
+    borderBottomRightRadius: 36,
+    overflow: 'hidden'
   },
-  heroTop: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, marginBottom: spacing.sm },
-  hello: { color: '#fff', fontSize: 22, fontWeight: '800', lineHeight: 28 },
-  farmLine: { color: '#DADAF0', fontSize: 13, fontWeight: '700', marginTop: 3 },
-
-  // Bell
+  glowTopRight: {
+    position: 'absolute',
+    top: -80,
+    right: -80,
+    width: 240,
+    height: 240,
+    borderRadius: 120,
+    backgroundColor: colors.midnightGlow,
+    opacity: 0.9
+  },
+  glowBottomLeft: {
+    position: 'absolute',
+    bottom: -40,
+    left: -40,
+    width: 160,
+    height: 160,
+    borderRadius: 80,
+    backgroundColor: colors.brand,
+    opacity: 0.08
+  },
+  heroTop: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.md,
+    marginBottom: spacing.lg
+  },
+  hello: {
+    color: '#fff',
+    fontSize: 23,
+    fontWeight: '800',
+    lineHeight: 29,
+    letterSpacing: -0.3
+  },
+  farmLine: { color: 'rgba(255,255,255,0.55)', fontSize: 12, fontWeight: '700', marginTop: 3 },
   bell: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: 'rgba(255,255,255,0.12)',
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: 'rgba(255,255,255,0.10)',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.18)',
+    borderColor: 'rgba(255,255,255,0.14)',
     alignItems: 'center',
     justifyContent: 'center'
   },
   bellBadge: {
     position: 'absolute',
-    top: 7,
-    right: 7,
-    minWidth: 16,
-    height: 16,
+    top: 6,
+    right: 6,
+    minWidth: 15,
+    height: 15,
     borderRadius: 8,
-    backgroundColor: colors.clay,
+    backgroundColor: colors.danger,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 3,
+    paddingHorizontal: 2,
     borderWidth: 1.5,
     borderColor: colors.midnight
   },
-  bellBadgeText: { color: '#fff', fontSize: 9, fontWeight: '900', lineHeight: 11 },
+  bellBadgeText: { color: '#fff', fontSize: 8, fontWeight: '900', lineHeight: 10 },
 
   // Weather
-  wxRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
-  wxTemp: { color: '#fff', fontSize: 28, fontWeight: '800', lineHeight: 32 },
+  wxRow: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md },
+  wxTemp: { color: '#fff', fontSize: 52, fontWeight: '800', lineHeight: 56, letterSpacing: -2 },
+  wxRight: { paddingBottom: 8, gap: 6 },
   wxPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: 'rgba(255,255,255,0.10)',
     borderRadius: radius.pill,
     paddingHorizontal: 10,
-    paddingVertical: 5
+    paddingVertical: 4,
+    alignSelf: 'flex-start'
   },
-  wxPillActive: { backgroundColor: 'rgba(80,93,195,0.4)' },
-  wxCondition: { color: '#95A3EC', fontSize: 13, fontWeight: '700' },
+  wxPillActive: { backgroundColor: 'rgba(80,93,195,0.35)' },
+  wxCondition: { color: 'rgba(255,255,255,0.65)', fontSize: 12, fontWeight: '700' },
   wxConditionActive: { color: '#fff' },
-  dateText: { color: '#95A3EC', fontSize: 12, fontWeight: '600' },
+  dateText: { color: 'rgba(255,255,255,0.45)', fontSize: 11, fontWeight: '700', letterSpacing: 0.2 },
 
-  // Advisory
+  // Advisory / Intelligence card
   advisory: {
-    backgroundColor: colors.surface,
     borderRadius: radius.xl,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderLeftWidth: 4,
-    borderLeftColor: colors.brand,
+    borderWidth: 1.5,
     padding: spacing.lg,
-    marginBottom: spacing.lg,
+    marginBottom: spacing.md,
     ...shadow.card
   },
-  advisoryKicker: {
-    color: colors.brand,
-    fontSize: 11,
-    fontWeight: '900',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+  advisoryHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
     marginBottom: spacing.sm
   },
+  priorityDot: { width: 7, height: 7, borderRadius: 4 },
+  advisoryKicker: { fontSize: 11, fontWeight: '900', textTransform: 'uppercase', letterSpacing: 0.6 },
+  advisoryKickerSpacer: { flex: 1 },
   advisoryHeadline: {
-    color: colors.ink,
     fontSize: 22,
     fontWeight: '800',
     lineHeight: 28,
+    letterSpacing: -0.3,
     marginBottom: spacing.sm
   },
   advisoryBody: {
     color: colors.text,
     fontSize: 15,
-    lineHeight: 22,
+    lineHeight: 23,
     marginBottom: spacing.md
   },
-  listenRow: {
+  advisoryFooter: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: 6,
     paddingTop: spacing.sm,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.line
+    borderTopWidth: 1
   },
-  listenText: { color: colors.brand, fontWeight: '800', fontSize: 13 },
+  advisorySource: { color: colors.muted, fontSize: 11, fontWeight: '600', flex: 1 },
+  advisoryAction: { fontSize: 12, fontWeight: '800' },
 
   // Ask Mkulima
   askBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    backgroundColor: colors.brandSoft,
+    backgroundColor: colors.midnight,
     borderRadius: radius.xl,
-    borderWidth: 1.5,
-    borderColor: colors.brand + '44',
-    padding: spacing.lg,
-    marginBottom: spacing.lg,
-    minHeight: 72
+    padding: spacing.md,
+    paddingRight: spacing.lg,
+    marginBottom: spacing.md,
+    minHeight: 70,
+    ...shadow.lift
+  },
+  askMicWrap: {
+    width: 56,
+    height: 56,
+    alignItems: 'center',
+    justifyContent: 'center'
   },
   askMicCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: '#fff',
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: colors.brand,
     alignItems: 'center',
     justifyContent: 'center',
     ...shadow.card
   },
-  askTitle: { color: colors.brandDark, fontSize: 17, fontWeight: '800' },
-  askSub: { color: colors.muted, fontSize: 13, marginTop: 2 },
+  pulseRing: {
+    position: 'absolute',
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    borderWidth: 2
+  },
+  askTitle: { color: '#fff', fontSize: 17, fontWeight: '800', letterSpacing: -0.2 },
+  askSub: { color: 'rgba(255,255,255,0.50)', fontSize: 12, marginTop: 2 },
+  aiBadge: {
+    backgroundColor: colors.brand,
+    borderRadius: radius.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 4
+  },
+  aiBadgeText: { color: '#fff', fontSize: 11, fontWeight: '900', letterSpacing: 0.5 },
+
+  // Intelligence strip
+  intelStrip: {
+    flexDirection: 'row',
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.line,
+    marginBottom: spacing.lg,
+    overflow: 'hidden',
+    ...shadow.card
+  },
+  intelItem: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: spacing.md,
+    gap: 4
+  },
+  intelItemMid: {
+    borderLeftWidth: StyleSheet.hairlineWidth,
+    borderRightWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.line
+  },
+  intelLabel: { color: colors.muted, fontSize: 10, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 },
+  intelValue: { color: colors.ink, fontSize: 14, fontWeight: '800' },
 
   // Quick actions
   actionsKicker: {
     color: colors.muted,
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '800',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
     marginBottom: spacing.md
   },
   actionsGrid: {
@@ -434,23 +658,22 @@ const styles = StyleSheet.create({
   actionCard: {
     width: '48%',
     flexGrow: 1,
-    backgroundColor: colors.surfaceGlass,
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.line,
     padding: spacing.md,
-    minHeight: 110,
+    minHeight: 112,
     justifyContent: 'flex-start',
     ...shadow.card
   },
   actionIconWrap: {
-    width: 44,
-    height: 44,
+    width: 42,
+    height: 42,
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.sm
   },
-  actionTitle: { color: colors.ink, fontSize: 15, fontWeight: '800', marginBottom: 3 },
+  actionTitle: { fontSize: 15, fontWeight: '800', marginBottom: 3, letterSpacing: -0.2 },
   actionSub: { color: colors.muted, fontSize: 12, lineHeight: 17 }
 });

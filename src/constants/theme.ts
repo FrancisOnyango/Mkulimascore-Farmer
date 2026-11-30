@@ -1,34 +1,53 @@
 export const colors = {
+  // Brand
   brand: '#505DC3',
   brandDark: '#2E3561',
-  brandSoft: '#EFE4F0',
-  brandMist: '#F7F1FA',
+  brandSoft: '#EEE8F8',
+  brandMist: '#F6F2FD',
   accent: '#9277D1',
-  accentSoft: '#ECE6FA',
-  ink: '#202542',
-  text: '#34395D',
-  muted: '#687092',
-  faint: '#95A3B8',
-  line: '#DDD5E6',
-  surface: '#FFFBFF',
-  surfaceAlt: '#F5F0F8',
-  surfaceGlass: 'rgba(255,255,255,0.72)',
-  canvas: '#F2EEF6',
+  accentSoft: '#EAE4F9',
+
+  // Text
+  ink: '#1A1D35',
+  text: '#32375A',
+  muted: '#636889',
+  faint: '#8F97B2',
+
+  // Structure
+  line: '#E0D8EE',
+  surface: '#FFFFFF',
+  surfaceAlt: '#F4EFF8',
+  surfaceGlass: 'rgba(255,255,255,0.80)',
+  surfaceWarm: '#FDFAF6',
+  canvas: '#F5F0EA',   // warm sand — grounded, agricultural
+
+  // Agricultural
+  earth: '#1A3A2B',       // deep forest for crop/farm elements
+  earthMid: '#2C6B4A',
+  earthSoft: '#E5F2EA',
+  harvest: '#AE5209',     // rich amber for money/financial
+  harvestSoft: '#FEF0E3',
+
+  // Status
   warm: '#FFF0D7',
-  warmInk: '#946018',
-  success: '#247A56',
-  warning: '#D97706',
-  warningSoft: '#FFF0D7',
-  danger: '#B94A3B',
-  dangerSoft: '#FBE4E1',
-  info: '#599BE8',
-  infoSoft: '#E7F1FF',
-  water: '#599BE8',
-  waterSoft: '#E7F1FF',
-  clay: '#A15C45',
-  claySoft: '#F5E7E2',
+  warmInk: '#8C5300',
+  success: '#1B6E46',
+  successSoft: '#E3F3EB',
+  warning: '#C96C00',
+  warningSoft: '#FEF3E2',
+  danger: '#AD3324',
+  dangerSoft: '#FDEAE7',
+  info: '#2D6FBB',
+  infoSoft: '#E5EFFC',
+  water: '#2D6FBB',
+  waterSoft: '#E5EFFC',
+  clay: '#9C4F38',
+  claySoft: '#F5E8E3',
+
+  // Deep
   dark: '#171B34',
-  midnight: '#10142B'
+  midnight: '#0E1224',
+  midnightGlow: '#1C2345',  // slightly lighter for layering in hero
 } as const;
 
 export const radius = {

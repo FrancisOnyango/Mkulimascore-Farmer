@@ -102,15 +102,48 @@ export default function Money() {
     });
   }
 
+  // Activity summary for the current month
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+  const monthActivity = activity.filter((a) => a.occurredAt >= monthStart);
+  const salesCount = monthActivity.filter((a) => a.type === 'sale' || a.title?.toLowerCase().includes('sale') || a.title?.toLowerCase().includes('sold')).length;
+  const expenseCount = monthActivity.filter((a) => a.type === 'expense' || a.title?.toLowerCase().includes('bought') || a.title?.toLowerCase().includes('expense')).length;
+  const thisMonth = now.toLocaleDateString(sw ? 'sw-KE' : 'en-KE', { month: 'long' });
+
   return (
     <AppShell ask={{ screen: 'records', farmId: farm?.id }}>
-      {/* ── Header ─────────────────────────────────────────────────────────── */}
+      {/* ── Header with snapshot ─────────────────────────────────────────────── */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>{sw ? 'Pesa na Shughuli' : 'Money & Activity'}</Text>
-        <Text style={styles.headerSub}>
-          {sw ? 'Rekodi shughuli zako za shamba' : 'Record what happens on your farm'}
-        </Text>
+        <View>
+          <Text style={styles.headerTitle}>{sw ? 'Pesa na Shughuli' : 'Money & Activity'}</Text>
+          <Text style={styles.headerSub}>
+            {sw ? 'Rekodi shughuli zako za shamba' : 'Record what happens on your farm'}
+          </Text>
+        </View>
       </View>
+
+      {/* Month snapshot strip */}
+      {monthActivity.length > 0 ? (
+        <View style={styles.snapshotStrip}>
+          <View style={styles.snapshotItem}>
+            <Text style={styles.snapshotNum}>{monthActivity.length}</Text>
+            <Text style={styles.snapshotLabel}>{sw ? 'Shughuli' : 'Activities'}</Text>
+            <Text style={styles.snapshotMonth}>{thisMonth}</Text>
+          </View>
+          <View style={styles.snapshotDivider} />
+          <View style={styles.snapshotItem}>
+            <Text style={[styles.snapshotNum, { color: colors.success }]}>{salesCount}</Text>
+            <Text style={styles.snapshotLabel}>{sw ? 'Mauzo' : 'Sales'}</Text>
+            <Text style={styles.snapshotMonth}>{sw ? 'Mwezi huu' : 'This month'}</Text>
+          </View>
+          <View style={styles.snapshotDivider} />
+          <View style={styles.snapshotItem}>
+            <Text style={[styles.snapshotNum, { color: '#AE5209' }]}>{expenseCount}</Text>
+            <Text style={styles.snapshotLabel}>{sw ? 'Gharama' : 'Expenses'}</Text>
+            <Text style={styles.snapshotMonth}>{sw ? 'Mwezi huu' : 'This month'}</Text>
+          </View>
+        </View>
+      ) : null}
 
       {/* ── 6 simple record actions ─────────────────────────────────────────── */}
       <Text style={styles.sectionKicker}>{sw ? 'Nilikuwa nikiwa?' : 'What happened?'}</Text>
@@ -277,5 +310,30 @@ const styles = StyleSheet.create({
     ...shadow.card
   },
   financingTitle: { color: colors.brandDark, fontSize: 15, fontWeight: '800' },
-  financingSub: { color: colors.muted, fontSize: 13, marginTop: 2 }
+  financingSub: { color: colors.muted, fontSize: 13, marginTop: 2 },
+
+  snapshotStrip: {
+    flexDirection: 'row',
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.line,
+    marginBottom: spacing.lg,
+    overflow: 'hidden',
+    ...shadow.card
+  },
+  snapshotItem: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: spacing.md,
+    gap: 2
+  },
+  snapshotDivider: {
+    width: StyleSheet.hairlineWidth,
+    backgroundColor: colors.line,
+    marginVertical: spacing.sm
+  },
+  snapshotNum: { color: colors.ink, fontSize: 22, fontWeight: '900', letterSpacing: -0.5 },
+  snapshotLabel: { color: colors.muted, fontSize: 11, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.4 },
+  snapshotMonth: { color: colors.faint, fontSize: 10 }
 });
