@@ -97,15 +97,22 @@ export default function SoilIntelligence() {
         </Card>
       ) : null}
 
+      {/* pH gauge — full-width before the grid */}
+      {profile.estimatedPh != null ? (
+        <Card style={[styles.phGaugeCard]}>
+          <Caption>Estimated soil pH</Caption>
+          <PhGauge ph={profile.estimatedPh} />
+          <View style={{ marginTop: spacing.sm }}>
+            <StatusPill label={phClassLabel(profile.phClass)} tone={phTone} />
+          </View>
+        </Card>
+      ) : null}
+
       <View style={styles.metricsGrid}>
         {profile.estimatedPh != null ? (
           <Card style={styles.metricCard}>
-            <Caption>Estimated soil pH</Caption>
+            <Caption>pH</Caption>
             <Text style={styles.metricValue}>{profile.estimatedPh.toFixed(1)}</Text>
-            <StatusPill
-              label={phClassLabel(profile.phClass)}
-              tone={phTone}
-            />
           </Card>
         ) : null}
         {profile.estimatedTexture ? (
@@ -200,6 +207,50 @@ export default function SoilIntelligence() {
   );
 }
 
+const PH_SEGMENTS = [
+  { min: 4,   max: 5,   color: '#D94A3C', label: 'Strongly acidic' },
+  { min: 5,   max: 5.5, color: '#E8732A', label: 'Moderately acidic' },
+  { min: 5.5, max: 6.5, color: '#F0B429', label: 'Slightly acidic' },
+  { min: 6.5, max: 7.5, color: '#3D9B6E', label: 'Neutral' },
+  { min: 7.5, max: 8.5, color: '#F0B429', label: 'Slightly alkaline' },
+  { min: 8.5, max: 9,   color: '#D94A3C', label: 'Strongly alkaline' }
+] as const;
+
+function PhGauge({ ph }: { ph: number }) {
+  const activeIdx = PH_SEGMENTS.findIndex((s) => ph >= s.min && ph < s.max);
+  const effectiveIdx = activeIdx === -1 ? (ph < 4 ? 0 : PH_SEGMENTS.length - 1) : activeIdx;
+
+  return (
+    <View style={gaugeStyles.wrap}>
+      <Text style={gaugeStyles.phReadout}>{ph.toFixed(1)}</Text>
+      <View style={gaugeStyles.track}>
+        {PH_SEGMENTS.map((seg, i) => {
+          const active = i === effectiveIdx;
+          const flex = seg.max - seg.min;
+          return (
+            <View
+              key={i}
+              style={[
+                gaugeStyles.segment,
+                { flex, backgroundColor: seg.color, opacity: active ? 1 : 0.28 }
+              ]}
+            >
+              {active ? <View style={gaugeStyles.activeMarker} /> : null}
+            </View>
+          );
+        })}
+      </View>
+      <View style={gaugeStyles.scaleRow}>
+        <Text style={gaugeStyles.scaleLabel}>4 Acidic</Text>
+        <View style={{ flex: 1 }} />
+        <Text style={gaugeStyles.scaleLabel}>7 Neutral</Text>
+        <View style={{ flex: 1 }} />
+        <Text style={gaugeStyles.scaleLabel}>9 Alkaline</Text>
+      </View>
+    </View>
+  );
+}
+
 function DetailRow({ label, value, last }: { label: string; value: string; last?: boolean }) {
   return (
     <View style={[styles.detailRow, !last && styles.detailRowBorder]}>
@@ -263,6 +314,16 @@ function formatDate(iso: string) {
   }
 }
 
+const gaugeStyles = StyleSheet.create({
+  wrap: { marginTop: spacing.md },
+  phReadout: { color: colors.ink, fontSize: 28, fontWeight: '900', letterSpacing: -0.5, marginBottom: spacing.sm },
+  track: { height: 16, borderRadius: 8, flexDirection: 'row', overflow: 'hidden', gap: 2 },
+  segment: { justifyContent: 'center', alignItems: 'center' },
+  activeMarker: { width: 3, height: 10, backgroundColor: 'rgba(255,255,255,0.90)', borderRadius: 2 },
+  scaleRow: { flexDirection: 'row', marginTop: 4 },
+  scaleLabel: { color: colors.muted, fontSize: 10, fontWeight: '700' }
+});
+
 const styles = StyleSheet.create({
   sourceTag: {
     flexDirection: 'row',
@@ -274,8 +335,9 @@ const styles = StyleSheet.create({
   sourceTagText: { fontSize: 12, fontWeight: '800' },
   sourceTagSep: { color: colors.faint, fontSize: 12 },
   sourceTagMeta: { color: colors.muted, fontSize: 12, fontWeight: '700' },
+  phGaugeCard: { marginTop: spacing.lg },
   advisoryCard: {
-    marginTop: spacing.lg,
+    marginTop: spacing.sm,
     backgroundColor: colors.infoSoft,
     borderColor: colors.info
   },

@@ -122,26 +122,66 @@ export default function Money() {
         </View>
       </View>
 
-      {/* Month snapshot strip */}
+      {/* Month snapshot + activity distribution */}
       {monthActivity.length > 0 ? (
-        <View style={styles.snapshotStrip}>
-          <View style={styles.snapshotItem}>
-            <Text style={styles.snapshotNum}>{monthActivity.length}</Text>
-            <Text style={styles.snapshotLabel}>{sw ? 'Shughuli' : 'Activities'}</Text>
-            <Text style={styles.snapshotMonth}>{thisMonth}</Text>
+        <View style={styles.snapshotCard}>
+          {/* Top metrics row */}
+          <View style={styles.snapshotStrip}>
+            <View style={styles.snapshotItem}>
+              <Text style={styles.snapshotNum}>{monthActivity.length}</Text>
+              <Text style={styles.snapshotLabel}>{sw ? 'Shughuli' : 'Activities'}</Text>
+              <Text style={styles.snapshotMonth}>{thisMonth}</Text>
+            </View>
+            <View style={styles.snapshotDivider} />
+            <View style={styles.snapshotItem}>
+              <Text style={[styles.snapshotNum, { color: colors.success }]}>{salesCount}</Text>
+              <Text style={styles.snapshotLabel}>{sw ? 'Mauzo' : 'Sales'}</Text>
+              <Text style={styles.snapshotMonth}>{sw ? 'Mwezi huu' : 'This month'}</Text>
+            </View>
+            <View style={styles.snapshotDivider} />
+            <View style={styles.snapshotItem}>
+              <Text style={[styles.snapshotNum, { color: '#AE5209' }]}>{expenseCount}</Text>
+              <Text style={styles.snapshotLabel}>{sw ? 'Gharama' : 'Expenses'}</Text>
+              <Text style={styles.snapshotMonth}>{sw ? 'Mwezi huu' : 'This month'}</Text>
+            </View>
           </View>
-          <View style={styles.snapshotDivider} />
-          <View style={styles.snapshotItem}>
-            <Text style={[styles.snapshotNum, { color: colors.success }]}>{salesCount}</Text>
-            <Text style={styles.snapshotLabel}>{sw ? 'Mauzo' : 'Sales'}</Text>
-            <Text style={styles.snapshotMonth}>{sw ? 'Mwezi huu' : 'This month'}</Text>
-          </View>
-          <View style={styles.snapshotDivider} />
-          <View style={styles.snapshotItem}>
-            <Text style={[styles.snapshotNum, { color: '#AE5209' }]}>{expenseCount}</Text>
-            <Text style={styles.snapshotLabel}>{sw ? 'Gharama' : 'Expenses'}</Text>
-            <Text style={styles.snapshotMonth}>{sw ? 'Mwezi huu' : 'This month'}</Text>
-          </View>
+
+          {/* Activity distribution bar */}
+          {monthActivity.length > 0 ? (() => {
+            const total = monthActivity.length;
+            const salePct = Math.round((salesCount / total) * 100);
+            const expPct = Math.round((expenseCount / total) * 100);
+            const otherPct = 100 - salePct - expPct;
+            return (
+              <View style={styles.distRow}>
+                <View style={styles.distBar}>
+                  {salePct > 0 ? <View style={[styles.distSegment, { flex: salePct, backgroundColor: colors.success }]} /> : null}
+                  {expPct > 0 ? <View style={[styles.distSegment, { flex: expPct, backgroundColor: '#AE5209' }]} /> : null}
+                  {otherPct > 0 ? <View style={[styles.distSegment, { flex: otherPct, backgroundColor: colors.brand + '55' }]} /> : null}
+                </View>
+                <View style={styles.distLegend}>
+                  {salePct > 0 ? (
+                    <View style={styles.distLegendItem}>
+                      <View style={[styles.distDot, { backgroundColor: colors.success }]} />
+                      <Text style={styles.distLegendText}>{sw ? 'Mauzo' : 'Sales'} {salePct}%</Text>
+                    </View>
+                  ) : null}
+                  {expPct > 0 ? (
+                    <View style={styles.distLegendItem}>
+                      <View style={[styles.distDot, { backgroundColor: '#AE5209' }]} />
+                      <Text style={styles.distLegendText}>{sw ? 'Gharama' : 'Expenses'} {expPct}%</Text>
+                    </View>
+                  ) : null}
+                  {otherPct > 0 ? (
+                    <View style={styles.distLegendItem}>
+                      <View style={[styles.distDot, { backgroundColor: colors.brand }]} />
+                      <Text style={styles.distLegendText}>{sw ? 'Mengine' : 'Other'} {otherPct}%</Text>
+                    </View>
+                  ) : null}
+                </View>
+              </View>
+            );
+          })() : null}
         </View>
       ) : null}
 
@@ -312,8 +352,7 @@ const styles = StyleSheet.create({
   financingTitle: { color: colors.brandDark, fontSize: 15, fontWeight: '800' },
   financingSub: { color: colors.muted, fontSize: 13, marginTop: 2 },
 
-  snapshotStrip: {
-    flexDirection: 'row',
+  snapshotCard: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     borderWidth: 1,
@@ -321,6 +360,9 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
     overflow: 'hidden',
     ...shadow.card
+  },
+  snapshotStrip: {
+    flexDirection: 'row',
   },
   snapshotItem: {
     flex: 1,
@@ -335,5 +377,25 @@ const styles = StyleSheet.create({
   },
   snapshotNum: { color: colors.ink, fontSize: 22, fontWeight: '900', letterSpacing: -0.5 },
   snapshotLabel: { color: colors.muted, fontSize: 11, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.4 },
-  snapshotMonth: { color: colors.faint, fontSize: 10 }
+  snapshotMonth: { color: colors.faint, fontSize: 10 },
+
+  // Activity distribution bar
+  distRow: {
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.md,
+    gap: spacing.sm
+  },
+  distBar: {
+    flexDirection: 'row',
+    height: 6,
+    borderRadius: 3,
+    overflow: 'hidden',
+    backgroundColor: colors.line,
+    gap: 1
+  },
+  distSegment: { borderRadius: 3 },
+  distLegend: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  distLegendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  distDot: { width: 7, height: 7, borderRadius: 4 },
+  distLegendText: { color: colors.muted, fontSize: 11, fontWeight: '700' }
 });

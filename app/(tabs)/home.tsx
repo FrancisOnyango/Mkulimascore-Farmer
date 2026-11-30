@@ -1,5 +1,6 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import * as Speech from 'expo-speech';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
@@ -9,6 +10,7 @@ import { BrandMark } from '@/components/BrandMark';
 import { useAppData } from '@/context/AppDataContext';
 import { colors, radius, shadow, spacing } from '@/constants/theme';
 import { useMobileLayout } from '@/hooks/useMobileLayout';
+import { scheduleDailyFarmBriefing } from '@/lib/notifications/farmNotifications';
 import type { FarmWeather, SoilProfile, CropIndicator } from '@/domain/types';
 
 // ── Intelligence translation ────────────────────────────────────────────────
@@ -136,6 +138,27 @@ function buildWxLine(weather?: FarmWeather, sw = false): WxLine | null {
   return { temp: `${temp}°`, condition: (weather.condition || 'Clear').split(' ')[0] ?? 'Clear', level: 'ok', icon: 'partly-sunny-outline' } as WxLine;
 }
 
+function conditionIcon(condition: string): keyof typeof Ionicons.glyphMap {
+  const c = (condition || '').toLowerCase();
+  if (c.includes('rain') || c.includes('storm') || c.includes('shower') || c.includes('drizzle')) return 'rainy-outline';
+  if (c.includes('cloud') || c.includes('overcast')) return 'cloudy-outline';
+  if (c.includes('sun') || c.includes('clear')) return 'sunny-outline';
+  if (c.includes('fog') || c.includes('mist') || c.includes('haze')) return 'cloud-outline';
+  return 'partly-sunny-outline';
+}
+
+function formatForecastDay(dayStr: string, index: number, sw: boolean): string {
+  if (index === 0) return sw ? 'Leo' : 'Today';
+  if (index === 1) return sw ? 'Kesho' : 'Tomorrow';
+  try {
+    const d = new Date(dayStr);
+    if (!isNaN(d.getTime())) {
+      return d.toLocaleDateString(sw ? 'sw-KE' : 'en-KE', { weekday: 'short' });
+    }
+  } catch {}
+  return dayStr.slice(0, 3);
+}
+
 const PRIORITY_META: Record<AdvisoryPriority, { label: string; labelSw: string; bg: string; text: string; border: string }> = {
   urgent:   { label: 'Action needed',  labelSw: 'Hatua inahitajika', bg: '#FFF1EE', text: colors.danger,  border: colors.danger },
   advisory: { label: 'Advisory',       labelSw: 'Ushauri',           bg: '#FEF8EC', text: colors.harvest, border: colors.harvest },
@@ -229,6 +252,32 @@ export default function Home() {
     refreshError
   } = useAppData();
   const { screenPad } = useMobileLayout();
+  const [speaking, setSpeaking] = useState(false);
+
+  // Schedule a daily 7am farm briefing when urgent weather is detected
+  const farmWeatherEarly = weather.find((w) => w.farmId === selectedFarmId) ?? weather[0];
+  useEffect(() => {
+    if (!ready || !farmWeatherEarly) return;
+    const rain = farmWeatherEarly.rainProbabilityPct ?? 0;
+    const temp = farmWeatherEarly.temperatureHighC ?? 0;
+    const sw = settings.language === 'sw';
+    if (rain > 70) {
+      void scheduleDailyFarmBriefing({
+        title: sw ? 'Mvua inatarajiwa leo' : 'Heavy rain expected today',
+        body: sw
+          ? 'Angalia mifereji ya maji na uhifadhi wa mazao yaliyovunwa.'
+          : 'Check your drainage channels and protect harvested produce.'
+      });
+    } else if (temp > 36) {
+      void scheduleDailyFarmBriefing({
+        title: sw ? 'Joto kali linatarajiwa' : 'Extreme heat warning',
+        body: sw
+          ? 'Lipa maji mazao yako mapema asubuhi au jioni.'
+          : 'Water your crops in the early morning or evening.'
+      });
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
 
   if (!ready || !passport) {
     return (
@@ -256,6 +305,21 @@ export default function Home() {
   });
   const actions = quickActions(sw);
   const pm = PRIORITY_META[advisory.priority];
+
+  function handleListen() {
+    if (speaking) {
+      void Speech.stop();
+      setSpeaking(false);
+    } else {
+      setSpeaking(true);
+      void Speech.speak(`${advisory.headline}. ${advisory.body}`, {
+        language: sw ? 'sw' : 'en-KE',
+        rate: 0.9,
+        onDone: () => setSpeaking(false),
+        onError: () => setSpeaking(false)
+      });
+    }
+  }
 
   return (
     <AppShell>
@@ -313,36 +377,85 @@ export default function Home() {
       </View>
 
       {/* ── Intelligence card ────────────────────────────────────────────────── */}
-      <Pressable
-        style={[styles.advisory, { backgroundColor: pm.bg, borderColor: pm.border }]}
-        onPress={() => router.push({ pathname: '/ask', params: { screen: 'home' } })}
-        accessibilityRole="button"
-        accessibilityLabel={advisory.headline}
-      >
-        <View style={styles.advisoryHeader}>
-          <View style={[styles.priorityDot, { backgroundColor: pm.border }]} />
-          <Text style={[styles.advisoryKicker, { color: pm.text }]}>
-            {sw ? pm.labelSw : pm.label}
-          </Text>
-          <View style={styles.advisoryKickerSpacer} />
-          <Ionicons name="chevron-forward" size={14} color={pm.text} style={{ opacity: 0.6 }} />
-        </View>
-        <Text style={[styles.advisoryHeadline, { color: colors.ink }]}>{advisory.headline}</Text>
-        <Text style={styles.advisoryBody}>{advisory.body}</Text>
+      <View style={[styles.advisory, { backgroundColor: pm.bg, borderColor: pm.border }]}>
+        <Pressable
+          onPress={() => router.push({ pathname: '/ask', params: { screen: 'home' } })}
+          accessibilityRole="button"
+          accessibilityLabel={advisory.headline}
+        >
+          <View style={styles.advisoryHeader}>
+            <View style={[styles.priorityDot, { backgroundColor: pm.border }]} />
+            <Text style={[styles.advisoryKicker, { color: pm.text }]}>
+              {sw ? pm.labelSw : pm.label}
+            </Text>
+            <View style={styles.advisoryKickerSpacer} />
+            <Ionicons name="chevron-forward" size={14} color={pm.text} style={{ opacity: 0.6 }} />
+          </View>
+          <Text style={[styles.advisoryHeadline, { color: colors.ink }]}>{advisory.headline}</Text>
+          <Text style={styles.advisoryBody}>{advisory.body}</Text>
+        </Pressable>
         <View style={[styles.advisoryFooter, { borderTopColor: pm.border + '33' }]}>
           <Ionicons name="git-network-outline" size={12} color={colors.muted} />
           <Text style={styles.advisorySource}>{advisory.source}</Text>
           {advisory.action ? (
             <>
               <View style={{ flex: 1 }} />
-              <Ionicons name="volume-high-outline" size={14} color={pm.text} />
-              <Text style={[styles.advisoryAction, { color: pm.text }]}>
-                {sw ? 'Sikiliza' : 'Listen'}
-              </Text>
+              <Pressable
+                onPress={handleListen}
+                style={styles.listenBtn}
+                accessibilityRole="button"
+                accessibilityLabel={speaking ? (sw ? 'Simama' : 'Stop') : (sw ? 'Sikiliza' : 'Listen')}
+              >
+                <Ionicons
+                  name={speaking ? 'stop-circle-outline' : 'volume-high-outline'}
+                  size={14}
+                  color={pm.text}
+                />
+                <Text style={[styles.advisoryAction, { color: pm.text }]}>
+                  {speaking ? (sw ? 'Simama' : 'Stop') : (sw ? 'Sikiliza' : 'Listen')}
+                </Text>
+              </Pressable>
             </>
           ) : null}
         </View>
-      </Pressable>
+      </View>
+
+      {/* ── 7-day forecast strip ────────────────────────────────────────────── */}
+      {(farmWeather?.forecast?.length ?? 0) > 0 ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.forecastScroll}
+          contentContainerStyle={styles.forecastContent}
+        >
+          {farmWeather!.forecast.slice(0, 7).map((day, i) => (
+            <View key={i} style={[styles.forecastDay, i === 0 && styles.forecastDayToday]}>
+              <Text style={[styles.forecastDayLabel, i === 0 && styles.forecastDayLabelToday]}>
+                {formatForecastDay(day.day, i, sw)}
+              </Text>
+              <Ionicons
+                name={conditionIcon(day.condition)}
+                size={18}
+                color={i === 0
+                  ? (day.rainProbabilityPct > 50 ? '#7CC4F7' : 'rgba(255,255,255,0.65)')
+                  : (day.rainProbabilityPct > 50 ? colors.info : colors.muted)
+                }
+              />
+              <Text style={[styles.forecastTemp, i === 0 && styles.forecastTempToday]}>
+                {day.temperatureHighC}°
+              </Text>
+              {day.rainProbabilityPct > 20 ? (
+                <View style={styles.forecastRainRow}>
+                  <Ionicons name="water-outline" size={9} color={i === 0 ? '#7CC4F7' : colors.info} />
+                  <Text style={[styles.forecastRainPct, i === 0 && { color: '#7CC4F7' }]}>
+                    {day.rainProbabilityPct}%
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+          ))}
+        </ScrollView>
+      ) : null}
 
       {/* ── Ask Mkulima — AI voice interface ────────────────────────────────── */}
       <Pressable
@@ -675,5 +788,31 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm
   },
   actionTitle: { fontSize: 15, fontWeight: '800', marginBottom: 3, letterSpacing: -0.2 },
-  actionSub: { color: colors.muted, fontSize: 12, lineHeight: 17 }
+  actionSub: { color: colors.muted, fontSize: 12, lineHeight: 17 },
+
+  // 7-day forecast
+  forecastScroll: { marginBottom: spacing.md, marginHorizontal: -4 },
+  forecastContent: { paddingHorizontal: 4, gap: spacing.xs },
+  forecastDay: {
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.line,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.md,
+    minWidth: 70,
+    gap: 5,
+    ...shadow.card
+  },
+  forecastDayToday: { backgroundColor: colors.midnight, borderColor: colors.midnight },
+  forecastDayLabel: { color: colors.muted, fontSize: 9, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.5 },
+  forecastDayLabelToday: { color: 'rgba(255,255,255,0.55)' },
+  forecastTemp: { color: colors.ink, fontSize: 14, fontWeight: '800' },
+  forecastTempToday: { color: '#fff' },
+  forecastRainRow: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  forecastRainPct: { color: colors.info, fontSize: 9, fontWeight: '700' },
+
+  // Listen button
+  listenBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 3, paddingHorizontal: 8 }
 });

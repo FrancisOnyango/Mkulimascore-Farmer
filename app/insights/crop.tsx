@@ -108,6 +108,18 @@ function CropCard({ crop, farmId }: { crop: CropIndicator; farmId: string }) {
   const timeline = crop.seasonTimeline ?? [];
   const maxValue = Math.max(...timeline.map((t) => Math.max(t.value, t.referenceValue ?? 0)), 0.1);
 
+  // Health score for visual confidence bar
+  const healthScore: number =
+    crop.conditionClass === 'improving' ? 92
+    : crop.conditionClass === 'stable' ? 76
+    : crop.conditionClass === 'stress_possible' ? 42
+    : crop.conditionClass === 'stress_likely' ? 18
+    : 50;
+  const healthColor =
+    healthScore >= 70 ? colors.success
+    : healthScore >= 45 ? colors.warning
+    : colors.danger;
+
   return (
     <>
       <Card style={styles.statusCard}>
@@ -121,7 +133,17 @@ function CropCard({ crop, farmId }: { crop: CropIndicator; farmId: string }) {
             <Ionicons name={conditionIcon} size={36} color={conditionTone === 'good' ? colors.success : conditionTone === 'attention' ? colors.warning : colors.muted} />
           </View>
         </View>
-        <View style={styles.pills}>
+
+        {/* Health confidence bar */}
+        <View style={styles.healthBarWrap}>
+          <View style={styles.healthBarTrack}>
+            <View style={[styles.healthBarFill, { width: `${healthScore}%`, backgroundColor: healthColor }]} />
+          </View>
+          <Text style={[styles.healthBarLabel, { color: healthColor }]}>{healthScore}%</Text>
+        </View>
+        <Caption style={{ marginTop: 2 }}>Crop health signal strength</Caption>
+
+        <View style={[styles.pills, { marginTop: spacing.sm }]}>
           <StatusPill label={crop.conditionLabel} tone={conditionTone} />
           <StatusPill label={crop.measurementType === 'SATELLITE_DERIVED' ? 'Satellite-derived' : 'Model estimate'} tone="neutral" />
           {crop.observationDate ? <StatusPill label={`Observed ${formatShortDate(crop.observationDate)}`} tone="neutral" /> : null}
@@ -273,7 +295,11 @@ const styles = StyleSheet.create({
   statusCard: { marginTop: spacing.lg },
   statusRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
   statusIcon: { width: 56, height: 56, borderRadius: radius.lg, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' },
-  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.md },
+  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  healthBarWrap: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.md },
+  healthBarTrack: { flex: 1, height: 8, borderRadius: 4, backgroundColor: colors.line, overflow: 'hidden' },
+  healthBarFill: { height: '100%', borderRadius: 4 },
+  healthBarLabel: { fontSize: 12, fontWeight: '900', minWidth: 36, textAlign: 'right' },
   chart: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, marginTop: spacing.lg, paddingHorizontal: spacing.xs },
   chartColumn: { flex: 1, alignItems: 'center', gap: 4 },
   chartBars: { width: '100%', flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 2 },
