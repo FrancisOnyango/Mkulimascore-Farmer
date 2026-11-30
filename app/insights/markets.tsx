@@ -144,6 +144,20 @@ export default function MarketIntelligence() {
         )
       )}
 
+      {/* ── Market discovery link ──────────────────────────────────────────── */}
+      <Pressable
+        style={styles.discoverCard}
+        onPress={() => router.push('/markets' as never)}
+        accessibilityRole="button"
+      >
+        <Ionicons name="storefront-outline" size={20} color={colors.earthMid} />
+        <View style={{ flex: 1 }}>
+          <Body style={styles.discoverTitle}>Find markets near your farm</Body>
+          <Caption style={{ color: colors.muted }}>290 Kenya markets · WFP &amp; OSM registry</Caption>
+        </View>
+        <Ionicons name="chevron-forward" size={15} color={colors.muted} />
+      </Pressable>
+
       <View style={{ marginTop: spacing.lg }}>
         <Caption style={styles.sectionLabel}>Record a price you saw</Caption>
         <Card>
@@ -181,5 +195,7 @@ const styles = StyleSheet.create({
   oppName: { fontWeight: '800', fontSize: 15 },
   viewButton: { marginTop: spacing.sm, minHeight: 40, borderRadius: radius.md, backgroundColor: colors.brandDark, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.lg },
   viewButtonText: { color: '#fff', fontWeight: '800', fontSize: 14 },
-  disclaimerCard: { marginTop: spacing.xl, backgroundColor: colors.surfaceAlt }
+  disclaimerCard: { marginTop: spacing.xl, backgroundColor: colors.surfaceAlt },
+  discoverCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.earthSoft, borderRadius: radius.lg, padding: spacing.lg, marginTop: spacing.lg },
+  discoverTitle: { fontWeight: '700', color: colors.earth }
 });

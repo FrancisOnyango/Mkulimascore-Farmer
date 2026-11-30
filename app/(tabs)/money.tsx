@@ -214,6 +214,18 @@ export default function Money() {
         </View>
       ) : null}
 
+      {/* ── Market discovery ───────────────────────────────────────────────── */}
+      <Pressable style={styles.financingCard} onPress={() => router.push('/markets' as never)} accessibilityRole="button">
+        <View style={[styles.financingIcon, { backgroundColor: colors.earthSoft }]}>
+          <Ionicons name="storefront-outline" size={22} color={colors.earthMid} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.financingTitle}>{sw ? 'Pata soko karibu nawe' : 'Find nearby markets'}</Text>
+          <Text style={styles.financingSub}>{sw ? 'Masoko 290 ya Kenya · WFP na OSM' : '290 Kenya markets · WFP & OSM data'}</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={16} color={colors.muted} />
+      </Pressable>
+
       {/* ── Financing opportunities ─────────────────────────────────────────── */}
       {financialProducts.length > 0 ? (
         <FarmerSection
