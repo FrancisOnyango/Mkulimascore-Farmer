@@ -7,6 +7,7 @@ import { AppShell } from '@/components/AppShell';
 import { EmptyState } from '@/components/EmptyState';
 import { HomeSkeleton } from '@/components/Skeleton';
 import { BrandMark } from '@/components/BrandMark';
+import { InsightCard } from '@/components/InsightCard';
 import { useAppData } from '@/context/AppDataContext';
 import { colors, radius, shadow, spacing } from '@/constants/theme';
 import { useMobileLayout } from '@/hooks/useMobileLayout';
@@ -248,6 +249,7 @@ export default function Home() {
     notifications,
     settings,
     selectedFarmId,
+    insights,
     refresh,
     refreshError
   } = useAppData();
@@ -528,6 +530,18 @@ export default function Home() {
         </View>
       ) : null}
 
+      {/* ── Mkulima intelligence ────────────────────────────────────────────── */}
+      {insights.length > 0 ? (
+        <View style={styles.intelligenceSection}>
+          <Text style={styles.intelligenceKicker}>
+            {sw ? 'Akili ya Mkulima' : 'Mkulima intelligence'}
+          </Text>
+          {insights.map((insight) => (
+            <InsightCard key={insight.id} insight={insight} />
+          ))}
+        </View>
+      ) : null}
+
       {/* ── Quick actions ────────────────────────────────────────────────────── */}
       <Text style={styles.actionsKicker}>{sw ? 'Tunaweza kukusaidia?' : 'What can we help you with?'}</Text>
       <View style={styles.actionsGrid}>
@@ -752,6 +766,17 @@ const styles = StyleSheet.create({
   },
   intelLabel: { color: colors.muted, fontSize: 10, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 },
   intelValue: { color: colors.ink, fontSize: 14, fontWeight: '800' },
+
+  // Mkulima intelligence
+  intelligenceSection: { gap: spacing.sm, marginBottom: spacing.lg },
+  intelligenceKicker: {
+    color: colors.muted,
+    fontSize: 12,
+    fontWeight: '800',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    marginBottom: spacing.xs
+  },
 
   // Quick actions
   actionsKicker: {
