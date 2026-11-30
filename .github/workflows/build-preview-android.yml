@@ -104,19 +104,26 @@ jobs:
                   1,
               )
 
-          # Sentry source map upload — disable when no auth token is configured
-          sentry_token = os.environ.get("SENTRY_AUTH_TOKEN", "")
-          if not sentry_token and "autoUpload" not in text:
-              text = text + "\nsentry {\n    autoUpload = false\n    uploadNativeSymbols = false\n    includeSources = false\n}\n"
-
           gradle.write_text(text)
 
-          # Write Sentry auth token when available
+          # Sentry source map upload — disable when no auth token is configured
+          sentry_token = os.environ.get("SENTRY_AUTH_TOKEN", "")
           sentry_props = Path("sentry.properties")
           if sentry_token:
               existing = sentry_props.read_text() if sentry_props.exists() else ""
               if "auth.token" not in existing:
                   sentry_props.write_text(existing + f"\nauth.token={sentry_token}\n")
+          else:
+              # Disable all SentryUpload Gradle tasks so the build succeeds
+              # without source map upload when no SENTRY_AUTH_TOKEN is configured.
+              disable_block = (
+                  "\nafterevaluate {\n"
+                  "    tasks.matching { it.name.contains('SentryUpload') }.configureEach { enabled = false }\n"
+                  "}\n"
+              )
+              if "SentryUpload" not in text:
+                  with open("app/build.gradle", "a") as f:
+                      f.write(disable_block)
 
           props = Path("gradle.properties")
           extra = [
