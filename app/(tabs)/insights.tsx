@@ -14,6 +14,7 @@ type InsightSection = {
   route: string;
   icon: keyof typeof Ionicons.glyphMap;
   badge?: string;
+  badgeTone?: 'good' | 'watch' | 'concern' | 'neutral';
 };
 
 export default function Insights() {
@@ -37,7 +38,8 @@ export default function Insights() {
         : 'Soil profile — available after farm mapping',
       route: selectedFarm ? `/insights/soil?farmId=${selectedFarm.id}` : '/insights/soil',
       icon: 'layers-outline',
-      badge: soilProfile ? (soilProfile.measurementType === 'LABORATORY_TEST' ? 'Lab' : 'Est') : undefined
+      badge: soilProfile ? (soilProfile.measurementType === 'LABORATORY_TEST' ? 'Lab' : 'Est') : undefined,
+      badgeTone: soilProfile ? (soilProfile.measurementType === 'LABORATORY_TEST' ? 'good' : 'neutral') : undefined
     },
     {
       title: 'Crop monitoring',
@@ -46,7 +48,8 @@ export default function Insights() {
         : 'Crop condition and satellite vegetation track',
       route: selectedFarm ? `/insights/crop?farmId=${selectedFarm.id}` : '/insights/crop',
       icon: 'leaf-outline',
-      badge: cropCount ? String(cropCount) : undefined
+      badge: cropCount ? String(cropCount) : undefined,
+      badgeTone: cropCount ? 'neutral' : undefined
     },
     {
       title: 'Livestock intelligence',
@@ -55,7 +58,8 @@ export default function Insights() {
         : 'Herd health, disease risk and reproduction overview',
       route: selectedFarm ? `/insights/livestock?farmId=${selectedFarm.id}` : '/insights/livestock',
       icon: 'paw-outline',
-      badge: livestock ? (livestock.healthClass === 'good' ? 'Good' : livestock.healthClass === 'watch' ? 'Watch' : livestock.healthClass === 'concern' ? 'Concern' : undefined) : undefined
+      badge: livestock ? (livestock.healthClass === 'good' ? 'Good' : livestock.healthClass === 'watch' ? 'Watch' : livestock.healthClass === 'concern' ? 'Concern' : undefined) : undefined,
+      badgeTone: livestock ? (livestock.healthClass === 'good' ? 'good' : livestock.healthClass === 'watch' ? 'watch' : livestock.healthClass === 'concern' ? 'concern' : undefined) : undefined
     },
     {
       title: 'Water & irrigation',
@@ -64,7 +68,8 @@ export default function Insights() {
         : 'Soil moisture, rainfall deficit and irrigation need',
       route: selectedFarm ? `/insights/water?farmId=${selectedFarm.id}` : '/insights/water',
       icon: 'water-outline',
-      badge: water ? (water.availabilityClass === 'adequate' ? 'OK' : water.availabilityClass === 'marginal' ? 'Low' : water.availabilityClass === 'scarce' ? 'Scarce' : undefined) : undefined
+      badge: water ? (water.availabilityClass === 'adequate' ? 'OK' : water.availabilityClass === 'marginal' ? 'Low' : water.availabilityClass === 'scarce' ? 'Scarce' : undefined) : undefined,
+      badgeTone: water ? (water.availabilityClass === 'adequate' ? 'good' : water.availabilityClass === 'marginal' ? 'watch' : water.availabilityClass === 'scarce' ? 'concern' : undefined) : undefined
     },
     { title: 'Markets', detail: 'Nearby options, price context and buyer intelligence', route: '/insights/markets', icon: 'storefront-outline' },
     { title: 'Financial opportunities', detail: 'Loans, insurance and grants matched to your farm', route: '/financing', icon: 'cash-outline' },
@@ -107,9 +112,11 @@ export default function Insights() {
               <Caption style={{ marginTop: 4 }}>{section.detail}</Caption>
             </View>
             {section.badge ? (
-              <View style={styles.badge}><Text style={styles.badgeText}>{section.badge}</Text></View>
+              <View style={[styles.badge, section.badgeTone === 'good' && styles.badgeGood, section.badgeTone === 'watch' && styles.badgeWatch, section.badgeTone === 'concern' && styles.badgeConcern]}>
+                <Text style={[styles.badgeText, section.badgeTone === 'good' && styles.badgeTextGood, section.badgeTone === 'watch' && styles.badgeTextWatch, section.badgeTone === 'concern' && styles.badgeTextConcern]}>{section.badge}</Text>
+              </View>
             ) : null}
-            <Text style={styles.link}>Open</Text>
+            <Ionicons name="chevron-forward" size={16} color={colors.muted} />
           </Pressable>
         ))}
       </View>
@@ -130,6 +137,11 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surfaceGlass, borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, padding: spacing.lg, ...shadow.card },
   rowIcon: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: colors.brandMist, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   badge: { minWidth: 28, height: 22, borderRadius: 11, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  badgeGood: { backgroundColor: colors.success },
+  badgeWatch: { backgroundColor: colors.warning },
+  badgeConcern: { backgroundColor: colors.danger },
   badgeText: { color: '#fff', fontSize: 11, fontWeight: '800' },
-  link: { color: colors.info, fontWeight: '800' }
+  badgeTextGood: { color: '#fff' },
+  badgeTextWatch: { color: '#fff' },
+  badgeTextConcern: { color: '#fff' }
 });

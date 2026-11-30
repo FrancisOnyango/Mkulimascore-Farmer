@@ -14,6 +14,7 @@ import { buildHomeCards } from '@/lib/intelligence/homeCards';
 import { loadFarmEarlyWarnings } from '@/lib/warnings/load';
 import { FarmerAppService } from '@/application/FarmerAppService';
 import type { FarmerAlert } from '@/domain/warnings';
+import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, shadow, spacing } from '@/constants/theme';
 import { useMobileLayout } from '@/hooks/useMobileLayout';
 import { weatherFreshnessLabel } from '@/lib/weather/liveWeather';
@@ -142,8 +143,9 @@ export default function Home() {
             <Text style={styles.place} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{brief.placeLine || 'Your farm'}</Text>
             <Text style={styles.date}>{today}</Text>
           </View>
-          <Pressable onPress={() => router.push('/notifications')} accessibilityRole="button" accessibilityLabel="Notifications" style={styles.bell}>
-            <Text style={styles.bellText}>{unread || '·'}</Text>
+          <Pressable onPress={() => router.push('/notifications')} accessibilityRole="button" accessibilityLabel={`Notifications${unread ? `, ${unread} unread` : ''}`} style={styles.bell}>
+            <Ionicons name="notifications-outline" size={22} color="#fff" />
+            {unread > 0 ? <View style={styles.bellBadge}><Text style={styles.bellBadgeText}>{unread > 9 ? '9+' : unread}</Text></View> : null}
           </Pressable>
         </View>
       </View>
@@ -258,7 +260,10 @@ export default function Home() {
         <View style={styles.recent}>
           <Text style={styles.kicker}>Recent</Text>
           {brief.recent.map((item) => (
-            <Text key={item.id} style={styles.recentItem}>✓  {item.title}</Text>
+            <View key={item.id} style={styles.recentRow}>
+              <Ionicons name="checkmark-circle" size={16} color={colors.success} style={{ marginTop: 1 }} />
+              <Text style={styles.recentItem}>{item.title}</Text>
+            </View>
           ))}
         </View>
       ) : null}
@@ -293,7 +298,8 @@ const styles = StyleSheet.create({
   place: { color: '#DADAF0', fontSize: 14, marginTop: 2, fontWeight: '700' },
   date: { color: '#95A3EC', fontSize: 12, marginTop: 2, fontWeight: '600' },
   bell: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' },
-  bellText: { color: '#fff', fontWeight: '800' },
+  bellBadge: { position: 'absolute', top: 7, right: 7, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: colors.clay, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3, borderWidth: 1.5, borderColor: colors.midnight },
+  bellBadgeText: { color: '#fff', fontSize: 9, fontWeight: '900', lineHeight: 11 },
   switcher: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.sm },
   farmChip: { minHeight: 34, borderRadius: 17, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surfaceGlass, justifyContent: 'center', paddingHorizontal: spacing.md },
   farmChipOn: { backgroundColor: colors.brandDark, borderColor: colors.brandDark },
@@ -337,6 +343,7 @@ const styles = StyleSheet.create({
   title: { color: colors.ink, fontSize: 18, fontWeight: '800', marginTop: spacing.xs },
   body: { color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 4 },
   recent: { marginTop: spacing.sm, marginBottom: spacing.lg },
-  recentItem: { color: colors.text, fontSize: 14, marginTop: spacing.sm },
+  recentRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, marginTop: spacing.sm },
+  recentItem: { flex: 1, color: colors.text, fontSize: 14, lineHeight: 20 },
   link: { color: colors.brandDark, fontWeight: '800', marginTop: spacing.md }
 });

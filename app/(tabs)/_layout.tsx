@@ -12,7 +12,7 @@ function TabIcon({ name, focused }: { name: keyof typeof Ionicons.glyphMap; focu
     <Ionicons
       name={name}
       size={focused ? layout.tabBarIcon + 1 : layout.tabBarIcon}
-      color={focused ? colors.info : colors.faint}
+      color={focused ? colors.brand : colors.faint}
     />
   );
 }
