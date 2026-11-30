@@ -59,7 +59,6 @@ class ProductionAuthService implements AuthService {
 
   async requestOtp(identifier: string) {
     const normalized = identifier.trim();
-    if (trialAccessEnabled() && isTrialPhone(normalized)) return { challengeId: TRIAL_CHALLENGE_ID };
     if (normalized.length < 3) throw new Error('IDENTIFIER_INVALID');
     if (isAccountLogin(normalized)) {
       return { challengeId: `staff:${normalized}` };

@@ -192,12 +192,12 @@ export async function initDb() {
 
   const seed = await db.getFirstAsync<{ value: string }>('SELECT value FROM app_metadata WHERE key = ?', ['seeded']);
   if (!seed) {
-    if (appMode() !== 'production') {
+    if (appMode() === 'demo') {
       await seedDemoData(db);
     }
     await db.runAsync('INSERT INTO app_metadata (key, value) VALUES (?, ?)', 'seeded', '1');
   }
-  if (appMode() !== 'production') {
+  if (appMode() === 'demo') {
     await ensureDemoFarmBoundaries(db);
     await ensureDemoIntelligence(db);
   }
@@ -2088,6 +2088,23 @@ export async function applyFarmerProjection(projection: FarmerProjection) {
   const now = new Date().toISOString();
   const current = await getPassport();
   const nextMsid = projection.passport?.msid || projection.msid || current?.msid || '';
+  // When a different farmer account loads, purge stale data so demo/seed rows do not bleed through.
+  if (nextMsid && current?.msid && current.msid !== nextMsid) {
+    await Promise.all([
+      db.runAsync('DELETE FROM farms'),
+      db.runAsync('DELETE FROM enterprises'),
+      db.runAsync('DELETE FROM insights'),
+      db.runAsync('DELETE FROM evidence'),
+      db.runAsync('DELETE FROM activity'),
+      db.runAsync('DELETE FROM financing'),
+      db.runAsync('DELETE FROM requests'),
+      db.runAsync('DELETE FROM consents'),
+      db.runAsync('DELETE FROM soil_profiles'),
+      db.runAsync('DELETE FROM crop_indicators'),
+      db.runAsync('DELETE FROM livestock_indicators'),
+      db.runAsync('DELETE FROM water_indicators')
+    ]);
+  }
   if (projection.passport || projection.msid) {
     const next: Passport = {
       msid: nextMsid,
