@@ -1,41 +1,47 @@
 {
   "cli": {
-    "version": ">= 21.0.0"
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
   },
   "build": {
-    "development": {
-      "developmentClient": true,
-      "distribution": "internal",
-      "android": {
-        "buildType": "apk"
-      }
-    },
     "preview": {
-      "distribution": "internal",
       "android": {
-        "image": "latest",
-        "buildType": "apk"
-      },
-      "env": {
-        "EXPO_PUBLIC_APP_MODE": "demo"
+        "buildType": "apk",
+        "gradleCommand": ":app:assembleDebug"
       }
     },
     "staging": {
-      "distribution": "internal",
-      "android": {
-        "image": "latest",
-        "buildType": "apk"
-      },
       "env": {
         "EXPO_PUBLIC_APP_MODE": "staging",
-        "EXPO_PUBLIC_ENVIRONMENT": "staging",
-        "EXPO_PUBLIC_API_BASE_URL": "https://v27oclbqdpqr576iubuqxdumpy0qlviw.lambda-url.us-east-1.on.aws"
+        "EXPO_PUBLIC_ENVIRONMENT": "staging"
+      },
+      "android": {
+        "buildType": "apk"
       }
     },
     "production": {
+      "env": {
+        "EXPO_PUBLIC_APP_MODE": "production",
+        "EXPO_PUBLIC_ENVIRONMENT": "production"
+      },
       "android": {
-        "image": "latest",
-        "buildType": "app-bundle"
+        "buildType": "aab"
+      },
+      "ios": {
+        "simulator": false
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "android": {
+        "serviceAccountKeyPath": "./google-service-account-key.json",
+        "track": "internal"
+      },
+      "ios": {
+        "appleId": "REPLACE_WITH_APPLE_ID",
+        "ascAppId": "REPLACE_WITH_APP_STORE_CONNECT_APP_ID",
+        "appleTeamId": "REPLACE_WITH_APPLE_TEAM_ID"
       }
     }
   }

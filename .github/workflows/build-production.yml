@@ -1,0 +1,63 @@
+name: Mkulima-production-build
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: "Platform to build"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - android
+          - ios
+
+jobs:
+  production-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+
+      - name: Setup Expo / EAS
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Build Android (EAS)
+        if: ${{ inputs.platform == 'android' || inputs.platform == 'all' }}
+        run: |
+          eas build \
+            --platform android \
+            --profile production \
+            --non-interactive \
+            --no-wait
+        env:
+          EXPO_PUBLIC_APP_MODE: production
+          EXPO_PUBLIC_API_BASE_URL: ${{ secrets.PROD_API_BASE_URL }}
+          EXPO_PUBLIC_SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+
+      - name: Build iOS (EAS)
+        if: ${{ inputs.platform == 'ios' || inputs.platform == 'all' }}
+        run: |
+          eas build \
+            --platform ios \
+            --profile production \
+            --non-interactive \
+            --no-wait
+        env:
+          EXPO_PUBLIC_APP_MODE: production
+          EXPO_PUBLIC_API_BASE_URL: ${{ secrets.PROD_API_BASE_URL }}
+          EXPO_PUBLIC_SENTRY_DSN: ${{ secrets.SENTRY_DSN }}

@@ -892,6 +892,15 @@ function scopeContext(context: AskMkulimaContext): AskMkulimaContext {
   };
 }
 
+function alignedBase64Slice(dataUrl: string, maxBytes: number): string {
+  if (dataUrl.length <= maxBytes) return dataUrl;
+  const headerEnd = dataUrl.indexOf(',') + 1;
+  const maxPayload = maxBytes - headerEnd;
+  // base64 uses 4-character groups; cutting mid-group produces malformed data
+  const aligned = headerEnd + Math.floor(maxPayload / 4) * 4;
+  return dataUrl.slice(0, aligned);
+}
+
 class ProductionAskMkulimaClient implements AskMkulimaClient {
   private readonly fallback = new DemoAskMkulimaClient();
 
@@ -936,7 +945,7 @@ class ProductionAskMkulimaClient implements AskMkulimaClient {
           language: detectAskLanguage(question, context.language),
           hasAttachment: hasImage,
           attachmentId: options?.attachmentId,
-          imageDataUrl: options?.imageDataUrl?.startsWith('data:image/') ? options.imageDataUrl.slice(0, 1_800_000) : undefined,
+          imageDataUrl: options?.imageDataUrl?.startsWith('data:image/') ? alignedBase64Slice(options.imageDataUrl, 1_800_000) : undefined,
           context: {
             ...projectSafeContext(context, question),
             farms: context.farms.slice(0, 2).map((item) => ({

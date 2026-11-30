@@ -1,8 +1,9 @@
 import '@/lib/debug/bootstrap';
 import React, { useEffect } from 'react';
-import { Linking, Text, View } from 'react-native';
+import { Alert, Linking, Text, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import * as Updates from 'expo-updates';
 import { colors } from '@/constants/theme';
 import { AppDataProvider } from '@/context/AppDataContext';
 
@@ -62,8 +63,32 @@ function useDeepLinkHandler() {
   }, []);
 }
 
+function useOtaUpdates() {
+  useEffect(() => {
+    if (!Updates.isEnabled) return;
+    void (async () => {
+      try {
+        const result = await Updates.checkForUpdateAsync();
+        if (!result.isAvailable) return;
+        await Updates.fetchUpdateAsync();
+        Alert.alert(
+          'Update ready',
+          'A new version of Mkulima is ready. Restart now to apply it.',
+          [
+            { text: 'Later', style: 'cancel' },
+            { text: 'Restart', onPress: () => void Updates.reloadAsync() }
+          ]
+        );
+      } catch {
+        // OTA check failed — not fatal, cached bundle continues
+      }
+    })();
+  }, []);
+}
+
 export default function RootLayout() {
   useDeepLinkHandler();
+  useOtaUpdates();
   const stack = (
     <>
       <StatusBar style="dark" />

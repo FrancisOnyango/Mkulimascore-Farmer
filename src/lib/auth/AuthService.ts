@@ -5,6 +5,7 @@ import {
   isTrialChallenge,
   isTrialOtp,
   isTrialPhone,
+  trialAccessEnabled,
   TRIAL_CHALLENGE_ID,
   TRIAL_MSID,
   TRIAL_SESSION_TOKEN

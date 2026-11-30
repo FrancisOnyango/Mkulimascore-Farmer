@@ -30,16 +30,37 @@
       "bundleIdentifier": "com.mkulimascore.farmer",
       "buildNumber": "7",
       "supportsTablet": true,
-      "requireFullScreen": false
+      "requireFullScreen": false,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Mkulima uses the camera only when you choose to photograph a farm record.",
+        "NSPhotoLibraryUsageDescription": "Mkulima uses photos only when you choose to attach a farm record.",
+        "NSLocationWhenInUseUsageDescription": "Mkulima uses your location only when you choose to mark or walk your farm.",
+        "NSMicrophoneUsageDescription": "Mkulima does not use the microphone."
+      }
     },
     "web": {
       "bundler": "metro",
       "output": "single"
     },
+    "updates": {
+      "enabled": true,
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0,
+      "url": "https://u.expo.dev/REPLACE_WITH_EXPO_PROJECT_ID"
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
     "plugins": [
       "expo-router",
       "expo-secure-store",
       "expo-sqlite",
+      [
+        "expo-updates",
+        {
+          "launchDelay": 500
+        }
+      ],
       [
         "expo-location",
         {
@@ -63,10 +84,22 @@
           "resizeMode": "contain",
           "backgroundColor": "#F2EEF6"
         }
+      ],
+      [
+        "@sentry/react-native/expo",
+        {
+          "organization": "REPLACE_WITH_SENTRY_ORG",
+          "project": "mkulima-farmer",
+          "url": "https://sentry.io/"
+        }
       ]
     ],
     "extra": {
-      "appRole": "farmer"
+      "appRole": "farmer",
+      "privacyPolicyUrl": "https://www.mkulimascore.com/privacy",
+      "eas": {
+        "projectId": "REPLACE_WITH_EXPO_PROJECT_ID"
+      }
     }
   }
 }

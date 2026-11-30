@@ -2149,7 +2149,7 @@ export async function applyFarmerProjection(projection: FarmerProjection) {
   for (const profile of projection.soilProfiles ?? []) {
     await db.runAsync(
       'INSERT OR REPLACE INTO soil_profiles (id, farm_id, data, updated_at) VALUES (?, ?, ?, ?)',
-      profile.id, profile.farmId, JSON.stringify(profile), profile.updatedAt
+      profile.id, profile.farmId, JSON.stringify(profile), profile.generatedAt
     );
   }
   for (const indicator of projection.cropIndicators ?? []) {

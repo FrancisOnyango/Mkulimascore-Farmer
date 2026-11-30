@@ -42,21 +42,65 @@ jobs:
       - name: Prebuild Android
         run: npx expo prebuild --platform android --non-interactive --no-install
 
+      - name: Decode and place keystore
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android/app/mkulima-release.keystore
+
       - name: Harden Android release
         working-directory: android
+        env:
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
         run: |
           python3 - <<'PY'
+          import os
           from pathlib import Path
 
           gradle = Path("app/build.gradle")
           text = gradle.read_text()
+
+          # Lint config
           if "checkReleaseBuilds false" not in text:
               text = text.replace(
                   "android {",
                   "android {\n    lint {\n        checkReleaseBuilds false\n        abortOnError false\n    }",
                   1,
               )
-              gradle.write_text(text)
+
+          # Signing config (injected only when keystore secrets are present)
+          has_keystore = os.environ.get("HAS_KEYSTORE", "false").lower() not in ("false", "", "0")
+          key_alias = os.environ.get("ANDROID_KEY_ALIAS", "")
+          key_password = os.environ.get("ANDROID_KEY_PASSWORD", "")
+          store_password = os.environ.get("ANDROID_STORE_PASSWORD", "")
+          if has_keystore and key_alias and "signingConfigs" not in text:
+              signing_block = f"""
+              signingConfigs {{
+                  release {{
+                      storeFile file("mkulima-release.keystore")
+                      storePassword "{store_password}"
+                      keyAlias "{key_alias}"
+                      keyPassword "{key_password}"
+                  }}
+              }}"""
+              text = text.replace("android {", "android {" + signing_block, 1)
+              text = text.replace(
+                  "buildTypes {\n        release {",
+                  "buildTypes {\n        release {\n            signingConfig signingConfigs.release",
+                  1,
+              )
+
+          # Packaging options
+          if "useLegacyPackaging" not in text:
+              text = text.replace(
+                  "android {",
+                  "android {\n    packagingOptions {\n        jniLibs {\n            useLegacyPackaging true\n        }\n    }",
+                  1,
+              )
+
+          gradle.write_text(text)
 
           props = Path("gradle.properties")
           extra = [
@@ -69,20 +113,11 @@ jobs:
           current = props.read_text() if props.exists() else ""
           props.write_text(current + "".join(f"\n{line}" for line in extra if line not in current))
 
-          if "useLegacyPackaging" not in text:
-              text = text.replace(
-                  "android {",
-                  "android {\n    packagingOptions {\n        jniLibs {\n            useLegacyPackaging true\n        }\n    }",
-                  1,
-              )
-              gradle.write_text(text)
-
           manifest = Path("app/src/main/AndroidManifest.xml")
           if manifest.exists():
               xml = manifest.read_text()
               if "extractNativeLibs" not in xml:
                   manifest.write_text(xml.replace("<application", '<application android:extractNativeLibs="true"', 1))
-
           PY
 
       - name: Build standalone release APK
