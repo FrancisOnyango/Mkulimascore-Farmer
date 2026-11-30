@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import type { VerificationState } from '@/domain/types';
 import { AppShell } from '@/components/AppShell';
 import { Body, Caption, H1, H3 } from '@/components/Typography';
 import { Card } from '@/components/Card';
@@ -29,7 +31,7 @@ const EXPOSURE_OPTIONS = [
 ];
 
 export default function Farms() {
-  const { farms, enterprises, records, selectedFarmId, setSelectedFarmId, weather, climate, consents, passport, activity, markets, ready, refresh } = useAppData();
+  const { farms, enterprises, records, selectedFarmId, setSelectedFarmId, weather, climate, consents, passport, activity, markets, ready, refresh, settings } = useAppData();
   const [placeFilter, setPlaceFilter] = useState<PlaceFilter | null>(null);
   const [farmerPlaces, setFarmerPlaces] = useState<AgriculturalPlace[]>([]);
   const [exposureDraft, setExposureDraft] = useState<Record<string, boolean>>({});
@@ -204,6 +206,16 @@ export default function Farms() {
             </View>
           </Card>
 
+          <VerificationCard
+            farmId={primaryFarm.id}
+            state={primaryFarm.verification}
+            mapped={primaryFarm.latitude != null}
+            hasMeasuredArea={primaryFarm.measuredArea != null}
+            hasReportedArea={primaryFarm.reportedArea > 0}
+            hasEnterprises={farmEnterprises.length > 0}
+            sw={settings.language === 'sw'}
+          />
+
           {primaryFarm.latitude != null && primaryFarm.longitude != null ? (
             <>
               <SectionHeader title="Near your farm" action="View all" onAction={() => router.push({ pathname: '/places', params: { farmId: primaryFarm.id } })} />
@@ -263,6 +275,132 @@ export default function Farms() {
     </AppShell>
   );
 }
+
+// ── Verification card (compact, embedded in My Farm tab) ─────────────────────
+
+function verificationSummary(
+  state: VerificationState,
+  mapped: boolean,
+  hasMeasuredArea: boolean,
+  hasReportedArea: boolean,
+  hasEnterprises: boolean,
+  sw: boolean
+): { badge: string; tone: string; note: string; confirmedCount: number; totalCount: number } {
+  const attrs = [
+    true,          // phone always confirmed
+    mapped,        // location
+    hasMeasuredArea || hasReportedArea, // size
+    hasEnterprises // crops
+  ];
+  const confirmedCount = attrs.filter(Boolean).length;
+  const totalCount = attrs.length;
+
+  let badge: string;
+  let tone: string;
+  if (state === 'verified') { badge = sw ? 'Imethibitishwa' : 'Verified'; tone = 'success'; }
+  else if (state === 'supported') { badge = sw ? 'Imethibitishwa kwa sehemu' : 'Corroborated'; tone = 'info'; }
+  else if (state === 'needs_review') { badge = sw ? 'Inahitaji ukaguzi' : 'Needs review'; tone = 'warning'; }
+  else { badge = sw ? 'Inasubiri' : 'Pending'; tone = 'muted'; }
+
+  const note = sw
+    ? `Sifa ${confirmedCount} kati ya ${totalCount} zimethibitishwa`
+    : `${confirmedCount} of ${totalCount} attributes confirmed`;
+  return { badge, tone, note, confirmedCount, totalCount };
+}
+
+function VerificationCard({
+  farmId, state, mapped, hasMeasuredArea, hasReportedArea, hasEnterprises, sw
+}: {
+  farmId: string;
+  state: VerificationState;
+  mapped: boolean;
+  hasMeasuredArea: boolean;
+  hasReportedArea: boolean;
+  hasEnterprises: boolean;
+  sw: boolean;
+}) {
+  const { badge, tone, note, confirmedCount, totalCount } = verificationSummary(
+    state, mapped, hasMeasuredArea, hasReportedArea, hasEnterprises, sw
+  );
+  const toneColors = {
+    success: { bg: '#E6F4EE', text: colors.success },
+    info:    { bg: colors.infoSoft, text: colors.info },
+    warning: { bg: colors.warningSoft, text: colors.warning },
+    muted:   { bg: colors.accentSoft, text: colors.brand }
+  } as const;
+  const tc = toneColors[tone as keyof typeof toneColors] ?? toneColors.muted;
+
+  const attrDots = [
+    { key: 'phone', done: true },
+    { key: 'location', done: mapped },
+    { key: 'size', done: hasMeasuredArea || hasReportedArea },
+    { key: 'crops', done: hasEnterprises }
+  ];
+
+  return (
+    <Pressable
+      style={verifyStyles.card}
+      onPress={() => router.push({ pathname: '/farm/verify', params: { farmId } } as never)}
+      accessibilityRole="button"
+      accessibilityLabel={sw ? 'Angalia uthibitisho wa shamba' : 'View farm verification status'}
+    >
+      <View style={verifyStyles.row}>
+        <View style={{ flex: 1 }}>
+          <Caption>{sw ? 'Uthibitisho wa shamba' : 'Farm verification'}</Caption>
+          <View style={verifyStyles.badgeRow}>
+            <View style={[verifyStyles.badge, { backgroundColor: tc.bg }]}>
+              <Text style={[verifyStyles.badgeText, { color: tc.text }]}>{badge}</Text>
+            </View>
+          </View>
+          <Text style={verifyStyles.note}>{note}</Text>
+        </View>
+        <View style={verifyStyles.dots}>
+          {attrDots.map((dot) => (
+            <View
+              key={dot.key}
+              style={[verifyStyles.dot, dot.done ? verifyStyles.dotDone : verifyStyles.dotPending]}
+            />
+          ))}
+          <Ionicons name="chevron-forward" size={16} color={colors.muted} style={{ marginLeft: 2 }} />
+        </View>
+      </View>
+      <View style={verifyStyles.progressBar}>
+        <View style={[verifyStyles.progressFill, { width: `${(confirmedCount / totalCount) * 100}%` }]} />
+      </View>
+    </Pressable>
+  );
+}
+
+const verifyStyles = StyleSheet.create({
+  card: {
+    marginTop: spacing.md,
+    backgroundColor: colors.surface,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: colors.line,
+    padding: spacing.md,
+    paddingBottom: 0,
+    ...shadow.card
+  },
+  row: { flexDirection: 'row', alignItems: 'center', paddingBottom: spacing.md },
+  badgeRow: { flexDirection: 'row', marginTop: 6, marginBottom: 4 },
+  badge: { borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
+  badgeText: { fontSize: 12, fontWeight: '800' },
+  note: { color: colors.muted, fontSize: 12 },
+  dots: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  dot: { width: 10, height: 10, borderRadius: 5 },
+  dotDone: { backgroundColor: colors.success },
+  dotPending: { backgroundColor: colors.line },
+  progressBar: {
+    height: 3,
+    backgroundColor: colors.line,
+    borderBottomLeftRadius: radius.xl,
+    borderBottomRightRadius: radius.xl,
+    overflow: 'hidden',
+    marginHorizontal: -spacing.md
+  },
+  progressFill: { height: '100%', backgroundColor: colors.brand }
+});
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
