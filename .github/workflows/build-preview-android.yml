@@ -57,6 +57,7 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
           HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
         run: |
           python3 - <<'PY'
           import os
@@ -103,7 +104,19 @@ jobs:
                   1,
               )
 
+          # Sentry source map upload — disable when no auth token is configured
+          sentry_token = os.environ.get("SENTRY_AUTH_TOKEN", "")
+          if not sentry_token and "autoUpload" not in text:
+              text = text + "\nsentry {\n    autoUpload = false\n    uploadNativeSymbols = false\n    includeSources = false\n}\n"
+
           gradle.write_text(text)
+
+          # Write Sentry auth token when available
+          sentry_props = Path("sentry.properties")
+          if sentry_token:
+              existing = sentry_props.read_text() if sentry_props.exists() else ""
+              if "auth.token" not in existing:
+                  sentry_props.write_text(existing + f"\nauth.token={sentry_token}\n")
 
           props = Path("gradle.properties")
           extra = [
@@ -125,6 +138,8 @@ jobs:
 
       - name: Build standalone release APK
         working-directory: android
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon --max-workers=2 -PreactNativeArchitectures=armeabi-v7a,arm64-v8a
