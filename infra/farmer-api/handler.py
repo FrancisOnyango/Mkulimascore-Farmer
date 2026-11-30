@@ -328,12 +328,13 @@ def ask_mkulima(farmer: dict[str, Any], payload: dict[str, Any]):
             "pendingOutboxCount": 0,
         }
     lowered = question.lower()
-    if any(term in lowered for term in ("will i get a loan", "approve my loan", "score formula", "nitapata mkopo", "pre-approved", "preapproved")):
+    # Only block questions about proprietary model internals. Loan/credit questions now get a constructive answer.
+    if any(term in lowered for term in ("score formula", "approve my loan", "pre-approved", "preapproved")):
         return respond(200, ask_payload(
             "general",
-            "I can talk about farming, your Passport, records and everyday questions. I cannot promise a loan or show a score.",
+            "I can talk about farming, your Passport, and records. I cannot show a score formula or promise credit approval.",
             [],
-            ["How is the weather for my farm?", "How is my production?"],
+            ["How is the weather for my farm?", "What do I need for inputs on credit?"],
             [],
         ))
 

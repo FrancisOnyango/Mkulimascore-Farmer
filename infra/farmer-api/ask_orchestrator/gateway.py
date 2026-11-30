@@ -81,6 +81,19 @@ When an image is attached:
 """
 
 
+def _resolve_provider() -> tuple[str, str, str]:
+    """Return (api_key, base_url, provider_name) in priority order: DeepSeek > Groq > none."""
+    deepseek_key = os.environ.get("DEEPSEEK_API_KEY") or ""
+    if deepseek_key:
+        base = (os.environ.get("DEEPSEEK_BASE_URL") or "https://api.deepseek.com/v1").rstrip("/")
+        return deepseek_key, base, "deepseek"
+    groq_key = os.environ.get("GROQ_API_KEY") or os.environ.get("OPENAI_API_KEY") or ""
+    if groq_key:
+        base = (os.environ.get("GROQ_BASE_URL") or os.environ.get("OPENAI_BASE_URL") or "https://api.groq.com/openai/v1").rstrip("/")
+        return groq_key, base, "groq"
+    return "", "", "local"
+
+
 def call_structured(
     *,
     question: str,
@@ -92,8 +105,7 @@ def call_structured(
     draft_text: str | None = None,
     image_data_url: str | None = None,
 ) -> tuple[dict[str, Any] | None, dict[str, Any]]:
-    api_key = os.environ.get("GROQ_API_KEY") or os.environ.get("OPENAI_API_KEY") or ""
-    base = (os.environ.get("GROQ_BASE_URL") or os.environ.get("OPENAI_BASE_URL") or "https://api.groq.com/openai/v1").rstrip("/")
+    api_key, base, provider = _resolve_provider()
     meta = {"provider": "local", "model": "mkulima-farmer-reasoner-v3", "rewritten": False}
     if not api_key:
         return None, meta
@@ -116,8 +128,10 @@ def call_structured(
         "local_draft": (draft_text or "")[:800],
     }
 
-    system = VISION_SYSTEM if image_data_url else SYSTEM
-    if image_data_url:
+    # DeepSeek-V3/R1 are text-only; skip image content to avoid API errors.
+    has_vision = bool(image_data_url) and provider != "deepseek"
+    system = VISION_SYSTEM if has_vision else SYSTEM
+    if has_vision:
         user_content: Any = [
             {"type": "text", "text": json.dumps(user_payload, ensure_ascii=True)},
             {"type": "image_url", "image_url": {"url": image_data_url[:2_000_000]}},
@@ -145,7 +159,7 @@ def call_structured(
             "content": SYSTEM + "\nReturn a single JSON object only. Do not send farmer personal identifiers to web tools.",
         }
         body["messages"] = messages
-    if image_data_url:
+    if has_vision:
         # Some vision models reject response_format
         body.pop("response_format", None)
 
@@ -173,7 +187,7 @@ def call_structured(
 
     text = _extract(payload)
     parsed = _parse_json(text)
-    if not parsed and image_data_url and text:
+    if not parsed and has_vision and text:
         # Vision may return prose — wrap provisionally
         parsed = {
             "answer": text.strip()[:900],
@@ -191,7 +205,7 @@ def call_structured(
         }
     if not parsed:
         return None, meta
-    meta.update({"provider": "groq", "model": model_id, "rewritten": True, "vision": bool(image_data_url)})
+    meta.update({"provider": provider, "model": model_id, "rewritten": True, "vision": has_vision})
     return parsed, meta
 
 

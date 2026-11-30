@@ -13,10 +13,16 @@ import urllib.error
 import urllib.request
 from typing import Any
 
+DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY") or ""
 XAI_API_KEY = os.environ.get("XAI_API_KEY") or ""
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY") or os.environ.get("OPENAI_API_KEY") or ""
 
-if GROQ_API_KEY:
+if DEEPSEEK_API_KEY:
+    LLM_API_KEY = DEEPSEEK_API_KEY
+    LLM_BASE_URL = (os.environ.get("DEEPSEEK_BASE_URL") or "https://api.deepseek.com/v1").rstrip("/")
+    LLM_MODEL = os.environ.get("DEEPSEEK_MODEL") or "deepseek-chat"
+    LLM_PROVIDER = "deepseek"
+elif GROQ_API_KEY:
     LLM_API_KEY = GROQ_API_KEY
     LLM_BASE_URL = (
         os.environ.get("GROQ_BASE_URL")

@@ -93,6 +93,11 @@ def route_question(question: str, *, has_attachment: bool = False) -> RouteDecis
 
 def model_for_role(role: str) -> str:
     """Configurable model IDs — farmers never see these names."""
+    if os.environ.get("DEEPSEEK_API_KEY"):
+        # DeepSeek-chat handles all roles; use deepseek-reasoner for deeper reasoning if configured.
+        if role in ("fast", "vision", "compound"):
+            return os.environ.get("DEEPSEEK_MODEL") or "deepseek-chat"
+        return os.environ.get("DEEPSEEK_MODEL_REASONING") or os.environ.get("DEEPSEEK_MODEL") or "deepseek-chat"
     if role == "fast":
         return os.environ.get("GROQ_MODEL_FAST") or os.environ.get("GROQ_MODEL") or "llama-3.1-8b-instant"
     if role == "vision":
