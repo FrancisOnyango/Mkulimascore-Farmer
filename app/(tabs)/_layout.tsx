@@ -73,19 +73,11 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="activity"
+        name="money"
         options={{
-          title: strings.tabs.activity,
-          tabBarAccessibilityLabel: strings.tabs.activity,
-          tabBarIcon: ({ focused }) => <TabIcon name={focused ? 'create' : 'create-outline'} focused={focused} />
-        }}
-      />
-      <Tabs.Screen
-        name="insights"
-        options={{
-          title: strings.tabs.insights,
-          tabBarAccessibilityLabel: strings.tabs.insights,
-          tabBarIcon: ({ focused }) => <TabIcon name={focused ? 'sunny' : 'sunny-outline'} focused={focused} />
+          title: strings.tabs.money,
+          tabBarAccessibilityLabel: strings.tabs.money,
+          tabBarIcon: ({ focused }) => <TabIcon name={focused ? 'cash' : 'cash-outline'} focused={focused} />
         }}
       />
       <Tabs.Screen
@@ -96,6 +88,9 @@ export default function TabsLayout() {
           tabBarIcon: ({ focused }) => <TabIcon name={focused ? 'person' : 'person-outline'} focused={focused} />
         }}
       />
+      {/* Hidden screens — accessible via router.push but not shown as tabs */}
+      <Tabs.Screen name="activity" options={{ href: null }} />
+      <Tabs.Screen name="insights" options={{ href: null }} />
     </Tabs>
   );
 }

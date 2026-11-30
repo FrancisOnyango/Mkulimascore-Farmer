@@ -7,10 +7,9 @@ export const strings = {
   readinessAttention: 'Needs attention',
   tabs: {
     home: 'Home',
-    farm: 'Farm',
-    activity: 'Activity',
-    insights: 'Insights',
-    profile: 'Profile'
+    farm: 'My Farm',
+    money: 'Money',
+    profile: 'Me'
   },
   welcome: {
     line1: 'Your farm.',
@@ -108,10 +107,9 @@ export const swahiliStrings = {
   readinessAttention: 'Inahitaji uangalizi',
   tabs: {
     home: 'Nyumbani',
-    farm: 'Shamba',
-    activity: 'Shughuli',
-    insights: 'Maelezo',
-    profile: 'Wasifu'
+    farm: 'Shamba Langu',
+    money: 'Pesa',
+    profile: 'Mimi'
   },
   identity: {
     ...strings.identity,
