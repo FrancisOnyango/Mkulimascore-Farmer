@@ -117,7 +117,7 @@ jobs:
               # Disable all SentryUpload Gradle tasks so the build succeeds
               # without source map upload when no SENTRY_AUTH_TOKEN is configured.
               disable_block = (
-                  "\nafterevaluate {\n"
+                  "\nafterEvaluate {\n"
                   "    tasks.matching { it.name.contains('SentryUpload') }.configureEach { enabled = false }\n"
                   "}\n"
               )
