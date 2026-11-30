@@ -17,6 +17,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Speech from 'expo-speech';
 import { AppShell } from '@/components/AppShell';
 import { BrandMark } from '@/components/BrandMark';
+import { InsightCard } from '@/components/InsightCard';
 import { useAppData } from '@/context/AppDataContext';
 import { colors, radius, spacing } from '@/constants/theme';
 import { startVoiceInput } from '@/lib/voice/voiceInput';
@@ -305,6 +306,24 @@ export default function AskMkulima() {
                   </Pressable>
                 ))}
               </View>
+              {insights.length > 0 ? (
+                <View style={styles.insightSection}>
+                  <Text style={styles.insightKicker}>
+                    {settings.language === 'sw' ? 'Akili ya Mkulima' : 'Mkulima intelligence'}
+                  </Text>
+                  {insights.map((insight) => (
+                    <InsightCard
+                      key={insight.id}
+                      insight={insight}
+                      onPress={() => void send(
+                        settings.language === 'sw'
+                          ? `Niambie zaidi kuhusu: ${insight.title}`
+                          : `Tell me more about: ${insight.title}`
+                      )}
+                    />
+                  ))}
+                </View>
+              ) : null}
             </View>
           }
           renderItem={({ item }) => (
@@ -589,6 +608,8 @@ const styles = StyleSheet.create({
   contextSignal: { flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '100%' },
   contextSignalText: { color: colors.muted, fontSize: 12, fontWeight: '700', flexShrink: 1 },
   starters: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.sm, marginTop: spacing.lg },
+  insightSection: { width: '100%', maxWidth: 420, gap: spacing.sm, marginTop: spacing.xl },
+  insightKicker: { color: colors.muted, fontSize: 12, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: spacing.xs },
   starter: {
     minHeight: 38,
     borderRadius: radius.pill,
