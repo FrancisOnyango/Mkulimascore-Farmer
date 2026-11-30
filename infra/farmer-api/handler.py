@@ -26,6 +26,7 @@ from boto3.dynamodb.conditions import Key
 from ask_context import build_packet, classify_risk, high_risk_answer
 from ask_llm import provider_info, rewrite_answer
 from ask_orchestrator import run_ask
+from insight_generator import generate_insights
 from ask_orchestrator.actions import build_confirmation_records
 from ask_orchestrator.ops import enqueue_review, evaluation_catalog, prompt_version_info
 from knowledge import search_knowledge
@@ -156,7 +157,7 @@ def route(method: str, path: str, event: dict[str, Any]):
     if path == "/api/v1/farmer/enterprises" and method == "GET":
         return respond(200, {"enterprises": items(farmer["msid"], "ENTERPRISE#")})
     if path == "/api/v1/farmer/insights" and method == "GET":
-        return respond(200, {"insights": items(farmer["msid"], "INSIGHT#")})
+        return get_or_generate_insights(farmer)
     if path == "/api/v1/farmer/records" and method == "GET":
         return respond(200, {"records": items(farmer["msid"], "RECORD#")})
     if path == "/api/v1/farmer/requests" and method == "GET":
@@ -179,6 +180,53 @@ def route(method: str, path: str, event: dict[str, Any]):
     if path.startswith("/api/v1/farmer/"):
         return respond(404, {"detail": "Not Found"})
     return respond(404, {"detail": "Not Found"})
+
+
+INSIGHT_MAX_AGE_SECS = 86400  # 24 hours — regenerate insights once per day
+
+
+def get_or_generate_insights(farmer: dict[str, Any]):
+    msid = farmer["msid"]
+    existing = items(msid, "INSIGHT#")
+    # Return cached insights if any are still fresh
+    cutoff = datetime.fromtimestamp(time.time() - INSIGHT_MAX_AGE_SECS, tz=timezone.utc).isoformat()
+    fresh = [i for i in existing if str(i.get("updatedAt") or "") >= cutoff]
+    if fresh:
+        return respond(200, {"insights": fresh})
+
+    farms = items(msid, "FARM#")
+    enterprises = items(msid, "ENTERPRISE#")
+    records = items(msid, "RECORD#")
+    activity = items(msid, "ACTIVITY#")
+    # Weather may be stored by the weather EWS module; best-effort
+    weather_rows = items(msid, "WEATHER#")
+    weather = weather_rows[0] if weather_rows else None
+
+    generated = generate_insights(
+        farmer=farmer,
+        farms=farms,
+        enterprises=enterprises,
+        records=records,
+        activity=activity,
+        weather=weather,
+        markets=[],
+    )
+
+    if generated:
+        # Remove stale insights then persist the new ones
+        for old in existing:
+            old_id = old.get("id") or ""
+            if old_id:
+                try:
+                    table.delete_item(Key={"pk": f"FARMER#{msid}", "sk": f"INSIGHT#{old_id}"})
+                except Exception:
+                    pass
+        for insight in generated:
+            put_child(msid, f"INSIGHT#{insight['id']}", insight)
+        return respond(200, {"insights": generated})
+
+    # Bedrock unavailable or no model configured — return stale cache as-is
+    return respond(200, {"insights": existing})
 
 
 def market_nearby(farmer: dict[str, Any], event: dict[str, Any]):
