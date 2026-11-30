@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
 import { AskBar } from '@/components/AskBar';
+import { InsightCard } from '@/components/InsightCard';
 import { Caption, H1, H3 } from '@/components/Typography';
 import { useAppData } from '@/context/AppDataContext';
 import { colors, radius, shadow, spacing } from '@/constants/theme';
@@ -18,7 +19,7 @@ type InsightSection = {
 };
 
 export default function Insights() {
-  const { farms, soilProfiles, cropIndicators, livestockIndicators, waterIndicators, selectedFarmId, setSelectedFarmId } = useAppData();
+  const { farms, insights, soilProfiles, cropIndicators, livestockIndicators, waterIndicators, selectedFarmId, setSelectedFarmId } = useAppData();
   const selectedFarm = farms.find((farm) => farm.id === selectedFarmId) ?? farms[0];
 
   const soilProfile = soilProfiles.find((p) => p.farmId === selectedFarm?.id) ?? soilProfiles[0];
@@ -87,6 +88,15 @@ export default function Insights() {
         <AskBar hint="Soil acidity, crop condition or market prices" onPress={() => router.push({ pathname: '/ask', params: { screen: 'insights' } })} />
       </View>
 
+      {insights.length > 0 ? (
+        <View style={styles.intelligenceSection}>
+          <Caption style={styles.sectionLabel}>Mkulima intelligence</Caption>
+          {insights.map((insight) => (
+            <InsightCard key={insight.id} insight={insight} />
+          ))}
+        </View>
+      ) : null}
+
       {farms.length > 1 ? (
         <View style={styles.switcher}>
           {farms.map((farm) => (
@@ -134,6 +144,8 @@ const styles = StyleSheet.create({
   farmChipActive: { backgroundColor: colors.brandDark, borderColor: colors.brandDark },
   farmChipText: { color: colors.muted, fontWeight: '800', fontSize: 12 },
   farmChipTextActive: { color: '#fff' },
+  intelligenceSection: { gap: spacing.sm, marginTop: spacing.xl },
+  sectionLabel: { textTransform: 'uppercase', letterSpacing: 0.5, fontWeight: '700', marginBottom: spacing.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surfaceGlass, borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, padding: spacing.lg, ...shadow.card },
   rowIcon: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: colors.brandMist, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   badge: { minWidth: 28, height: 22, borderRadius: 11, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },

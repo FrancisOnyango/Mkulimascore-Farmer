@@ -11,7 +11,7 @@ export function InsightCard({ insight, onPress }: { insight: Insight; onPress?: 
   return (
     <Card onPress={onPress} style={styles.card}>
       <View style={styles.top}>
-        <View style={styles.marker} />
+        <View style={[styles.marker, insight.tone === 'positive' ? styles.markerPositive : insight.tone === 'attention' ? styles.markerAttention : styles.markerNeutral]} />
         <H3 style={{ flex: 1 }}>{insight.title}</H3>
         <StatusPill
           label={insight.tone === 'positive' ? 'Good' : insight.tone === 'attention' ? 'Attention' : 'Context'}
@@ -22,6 +22,7 @@ export function InsightCard({ insight, onPress }: { insight: Insight; onPress?: 
       <Body>{insight.explanation}</Body>
       {insight.observationPeriod ? <Caption style={styles.source}>Period: {insight.observationPeriod}</Caption> : null}
       <Caption style={styles.source}>{insight.sourceLabel} / {formatFreshness(insight.updatedAt)}</Caption>
+      {insight.action ? <Caption style={styles.action}>{insight.action}</Caption> : null}
       {insight.limitation ? <Caption style={styles.source}>Limitation: {insight.limitation}</Caption> : null}
     </Card>
   );
@@ -29,7 +30,11 @@ export function InsightCard({ insight, onPress }: { insight: Insight; onPress?: 
 const styles = StyleSheet.create({
   card: { overflow: 'hidden' },
   top: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md, alignItems: 'flex-start' },
-  marker: { width: 4, height: 24, borderRadius: 2, backgroundColor: colors.info, marginTop: 1 },
+  markerPositive: { backgroundColor: colors.success },
+  markerAttention: { backgroundColor: colors.warning },
+  markerNeutral: { backgroundColor: colors.info },
+  marker: { width: 4, height: 24, borderRadius: 2, marginTop: 1 },
   value: { fontSize: 22, lineHeight: 28, fontWeight: '900', marginTop: spacing.lg, marginBottom: spacing.sm, color: colors.ink },
-  source: { marginTop: spacing.md }
+  source: { marginTop: spacing.md },
+  action: { marginTop: spacing.md, color: colors.brand, fontWeight: '700' }
 });
