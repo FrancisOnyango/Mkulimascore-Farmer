@@ -195,7 +195,7 @@ function quickActions(sw: boolean) {
     {
       icon: 'cash' as const,
       title: sw ? 'Kupata mkopo' : 'Get financing',
-      sub: sw ? 'Fursa za fedha' : 'Loans & insurance',
+      sub: sw ? 'Mikopo, bima, pembejeo' : 'Loans, insurance, inputs',
       route: '/financing',
       accent: colors.brandDark,
       bg: colors.accentSoft

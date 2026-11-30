@@ -567,7 +567,7 @@ export interface FinancialProduct {
   id: string;
   institution: string;
   productName: string;
-  productType: 'loan' | 'insurance' | 'grant' | 'savings';
+  productType: 'loan' | 'insurance' | 'grant' | 'savings' | 'input_credit';
   description: string;
   targetSectors?: string[];
   minAmountKes?: number | null;

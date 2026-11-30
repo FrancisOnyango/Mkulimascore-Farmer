@@ -250,7 +250,7 @@ export default function Money() {
             <Ionicons name="cash-outline" size={22} color={colors.brandDark} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.financingTitle}>{sw ? 'Pata mkopo au bima' : 'Get financing or insurance'}</Text>
+            <Text style={styles.financingTitle}>{sw ? 'Pata mkopo au pembejeo kwa mkopo' : 'Get financing or inputs on credit'}</Text>
             <Text style={styles.financingSub}>{sw ? 'Bidhaa zilizochaguliwa kwa shamba lako' : 'Products matched to your farm'}</Text>
           </View>
           <Ionicons name="chevron-forward" size={16} color={colors.muted} />

@@ -31,14 +31,16 @@ const productTypeIcon: Record<FinancialProduct['productType'], keyof typeof Ioni
   loan: 'cash-outline',
   insurance: 'shield-outline',
   grant: 'gift-outline',
-  savings: 'wallet-outline'
+  savings: 'wallet-outline',
+  input_credit: 'leaf-outline'
 };
 
 const productTypeLabel: Record<FinancialProduct['productType'], string> = {
   loan: 'Loan',
   insurance: 'Insurance',
   grant: 'Grant',
-  savings: 'Savings'
+  savings: 'Savings',
+  input_credit: 'Inputs on credit'
 };
 
 export default function Financing() {
@@ -59,17 +61,17 @@ export default function Financing() {
 
   return (
     <AppShell>
-      <H2>Financial opportunities</H2>
+      <H2>Financing & input credit</H2>
       <Body style={styles.lead}>{strings.disclaimer}</Body>
 
       <View style={{ marginTop: spacing.lg }}>
-        <AskBar hint="Am I ready for a dairy loan?" onPress={() => router.push({ pathname: '/ask', params: { screen: 'profile' } })} />
+        <AskBar hint="Can I get inputs on credit for the next season?" onPress={() => router.push({ pathname: '/ask', params: { screen: 'profile' } })} />
       </View>
 
       <Card style={styles.stateCard}>
         <Caption>Profile readiness</Caption>
         <H3 style={{ marginTop: spacing.sm }}>{passport?.readinessLabel ?? 'Just getting started'}</H3>
-        <Body style={{ marginTop: spacing.sm }}>This does not mean a loan will be approved. Institutions decide after you choose to share.</Body>
+        <Body style={{ marginTop: spacing.sm }}>A stronger profile helps lenders and input firms assess your farm. They make their own decisions after you choose to share.</Body>
       </Card>
 
       <View style={{ marginTop: spacing.md }}>
@@ -80,7 +82,7 @@ export default function Financing() {
       </View>
 
       <H3 style={{ marginTop: spacing.xxl }}>Products for your farm</H3>
-      <Body style={{ marginTop: spacing.sm, color: colors.muted }}>Matched to your enterprise profile. Eligibility is decided by each institution.</Body>
+      <Body style={{ marginTop: spacing.sm, color: colors.muted }}>Loans, insurance, and inputs on credit matched to your enterprise profile. Eligibility is decided by each partner.</Body>
 
       <View style={{ gap: spacing.sm, marginTop: spacing.md }}>
         {matchedProducts.length ? matchedProducts.map((product) => (

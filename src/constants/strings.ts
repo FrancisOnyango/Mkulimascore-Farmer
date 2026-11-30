@@ -81,8 +81,8 @@ export const strings = {
     whyAnswer: 'So your farm history does not disappear every season, and so useful local information can be tied to your place and enterprises.',
     who: 'Who can see my data?',
     whoAnswer: 'You see it. Mkulima keeps it to run the app. A SACCO, cooperative or lender only sees what you choose to share.',
-    loan: 'Does this guarantee a loan?',
-    loanAnswer: 'No. Participating institutions make their own decisions. A complete Passport can support assessment when you share it. It does not guarantee credit.',
+    loan: 'Does this guarantee credit?',
+    loanAnswer: 'No. Partner lenders and input firms make their own decisions. A complete Passport can support their assessment when you choose to share it. It does not guarantee a loan or inputs on credit.',
     verified: 'How is my information verified?',
     verifiedAnswer: 'You add information yourself. A cooperative or field visit may later confirm it. Until then it is simply marked as added by you.'
   },
@@ -97,7 +97,7 @@ export const strings = {
     health: 'Health',
     refreshBackend: 'Refresh backend status'
   },
-  disclaimer: 'Your farm information can support assessment by participating financial institutions when you choose to share it. Mkulima does not guarantee a loan.'
+  disclaimer: 'Your farm profile can support assessment by partner lenders and input firms when you choose to share it. MkulimaScore does not give loans or supply inputs directly.'
 };
 
 export const swahiliStrings = {
@@ -133,7 +133,7 @@ export const swahiliStrings = {
     health: 'Afya ya seva',
     refreshBackend: 'Angalia seva tena'
   },
-  disclaimer: 'Taarifa za shamba zinaweza kusaidia tathmini ya taasisi unapochagua kushiriki. Mkulima haahidi mkopo.'
+  disclaimer: 'Wasifu wa shamba wako unaweza kusaidia tathmini ya wadau wa mikopo na pembejeo unapochagua kushiriki. MkulimaScore haitoi mikopo wala pembejeo moja kwa moja.'
 };
 
 export function getStrings(language: AppSettings['language']) {
