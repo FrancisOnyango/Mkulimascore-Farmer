@@ -81,17 +81,53 @@ When an image is attached:
 """
 
 
-def _resolve_provider() -> tuple[str, str, str]:
-    """Return (api_key, base_url, provider_name) in priority order: DeepSeek > Groq > none."""
+def _resolve_provider() -> tuple[str, str, str, str]:
+    """Return (api_key, base_url, provider_name, bedrock_model_id).
+    Priority: DeepSeek API > Bedrock IAM > Groq > local.
+    For Bedrock, api_key and base_url are empty; bedrock_model_id carries the model."""
     deepseek_key = os.environ.get("DEEPSEEK_API_KEY") or ""
     if deepseek_key:
         base = (os.environ.get("DEEPSEEK_BASE_URL") or "https://api.deepseek.com/v1").rstrip("/")
-        return deepseek_key, base, "deepseek"
+        return deepseek_key, base, "deepseek", ""
+    bedrock_model = os.environ.get("BEDROCK_MODEL_ID") or ""
+    if bedrock_model:
+        return "", "", "bedrock", bedrock_model
     groq_key = os.environ.get("GROQ_API_KEY") or os.environ.get("OPENAI_API_KEY") or ""
     if groq_key:
         base = (os.environ.get("GROQ_BASE_URL") or os.environ.get("OPENAI_BASE_URL") or "https://api.groq.com/openai/v1").rstrip("/")
-        return groq_key, base, "groq"
-    return "", "", "local"
+        return groq_key, base, "groq", ""
+    return "", "", "local", ""
+
+
+def _call_bedrock_structured(
+    system: str,
+    user_json: str,
+    history: list[Any] | None,
+    model_id: str,
+) -> dict[str, Any] | None:
+    try:
+        import boto3  # type: ignore[import]
+    except ImportError:
+        print("ASK_ORCH_BEDROCK_MISSING_BOTO3")
+        return None
+    region = os.environ.get("AWS_REGION") or os.environ.get("BEDROCK_REGION") or "us-east-1"
+    bedrock_messages: list[dict[str, Any]] = []
+    for turn in _history(history):
+        bedrock_messages.append({"role": turn["role"], "content": [{"text": turn["content"]}]})
+    bedrock_messages.append({"role": "user", "content": [{"text": user_json}]})
+    try:
+        client = boto3.client("bedrock-runtime", region_name=region)
+        response = client.converse(
+            modelId=model_id,
+            system=[{"text": system}],
+            messages=bedrock_messages,
+            inferenceConfig={"maxTokens": 700, "temperature": 0.3},
+        )
+        raw = response["output"]["message"]["content"][0]["text"]
+        return _parse_json(raw)
+    except Exception as exc:
+        print(f"ASK_ORCH_BEDROCK_ERR {type(exc).__name__} {exc}")
+        return None
 
 
 def call_structured(
@@ -105,9 +141,9 @@ def call_structured(
     draft_text: str | None = None,
     image_data_url: str | None = None,
 ) -> tuple[dict[str, Any] | None, dict[str, Any]]:
-    api_key, base, provider = _resolve_provider()
+    api_key, base, provider, bedrock_model = _resolve_provider()
     meta = {"provider": "local", "model": "mkulima-farmer-reasoner-v3", "rewritten": False}
-    if not api_key:
+    if provider == "local":
         return None, meta
 
     # Compound / web research must not receive farmer identifiers.
@@ -128,9 +164,19 @@ def call_structured(
         "local_draft": (draft_text or "")[:800],
     }
 
-    # DeepSeek-V3/R1 are text-only; skip image content to avoid API errors.
-    has_vision = bool(image_data_url) and provider != "deepseek"
+    # DeepSeek and Bedrock are text-only; skip image to avoid API errors.
+    has_vision = bool(image_data_url) and provider not in ("deepseek", "bedrock")
     system = VISION_SYSTEM if has_vision else SYSTEM
+
+    # Bedrock path: boto3 Converse API — IAM role handles auth, no bearer token.
+    if provider == "bedrock":
+        bm = bedrock_model or model_id
+        parsed = _call_bedrock_structured(system, json.dumps(user_payload, ensure_ascii=True), history, bm)
+        if not parsed:
+            return None, meta
+        meta.update({"provider": "bedrock", "model": bm, "rewritten": True, "vision": False})
+        return parsed, meta
+
     if has_vision:
         user_content: Any = [
             {"type": "text", "text": json.dumps(user_payload, ensure_ascii=True)},

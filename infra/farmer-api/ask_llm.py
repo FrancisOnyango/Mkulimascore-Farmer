@@ -16,12 +16,18 @@ from typing import Any
 DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY") or ""
 XAI_API_KEY = os.environ.get("XAI_API_KEY") or ""
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY") or os.environ.get("OPENAI_API_KEY") or ""
+_BEDROCK_MODEL_ID = os.environ.get("BEDROCK_MODEL_ID") or ""
 
 if DEEPSEEK_API_KEY:
     LLM_API_KEY = DEEPSEEK_API_KEY
     LLM_BASE_URL = (os.environ.get("DEEPSEEK_BASE_URL") or "https://api.deepseek.com/v1").rstrip("/")
     LLM_MODEL = os.environ.get("DEEPSEEK_MODEL") or "deepseek-chat"
     LLM_PROVIDER = "deepseek"
+elif _BEDROCK_MODEL_ID:
+    LLM_API_KEY = ""  # IAM role; no bearer token needed
+    LLM_BASE_URL = ""
+    LLM_MODEL = _BEDROCK_MODEL_ID
+    LLM_PROVIDER = "bedrock"
 elif GROQ_API_KEY:
     LLM_API_KEY = GROQ_API_KEY
     LLM_BASE_URL = (
@@ -93,12 +99,12 @@ BLOCKED = (
 
 
 def provider_info() -> dict[str, str]:
-    if LLM_API_KEY:
+    if LLM_PROVIDER != "local":
         return {
             "status": "healthy",
             "service": "ask-mkulima",
             "provider": LLM_PROVIDER,
-            "model": "configured",  # do not expose concrete model ids to the app UI
+            "model": "configured",  # Never surface raw model ids to the farmer UI
             "policy": "farmer-safe-orchestrator-v1",
             "orchestrator": "ask_orchestrator_v1",
         }
@@ -126,10 +132,13 @@ def rewrite_answer(
         "model": "mkulima-farmer-reasoner-v3",
         "rewritten": False,
     }
-    if not LLM_API_KEY or not clean_draft:
+    if LLM_PROVIDER == "local" or not clean_draft:
         return clean_draft, meta
 
-    rewritten = _call_llm(question, clean_draft, draft, history, language)
+    if LLM_PROVIDER == "bedrock":
+        rewritten = _call_bedrock_rewrite(question, clean_draft, draft, history, language)
+    else:
+        rewritten = _call_llm(question, clean_draft, draft, history, language)
     if rewritten and _safe_rewrite(rewritten):
         meta.update({"provider": LLM_PROVIDER, "model": LLM_MODEL, "rewritten": True})
         return rewritten, meta
@@ -147,6 +156,50 @@ def _recent_turns(history: list[Any] | None) -> list[dict[str, str]]:
         role = "assistant" if item.get("role") == "assistant" else "user"
         turns.append({"role": role, "content": text})
     return turns[-6:]
+
+
+def _call_bedrock_rewrite(
+    question: str,
+    draft_text: str,
+    draft: dict[str, Any] | None,
+    history: list[Any] | None,
+    language: str = "en",
+) -> str | None:
+    try:
+        import boto3  # type: ignore[import]
+    except ImportError:
+        print("ASK_LLM_BEDROCK_MISSING_BOTO3")
+        return None
+    region = os.environ.get("AWS_REGION") or os.environ.get("BEDROCK_REGION") or "us-east-1"
+    user = json.dumps(
+        {
+            "question": question[:800],
+            "language": "sw" if language == "sw" else "en",
+            "draft": {
+                "text": draft_text[:1200],
+                "intent": (draft or {}).get("intent"),
+                "next": ((draft or {}).get("recommendations") or [])[:2],
+            },
+            "facts": (draft or {}).get("facts") or {},
+        },
+        ensure_ascii=True,
+    )
+    bedrock_messages: list[dict] = []
+    for turn in _recent_turns(history):
+        bedrock_messages.append({"role": turn["role"], "content": [{"text": turn["content"]}]})
+    bedrock_messages.append({"role": "user", "content": [{"text": user}]})
+    try:
+        client = boto3.client("bedrock-runtime", region_name=region)
+        response = client.converse(
+            modelId=LLM_MODEL,
+            system=[{"text": SYSTEM_PROMPT}],
+            messages=bedrock_messages,
+            inferenceConfig={"maxTokens": 360, "temperature": 0.4},
+        )
+        return response["output"]["message"]["content"][0]["text"]
+    except Exception as exc:
+        print(f"ASK_LLM_BEDROCK_ERR {type(exc).__name__} {exc}")
+        return None
 
 
 def _call_llm(question: str, draft_text: str, draft: dict[str, Any] | None, history: list[Any] | None, language: str = "en") -> str | None:

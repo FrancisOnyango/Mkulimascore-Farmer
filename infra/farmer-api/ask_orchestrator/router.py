@@ -94,10 +94,14 @@ def route_question(question: str, *, has_attachment: bool = False) -> RouteDecis
 def model_for_role(role: str) -> str:
     """Configurable model IDs — farmers never see these names."""
     if os.environ.get("DEEPSEEK_API_KEY"):
-        # DeepSeek-chat handles all roles; use deepseek-reasoner for deeper reasoning if configured.
+        # DeepSeek direct API: one model handles all roles.
         if role in ("fast", "vision", "compound"):
             return os.environ.get("DEEPSEEK_MODEL") or "deepseek-chat"
         return os.environ.get("DEEPSEEK_MODEL_REASONING") or os.environ.get("DEEPSEEK_MODEL") or "deepseek-chat"
+    bedrock_model = os.environ.get("BEDROCK_MODEL_ID") or ""
+    if bedrock_model:
+        # Bedrock via IAM role: single model ID for all roles (gateway dispatches to boto3).
+        return bedrock_model
     if role == "fast":
         return os.environ.get("GROQ_MODEL_FAST") or os.environ.get("GROQ_MODEL") or "llama-3.1-8b-instant"
     if role == "vision":
