@@ -238,5 +238,50 @@
     "farmerLine": "Harvest when fruit is mature for your variety and buyer grade. Confirm rejection reasons with the buyer. Ask Mkulima will not invent an export price.",
     "farmerLineSw": "Vuna matunda yakiwa yameiva kwa aina na daraja la mnunuzi. Thibitisha sababu za kukataliwa na mnunuzi. Uliza Mkulima hatatengeneza bei ya kuuza nje.",
     "body": "Avocado returns depend on maturity, handling and buyer standards. Keep records of deliveries, grades and rejections. Price claims need a real observation date and source."
+  },
+  {
+    "id": "ke-input-credit-requirements",
+    "country": "KE",
+    "valueChains": ["Maize", "Dairy", "Coffee", "Tea", "Avocado", "Poultry", "Beans"],
+    "topics": ["input-credit", "financing", "agrovet", "cooperative", "pembejeo"],
+    "sourceOrganisation": "AGRA / Ministry of Agriculture",
+    "title": "Inputs on credit require production records, cooperative link or buyer contract",
+    "authorityTier": "B",
+    "license": "public-guidance",
+    "sourceUrl": "https://www.agra.org/",
+    "language": "en",
+    "farmerLine": "To access seeds, fertilizer or feed on credit in Kenya, an input firm or agrovet typically checks whether you have a cooperative membership, a signed buyer contract, or at least two seasons of production records. Keep consistent records — that is the strongest first step.",
+    "farmerLineSw": "Ili kupata mbegu, mbolea au chakula kwa mkopo Kenya, kampuni ya pembejeo au agrovet kawaida huangalia kama una uanachama wa ushirika, mkataba na mnunuzi, au rekodi za uzalishaji za misimu miwili au zaidi. Weka rekodi thabiti — hiyo ndiyo hatua bora ya kwanza.",
+    "body": "Input credit (seeds, fertilizer, feed, agro-chemicals on credit) is extended by agrovets, cooperatives and input companies to farmers who demonstrate consistent production and reliable market offtake. Key enablers: cooperative membership, buyer contracts, production records, and farm verification. MkulimaScore helps farmers build verifiable profiles that partner input firms can act on. It does not disburse inputs itself."
+  },
+  {
+    "id": "ke-coop-credit-link",
+    "country": "KE",
+    "valueChains": ["Dairy", "Coffee", "Tea", "Maize"],
+    "topics": ["cooperative", "sacco", "financing", "credit", "records"],
+    "sourceOrganisation": "Ministry of Cooperatives",
+    "title": "Cooperative or SACCO membership is the most direct route to seasonal credit in Kenya",
+    "authorityTier": "A",
+    "license": "public-guidance",
+    "sourceUrl": "https://www.cooperative.go.ke/",
+    "language": "en",
+    "farmerLine": "Being registered with a dairy cooperative, coffee factory or grain SACCO opens access to seasonal input loans and in-kind credit. Delivery records and share capital are the usual basis. Connect your cooperative in the app so the link is on your profile.",
+    "farmerLineSw": "Kujiandikisha na ushirika wa maziwa, kiwanda cha kahawa au SACCO ya nafaka hufungua upatikanaji wa mikopo ya msimu ya pembejeo na mkopo wa bidhaa. Rekodi za kuwasilisha na mtaji wa hisa ndizo kawaida msingi. Unganisha ushirika wako katika programu ili kiungo kiwe kwenye wasifu wako.",
+    "body": "In Kenya, SACCO and cooperative structures provide input credit to smallholders using delivery history and share capital as criteria. Farmers with two or more seasons of consistent deliveries to a certified cooperative have better access to seed or fertilizer advances."
+  },
+  {
+    "id": "ke-farm-records-credit-basis",
+    "country": "KE",
+    "valueChains": ["Maize", "Dairy", "Coffee", "Tea", "Avocado", "Beans"],
+    "topics": ["records", "financing", "credit", "passport", "readiness"],
+    "sourceOrganisation": "AMFI Kenya",
+    "title": "Accurate farm records are the basis for lender and input firm credit decisions",
+    "authorityTier": "B",
+    "license": "public-guidance",
+    "sourceUrl": "https://amfi.or.ke/",
+    "language": "en",
+    "farmerLine": "Agricultural lenders in Kenya use verified farm records — production history, farm size, enterprise type, and cooperative or buyer link — when deciding on a loan or input credit. The minimum building blocks are: national ID, farm GPS location, cooperative membership, and two or more seasons of production records.",
+    "farmerLineSw": "Wakopeshaji wa kilimo Kenya hutumia rekodi za shamba zilizothibitishwa — historia ya uzalishaji, ukubwa wa shamba, aina ya biashara, na kiungo cha ushirika au mnunuzi — wanapoamua kuhusu mkopo au mkopo wa pembejeo. Vipande vya chini: kitambulisho cha taifa, GPS ya shamba, uanachama wa ushirika, na rekodi za uzalishaji za misimu miwili au zaidi.",
+    "body": "Lenders and input firms look for consistency: same farmer, same location, same enterprise, with records that reflect seasonal cycles. Missing identity, unlocated farm, or no production records are the main rejection reasons. National ID, farm location GPS, cooperative membership and 2+ production records are minimum building blocks."
   }
 ]

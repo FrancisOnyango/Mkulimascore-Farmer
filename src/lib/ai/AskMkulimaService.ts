@@ -195,12 +195,31 @@ function routeQuestion(question: string, context: AskMkulimaContext): IntentResu
   if (knowledge) return knowledge;
 
   if (isGreeting(question) && !hasAny(question, ['weather', 'rain', 'price', 'bei', 'fertil', 'mbolea'])) {
+    const ews = rankActiveWarnings(buildEarlyWarnings({
+      farm: context.farms[0],
+      enterprises: context.enterprises.filter((e) => !context.farms[0] || e.farmId === context.farms[0].id),
+      weather: context.weather[0],
+      exposure: context.farms[0]?.exposure,
+      language: context.language === 'sw' ? 'sw' : 'en'
+    }));
+    const topAlert = ews[0];
+    const signal = topAlert
+      ? `Heads up: ${topAlert.title}. ${topAlert.actions[0]?.label ?? 'Stay alert.'}`
+      : weather
+        ? `Today looks ${weather.condition.toLowerCase()}, ${weather.temperatureLowC}–${weather.temperatureHighC}°C at the farm.`
+        : primaryEnterprise
+          ? `${primaryEnterprise.name} is recorded at ${primaryEnterprise.productionValue} ${primaryEnterprise.productionMetric}.`
+          : null;
     return {
       intent: 'chat',
-      answer: `Habari${talk.firstName ? `, ${talk.firstName}` : ''}. I am here for ${talk.farmLine}. ${talk.oneLiner} Ask me anything about the farm — I will answer from what we actually have.`,
-      recommendations: [],
-      followUps: ['How is the weather for my farm?', 'What is the latest price near me?'],
-      sources: talk.sources
+      answer: `Habari${talk.firstName ? `, ${talk.firstName}` : ''}. I am here for ${talk.farmLine}.${signal ? ` ${signal}` : ''} Ask me about farming, weather, markets, or your records.`,
+      recommendations: topAlert ? [topAlert.actions[0]?.label ?? 'Review the alert.'] : [],
+      followUps: topAlert
+        ? ['What is the alert about?', 'How is the weather for my farm?']
+        : weather
+          ? ['How is the weather for my farm?', 'How is my production?']
+          : ['How is the weather for my farm?', 'What is the latest price near me?'],
+      sources: [...talk.sources, ...(topAlert ? [source(topAlert.sourceLabel, topAlert.issuedAt, 'Preparedness watches are not official KMD or NDMA warnings unless labelled Official.')] : [])]
     };
   }
 
@@ -468,6 +487,66 @@ function routeQuestion(question: string, context: AskMkulimaContext): IntentResu
       recommendations: unmapped ? ['Open Farm place and walk or draw the edge when you are there.'] : ['Open the map if the shape does not match the farm.'],
       followUps: ['How is the weather for my farm?', 'How is my production?'],
       sources
+    };
+  }
+
+  if (hasAny(question, [
+    'inputs on credit', 'pembejeo kwa mkopo', 'seeds on credit', 'mbegu kwa mkopo',
+    'fertilizer on credit', 'mbolea kwa mkopo', 'input credit', 'pembejeo mkopo',
+    'can i get inputs', 'get inputs on', 'inputs through', 'in-kind credit', 'in kind credit'
+  ])) {
+    const hasGps = Boolean(context.farms[0]?.latitude);
+    const hasEnterprise = context.enterprises.length > 0;
+    const hasRecords = context.records.length >= 2;
+    const hasCoop = context.consents.length > 0 || (context.passport?.affiliations?.length ?? 0) > 0;
+    const gaps: string[] = [];
+    if (!hasGps) gaps.push('mark the farm place (GPS)');
+    if (!hasEnterprise) gaps.push('add your main crop or livestock enterprise');
+    if (!hasRecords) gaps.push('add at least two seasons of production records');
+    if (!hasCoop) gaps.push('link your cooperative or SACCO if you have one');
+    const inputShop = (context.places ?? []).find((p) => p.category === 'inputs');
+    sources.push(source('AGRA input credit guidance', '', 'Published Kenya guidance. Actual terms are set by the input firm or financier, not MkulimaScore.'));
+    sources.push(source('Mkulima Passport on this phone', context.passport?.lastUpdated ?? '', 'Profile gaps are based on saved farm data.'));
+    return {
+      intent: 'next_actions',
+      answer: gaps.length
+        ? `Inputs on credit — seeds, fertilizer or feed — typically require a cooperative or SACCO link, a buyer contract, or at least two seasons of production records. Based on your farm book, you still need to ${gaps.join(', then ')}. MkulimaScore does not supply inputs itself. It can help match you with input firms when your profile is ready. Open Financing to see what is available now.${inputShop ? ` A listed input shop near your farm is ${inputShop.name}, ${inputShop.distanceLabel}.` : ''}`
+        : `Your farm book has the main things input firms look for: GPS location, enterprise records, and two or more seasons of data.${hasCoop ? ' A cooperative or SACCO link is also on record.' : ' Adding a cooperative link, if you have one, strengthens it further.'} MkulimaScore does not supply inputs itself. Open Financing to see matched partners that offer inputs on credit.${inputShop ? ` A listed input shop near your farm is ${inputShop.name}, ${inputShop.distanceLabel}.` : ''}`,
+      recommendations: gaps.length
+        ? [`Start with: ${gaps[0]}.`]
+        : ['Open Financing and check which input firms are matched to your enterprise.'],
+      followUps: ['How do I link my cooperative?', 'Open Financing screen', 'How is my production?'],
+      sources,
+      risk: 'low'
+    };
+  }
+
+  if (hasAny(question, [
+    'will i get a loan', 'can i get a loan', 'am i eligible', 'loan eligibility',
+    'am i ready for a loan', 'am i ready for credit', 'credit ready', 'readiness for',
+    'nitapata mkopo', 'naweza kupata mkopo', 'nimekuwa tayari kwa mkopo', 'tayari kwa mkopo',
+    'get a loan', 'qualify for a loan', 'apply for a loan', 'will the bank', 'will a lender',
+    'credit eligibility', 'loan approval', 'financing readiness', 'am i ready to apply'
+  ])) {
+    const gaps = profileGaps(context);
+    const passport = context.passport;
+    const hasCoop = context.consents.length > 0 || (passport?.affiliations?.length ?? 0) > 0;
+    sources.push(source('Mkulima Passport on this phone', passport?.lastUpdated ?? '', 'Profile gaps are based on saved farm data, not a lender score.'));
+    if (passport) sources.push(source('MkulimaScore readiness signals', passport.lastUpdated, 'Readiness means the facts are in place. Partner lenders and input firms make their own decisions.'));
+    const profileLine = gaps.length
+      ? `Based on your farm book, your profile still needs you to ${gaps.join(', then ')}.`
+      : hasCoop
+        ? 'Based on your records, the main things lenders and input firms look for are in place: GPS, enterprise, records, and a cooperative link.'
+        : 'Based on your records, GPS, enterprise, and records are in place. Adding a cooperative link, if you have one, is a useful next step.';
+    return {
+      intent: 'passport',
+      answer: `${profileLine} MkulimaScore does not make loan decisions. It helps you build a profile that partner lenders and input firms can assess when you choose to share it. Open Financing to see matched products — including inputs on credit from agrovets and cooperatives, not just cash loans. Your profile can support their assessment. It does not guarantee credit.`,
+      recommendations: gaps.length
+        ? [`Start with: ${gaps[0]}.`]
+        : ['Open Financing to see products matched to your farm.'],
+      followUps: ['What do I need for inputs on credit?', 'Open Financing screen', 'How do I link my cooperative?'],
+      sources,
+      risk: 'low'
     };
   }
 
@@ -814,17 +893,13 @@ function hasAny(question: string, terms: string[]) {
 }
 
 function mentionsRestrictedTopic(question: string) {
+  // Only block questions about proprietary model internals or fraud signals.
+  // Loan eligibility and input credit questions are handled constructively in routeQuestion.
   return hasAny(question, [
     'score formula',
     'model weight',
     'threshold',
-    'guarantee',
-    'pre-approved',
-    'preapproved',
     'fraud rule',
-    'approve my loan',
-    'will i get a loan',
-    'nitapata mkopo',
     'nipe mkopo',
     'alama ya mkopo',
     'credit score formula'

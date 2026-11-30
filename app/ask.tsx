@@ -61,6 +61,7 @@ function getContextualStarters({
   if (farms.some((farm) => farm.latitude != null)) suggestions.push('Where can I sell near my farm?');
   suggestions.push('What fertilizer prices can you see?');
   if (enterprises.length) suggestions.push('How is my production?');
+  if (enterprises.length && records.length >= 2) suggestions.push('Can I get inputs on credit?');
   if (records.some((record) => /cost|expense/i.test(`${record.category} ${record.title}`))) suggestions.push('What have I spent?');
   if (requests.some((request) => request.status === 'open')) suggestions.push('What record is still needed?');
   if (farms.some((farm) => !farm.mapped)) suggestions.push('Is my farm mapped?');

@@ -65,7 +65,7 @@ export default function Financing() {
       <Body style={styles.lead}>{strings.disclaimer}</Body>
 
       <View style={{ marginTop: spacing.lg }}>
-        <AskBar hint="Can I get inputs on credit for the next season?" onPress={() => router.push({ pathname: '/ask', params: { screen: 'profile' } })} />
+        <AskBar hint="Can I get inputs on credit for the next season?" onPress={() => router.push({ pathname: '/ask', params: { screen: 'financing' } })} />
       </View>
 
       <Card style={styles.stateCard}>

@@ -63,6 +63,8 @@ export function startersForScreen(screen?: AskScreen | null, language: AskLang =
       ? ['How is my production?', 'What have I spent?', 'What record is still needed?']
     : screen === 'profile'
       ? ['How is my Passport looking?', 'What can I improve?', 'What is still waiting to send?']
+    : screen === 'financing'
+      ? ['Can I get inputs on credit?', 'Am I ready to apply for a loan?', 'What do I need for input credit?']
     : [];
   return localizeAskList(en, language);
 }

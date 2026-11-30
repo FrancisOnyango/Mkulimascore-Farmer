@@ -20,7 +20,8 @@ export type AskScreen =
   | 'insights'
   | 'records'
   | 'profile'
-  | 'places';
+  | 'places'
+  | 'financing';
 
 export interface ProvenanceFact {
   attribute: string;
