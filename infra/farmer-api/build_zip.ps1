@@ -18,7 +18,9 @@ $files = Get-ChildItem -Path $cwd -Recurse -File | Where-Object {
     $rel -notmatch 'trust-policy\.json' -and
     $rel -notmatch 'route53.*\.json' -and
     $rel -notmatch 'cloudfront.*\.json' -and
-    $rel -notmatch '_seed_params\.json'
+    $rel -notmatch '_seed_params\.json' -and
+    $rel -notmatch 'seed_knowledge.*\.py$' -and
+    $rel -notmatch 'merge_corpus\.py$'
 }
 foreach ($file in $files) {
     $entryName = $file.FullName.Substring($cwd.Length + 1).Replace('\', '/')
