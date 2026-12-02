@@ -1,10 +1,13 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { FarmerAppService } from '@/application/FarmerAppService';
 import { useAppData } from '@/context/AppDataContext';
 import { colors, radius, shadow, spacing } from '@/constants/theme';
 import type { VerificationState } from '@/domain/types';
+import { VerificationTaskCard } from '@/components/VerificationTaskCard';
+import { determineVerificationNeed, getVisitLifecycle } from '@/lib/verification/verificationTaskLoop';
 
 // ── Attribute evidence statuses ─────────────────────────────────────────────
 
@@ -75,12 +78,11 @@ function badgeStyle(state: VerificationState) {
 
 export default function VerifyScreen() {
   const { farmId } = useLocalSearchParams<{ farmId?: string }>();
-  const { farms, enterprises, passport, settings } = useAppData();
+  const { farms, enterprises, passport, settings, requests, consents, records, refresh } = useAppData();
   const sw = settings.language === 'sw';
-  const [visitRequested, setVisitRequested] = useState(false);
+  const [requesting, setRequesting] = useState(false);
 
   const farm = farms.find((f) => f.id === farmId) ?? farms[0];
-  const farmEnterprises = enterprises.filter((e) => e.farmId === farm?.id);
 
   if (!farm) {
     return (
@@ -90,7 +92,8 @@ export default function VerifyScreen() {
     );
   }
 
-  // Derive per-attribute evidence status from existing farm data
+  // All derived state
+  const farmEnterprises = enterprises.filter((e) => e.farmId === farm.id);
   const hasLocation = farm.latitude != null && farm.longitude != null;
   const hasMeasured = farm.measuredArea != null && farm.measuredArea > 0;
   const hasArea = farm.reportedArea > 0;
@@ -138,9 +141,20 @@ export default function VerifyScreen() {
   const farmArea = farm.reportedArea > 0 ? `${farm.reportedArea} ${farm.areaUnit} reported` : null;
   const farmAreaSw = farm.reportedArea > 0 ? `${farm.reportedArea} ${farm.areaUnit} imeripotiwa` : null;
 
-  function handleArrangeVisit() {
-    setVisitRequested(true);
-  }
+  // Verification task loop
+  const visitTask = determineVerificationNeed(farm, farmEnterprises, records, consents, passport);
+  const visitLifecycle = getVisitLifecycle(requests);
+
+  const handleRequestVisit = useCallback(async () => {
+    if (!farm) return;
+    setRequesting(true);
+    try {
+      await FarmerAppService.requestBoundaryVerification(farm.id);
+      await refresh();
+    } finally {
+      setRequesting(false);
+    }
+  }, [farm, refresh]);
 
   return (
     <View style={styles.root}>
@@ -198,40 +212,32 @@ export default function VerifyScreen() {
           })}
         </View>
 
-        {/* Request a farm visit */}
-        <View style={styles.visitSection}>
-          <Text style={styles.visitTitle}>{sw ? 'Omba ziara ya shamba' : 'Request a farm visit'}</Text>
-          <Text style={styles.visitBody}>
-            {sw
-              ? 'Ofisa aliyeidhinishwa anaweza kutembelea shamba lako kuthibitisha maelezo yake.'
-              : 'An authorized officer may visit your farm to confirm its details.'}
-          </Text>
-
-          {visitRequested ? (
-            <View style={styles.visitConfirm}>
-              <Ionicons name="checkmark-circle" size={22} color={colors.success} />
-              <Text style={styles.visitConfirmText}>
-                {sw
-                  ? 'Ombi lako limepokelewa. Utajulishwa kuhusu wakati wa ziara.'
-                  : 'Your request has been received. You will be notified about the visit.'}
+        {/* Verification task card */}
+        {visitTask ? (
+          <View style={{ marginBottom: spacing.lg }}>
+            <VerificationTaskCard
+              task={visitTask}
+              lifecycle={visitLifecycle}
+              sw={sw}
+              onRequestVisit={handleRequestVisit}
+              requesting={requesting}
+            />
+          </View>
+        ) : farm.verification === 'verified' ? (
+          <View style={[styles.visitSection, { marginBottom: spacing.lg }]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+              <Ionicons name="ribbon-outline" size={22} color={colors.success} />
+              <Text style={[styles.visitTitle, { flex: 1 }]}>
+                {sw ? 'Shamba lako limethibitishwa' : 'Your farm is verified'}
               </Text>
             </View>
-          ) : (
-            <Pressable
-              onPress={handleArrangeVisit}
-              style={styles.visitBtn}
-              accessibilityRole="button"
-              accessibilityLabel={sw ? 'Panga ziara' : 'Arrange a visit'}
-            >
-              <Ionicons name="calendar-outline" size={18} color="#fff" />
-              <Text style={styles.visitBtnText}>{sw ? 'Panga ziara' : 'Arrange a visit'}</Text>
-            </Pressable>
-          )}
-
-          <Text style={styles.visitNote}>
-            {sw ? 'Akili ya shamba lako inaendelea kupatikana.' : 'Your farm intelligence remains available.'}
-          </Text>
-        </View>
+            <Text style={styles.visitBody}>
+              {sw
+                ? 'Maelezo ya shamba lako yamekaguliwa na ofisa aliyeidhinishwa. Hakuna hatua zaidi zinazohitajika sasa hivi.'
+                : 'Your farm details have been confirmed by an authorized officer. No further steps are needed right now.'}
+            </Text>
+          </View>
+        ) : null}
 
         {/* What gets verified info */}
         <View style={styles.infoCard}>
@@ -350,29 +356,6 @@ const styles = StyleSheet.create({
   },
   visitTitle: { color: '#fff', fontSize: 17, fontWeight: '800', marginBottom: spacing.sm },
   visitBody: { color: '#DADAF0', fontSize: 14, lineHeight: 21, marginBottom: spacing.lg },
-  visitBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.brand,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    minHeight: 52,
-    marginBottom: spacing.md
-  },
-  visitBtnText: { color: '#fff', fontSize: 16, fontWeight: '800' },
-  visitConfirm: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.sm,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderRadius: radius.md,
-    padding: spacing.md,
-    marginBottom: spacing.md
-  },
-  visitConfirmText: { color: '#fff', fontSize: 14, lineHeight: 20, flex: 1 },
-  visitNote: { color: '#8A93C2', fontSize: 12, textAlign: 'center' },
 
   infoCard: {
     flexDirection: 'row',
