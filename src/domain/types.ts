@@ -483,6 +483,42 @@ export interface CorrectionSubmission {
   provenance: 'FARMER_REPORTED';
 }
 
+export interface PlantingSubmission {
+  id: string;
+  enterpriseId: string;
+  farmId: string;
+  area?: number | null;
+  areaUnit?: string | null;
+  variety?: string | null;
+  occurredAt: string;
+  note?: string;
+  provenance: 'FARMER_REPORTED';
+}
+
+export interface ObservationSubmission {
+  id: string;
+  farmId: string;
+  enterpriseId?: string | null;
+  kind: 'crop_problem' | 'livestock_event' | 'general';
+  symptoms: string[];
+  affectedArea?: number | null;
+  affectedAreaUnit?: string | null;
+  localUri?: string | null;
+  occurredAt: string;
+  note?: string;
+  provenance: 'FARMER_REPORTED';
+}
+
+export interface EnterpriseSummary {
+  enterpriseId: string;
+  periodDays: number;
+  productionTotal: number;
+  productionUnit: string;
+  salesTotal: number;
+  costsTotal: number;
+  recordCount: number;
+}
+
 export interface OutboxItem {
   id: string;
   operationType: string;

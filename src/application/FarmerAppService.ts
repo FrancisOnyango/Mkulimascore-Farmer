@@ -4,6 +4,8 @@ import type {
   EvidenceRecord,
   FarmPlaceKind,
   FieldLook,
+  ObservationSubmission,
+  PlantingSubmission,
   ProductionSubmission,
   SaleSubmission
 } from '@/domain/types';
@@ -48,7 +50,10 @@ import {
   listWarningAcks,
   saveFarmExposure,
   listImpactCases,
-  upsertEnterprise
+  upsertEnterprise,
+  addPlantingSubmission,
+  addObservationSubmission,
+  getEnterpriseSummary
 } from '@/db/database';
 import { postWeatherAck, postWeatherImpact } from '@/lib/api/weatherEws';
 
@@ -171,4 +176,14 @@ export const FarmerAppService = {
       attributesUpdatedAt: new Date().toISOString(),
     });
   },
+
+  submitPlanting(input: Omit<PlantingSubmission, 'id' | 'provenance'>) {
+    return addPlantingSubmission(input);
+  },
+
+  submitObservation(input: Omit<ObservationSubmission, 'id' | 'provenance'>) {
+    return addObservationSubmission(input);
+  },
+
+  getEnterpriseSummary,
 };

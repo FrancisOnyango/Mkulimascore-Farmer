@@ -33,6 +33,9 @@ import type {
   SessionState,
   SoilProfile,
   ProductionSubmission,
+  PlantingSubmission,
+  ObservationSubmission,
+  EnterpriseSummary,
   WaterIndicator
 } from '@/domain/types';
 import type { AgriculturalPlace } from '@/domain/places';
@@ -1475,6 +1478,95 @@ export async function addCostSubmission(input: Omit<CostSubmission, 'id' | 'prov
     await enqueueOutbox(db, 'FARMER_COST_SUBMITTED', submission);
   });
   return submission;
+}
+
+export async function addPlantingSubmission(input: Omit<PlantingSubmission, 'id' | 'provenance'>) {
+  const db = await getDb();
+  const id = Crypto.randomUUID();
+  const now = new Date().toISOString();
+  const submission: PlantingSubmission = { ...input, id, provenance: 'FARMER_REPORTED' };
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(
+      'INSERT INTO farmer_submissions (id, submission_type, entity_id, data, sync_state, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+      id,
+      'planting',
+      input.enterpriseId,
+      JSON.stringify(submission),
+      'PENDING',
+      now
+    );
+    const areaNote = input.area ? ` · ${input.area} ${input.areaUnit ?? 'acres'}` : '';
+    await addActivity(db, 'planting', 'Planting saved', `Farmer reported${areaNote}`, now);
+    await enqueueOutbox(db, 'FARMER_PLANTING_SUBMITTED', submission);
+  });
+  return submission;
+}
+
+export async function addObservationSubmission(input: Omit<ObservationSubmission, 'id' | 'provenance'>) {
+  const db = await getDb();
+  const id = Crypto.randomUUID();
+  const now = new Date().toISOString();
+  const submission: ObservationSubmission = { ...input, id, provenance: 'FARMER_REPORTED' };
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(
+      'INSERT INTO farmer_submissions (id, submission_type, entity_id, data, sync_state, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+      id,
+      input.kind,
+      input.farmId,
+      JSON.stringify(submission),
+      'PENDING',
+      now
+    );
+    await addActivity(db, 'observation', 'Observation saved', input.symptoms.join(', ') || 'Farmer reported', now);
+    await enqueueOutbox(db, 'FARMER_OBSERVATION_SUBMITTED', submission);
+  });
+  return submission;
+}
+
+export async function getEnterpriseSummary(enterpriseId: string, periodDays = 30): Promise<EnterpriseSummary> {
+  const db = await getDb();
+  await initDb();
+  const cutoff = new Date(Date.now() - periodDays * 86_400_000).toISOString();
+
+  const prodRows = await db.getAllAsync<{ data: string }>(
+    'SELECT data FROM production_submissions WHERE enterprise_id = ? AND created_at >= ?',
+    enterpriseId,
+    cutoff
+  );
+  let productionTotal = 0;
+  let productionUnit = '';
+  for (const row of prodRows) {
+    try {
+      const d = JSON.parse(row.data) as { quantity: number; unit: string };
+      productionTotal += d.quantity ?? 0;
+      if (!productionUnit && d.unit) productionUnit = d.unit;
+    } catch { /* skip malformed */ }
+  }
+
+  const subRows = await db.getAllAsync<{ data: string; submission_type: string }>(
+    "SELECT submission_type, data FROM farmer_submissions WHERE entity_id = ? AND created_at >= ? AND submission_type IN ('sale','cost')",
+    enterpriseId,
+    cutoff
+  );
+  let salesTotal = 0;
+  let costsTotal = 0;
+  for (const row of subRows) {
+    try {
+      const d = JSON.parse(row.data) as { amount: number };
+      if (row.submission_type === 'sale') salesTotal += d.amount ?? 0;
+      else costsTotal += d.amount ?? 0;
+    } catch { /* skip malformed */ }
+  }
+
+  return {
+    enterpriseId,
+    periodDays,
+    productionTotal,
+    productionUnit: productionUnit || 'units',
+    salesTotal,
+    costsTotal,
+    recordCount: prodRows.length + subRows.length,
+  };
 }
 
 export async function listFarmerPlaces(): Promise<AgriculturalPlace[]> {

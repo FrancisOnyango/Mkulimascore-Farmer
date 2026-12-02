@@ -188,8 +188,8 @@ function quickActions(sw: boolean) {
     {
       icon: 'create' as const,
       title: sw ? 'Rekodi shughuli' : 'Record activity',
-      sub: sw ? 'Mauzo, gharama, mavuno' : 'Sales, costs, harvest',
-      route: '/(tabs)/money',
+      sub: sw ? 'Upandaji, mavuno, mauzo, gharama' : 'Planting, harvest, sales, costs',
+      route: '/add',
       accent: colors.brand,
       bg: colors.brandSoft
     },

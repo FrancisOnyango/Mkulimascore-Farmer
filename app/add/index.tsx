@@ -1,95 +1,155 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useMemo } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { AppShell } from '@/components/AppShell';
-import { Caption, H2, H3 } from '@/components/Typography';
+import { Ionicons } from '@expo/vector-icons';
+import { Caption, H2 } from '@/components/Typography';
+import { useAppData } from '@/context/AppDataContext';
 import { colors, radius, spacing } from '@/constants/theme';
-
-type AddContext = 'home' | 'farm' | 'enterprise' | 'records';
+import { activitiesForSectors, ACCENT_COLORS, type ActivityType } from '@/lib/activities/activitySchema';
 
 export default function AddHub() {
-  const params = useLocalSearchParams<{ context?: string; farmId?: string; enterpriseId?: string }>();
-  const context = normalizeContext(params.context);
-  const options = optionsForContext(context);
+  const params = useLocalSearchParams<{ farmId?: string; enterpriseId?: string }>();
+  const farmId = Array.isArray(params.farmId) ? params.farmId[0] : params.farmId;
+  const enterpriseId = Array.isArray(params.enterpriseId) ? params.enterpriseId[0] : params.enterpriseId;
+
+  const { enterprises, settings } = useAppData();
+  const sw = settings.language === 'sw';
+
+  const farmEnterprises = useMemo(() => {
+    if (enterpriseId) return enterprises.filter((e) => e.id === enterpriseId);
+    if (farmId) return enterprises.filter((e) => e.farmId === farmId);
+    return enterprises;
+  }, [enterprises, farmId, enterpriseId]);
+
+  const sectors = useMemo(
+    () => [...new Set(farmEnterprises.map((e) => e.sector))],
+    [farmEnterprises]
+  );
+
+  const activities = useMemo(() => activitiesForSectors(sectors), [sectors]);
+
+  function handlePress(activity: ActivityType) {
+    const params: Record<string, string> = {};
+    if (farmId) params.farmId = farmId;
+    if (enterpriseId) params.enterpriseId = enterpriseId;
+    if (activity.extraParams) Object.assign(params, activity.extraParams);
+    router.push({ pathname: activity.route as never, params });
+  }
 
   return (
-    <AppShell contentStyle={styles.shell}>
-      <View style={styles.sheetHandle} />
-      <Caption>{labelForContext(context)}</Caption>
-      <H2 style={{ marginTop: spacing.xs }}>What happened?</H2>
-      <View style={styles.options}>
-        {options.map((option) => (
-          <Pressable
-            key={option.route}
-            accessibilityRole="button"
-            accessibilityLabel={`Add ${option.title}`}
-            onPress={() => router.replace({ pathname: option.route as never, params: { context, farmId: firstParam(params.farmId), enterpriseId: firstParam(params.enterpriseId) } })}
-            style={({ pressed }) => [styles.option, pressed && { opacity: 0.86 }]}
-          >
-            <View style={styles.marker}><Text style={styles.markerText}>{option.symbol}</Text></View>
-            <View style={{ flex: 1 }}>
-              <H3>{option.title}</H3>
-              <Caption style={{ marginTop: 3 }}>{option.detail}</Caption>
-            </View>
-          </Pressable>
-        ))}
+    <ScrollView style={styles.root} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      {/* Sheet handle */}
+      <View style={styles.handle} />
+
+      <Caption style={styles.eyebrow}>{sw ? 'Shamba langu' : 'My farm'}</Caption>
+      <H2 style={styles.heading}>
+        {sw ? 'Ulifanya nini shambani leo?' : 'What did you do on your farm?'}
+      </H2>
+
+      {/* Activity grid */}
+      <View style={styles.grid}>
+        {activities.map((activity) => {
+          const ac = ACCENT_COLORS[activity.accent];
+          return (
+            <Pressable
+              key={activity.id}
+              onPress={() => handlePress(activity)}
+              style={({ pressed }) => [styles.tile, pressed && styles.tilePressed]}
+              accessibilityRole="button"
+              accessibilityLabel={sw ? activity.labelSw : activity.label}
+            >
+              <View style={[styles.iconWrap, { backgroundColor: ac.bg }]}>
+                <Ionicons name={activity.icon} size={22} color={ac.icon} />
+              </View>
+              <Text style={styles.tileLabel} numberOfLines={2}>
+                {sw ? activity.labelSw : activity.label}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
-    </AppShell>
+
+      {/* Ask Mkulima alternative */}
+      <Pressable
+        onPress={() => router.push('/insights/ask')}
+        style={styles.speakRow}
+        accessibilityRole="button"
+      >
+        <View style={styles.speakIcon}>
+          <Ionicons name="mic-outline" size={18} color={colors.brandDark} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Caption style={styles.speakLabel}>{sw ? 'Sema badala yake' : 'Speak instead'}</Caption>
+          <Caption style={styles.speakDetail}>
+            {sw ? 'Sema na Ask Mkulima — anaelewa Kiswahili na Kiingereza.' : 'Tell Ask Mkulima what happened — in Swahili or English.'}
+          </Caption>
+        </View>
+        <Ionicons name="chevron-forward" size={16} color={colors.muted} />
+      </Pressable>
+    </ScrollView>
   );
 }
 
-function firstParam(value?: string | string[]) {
-  return Array.isArray(value) ? value[0] : value;
-}
-
-function normalizeContext(value?: string | string[]): AddContext {
-  const raw = Array.isArray(value) ? value[0] : value;
-  if (raw === 'farm' || raw === 'enterprise' || raw === 'records') return raw;
-  return 'home';
-}
-
-function labelForContext(context: AddContext) {
-  if (context === 'farm') return 'Farm update';
-  if (context === 'enterprise') return 'Enterprise update';
-  if (context === 'records') return 'My records';
-  return 'Quick add';
-}
-
-function optionsForContext(context: AddContext) {
-  if (context === 'farm') {
-    return [
-      { title: 'Photo', detail: 'Take a picture or choose a file from this phone.', symbol: '•', route: '/add/record' },
-      { title: 'Fix a detail', detail: 'Area, place or water.', symbol: '•', route: '/add/correction' },
-      { title: 'Production', detail: 'Milk, harvest or flock.', symbol: '•', route: '/add/production' }
-    ];
-  }
-  if (context === 'enterprise') {
-    return [
-      { title: 'Production', detail: 'Milk, harvest, eggs or delivery — with the date.', symbol: '•', route: '/add/production' },
-      { title: 'Sale', detail: 'What you were paid, in Kenya shillings.', symbol: '•', route: '/add/sale' },
-      { title: 'Cost', detail: 'Feed, seed, labour or transport.', symbol: '•', route: '/add/cost' },
-      { title: 'Photo', detail: 'Take a picture or choose a file from this phone.', symbol: '•', route: '/add/record' }
-    ];
-  }
-  if (context === 'records') {
-    return [
-      { title: 'Photo', detail: 'Take a picture or choose a file from this phone.', symbol: '•', route: '/add/record' },
-      { title: 'Fix a detail', detail: 'Something looks wrong.', symbol: '•', route: '/add/correction' }
-    ];
-  }
-  return [
-    { title: 'Production', detail: 'Milk, harvest, eggs or delivery.', symbol: '•', route: '/add/production' },
-    { title: 'Sale', detail: 'What you sold.', symbol: '•', route: '/add/sale' },
-    { title: 'Cost', detail: 'Feed, seed or labour.', symbol: '•', route: '/add/cost' },
-    { title: 'Photo', detail: 'Take a picture or choose a file from this phone.', symbol: '•', route: '/add/record' }
-  ];
-}
-
 const styles = StyleSheet.create({
-  shell: { paddingTop: spacing.xl },
-  sheetHandle: { width: 42, height: 5, borderRadius: 3, backgroundColor: colors.line, alignSelf: 'center', marginBottom: spacing.xl },
-  options: { gap: spacing.md, marginTop: spacing.xl },
-  option: { minHeight: 86, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  marker: { width: 42, height: 42, borderRadius: radius.md, backgroundColor: colors.brandSoft, alignItems: 'center', justifyContent: 'center' },
-  markerText: { color: colors.brandDark, fontWeight: '900', fontSize: 12 }
+  root: { flex: 1, backgroundColor: colors.surface },
+  content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl * 2 },
+  handle: {
+    width: 42, height: 5, borderRadius: 3,
+    backgroundColor: colors.line,
+    alignSelf: 'center',
+    marginTop: spacing.md,
+    marginBottom: spacing.xl,
+  },
+  eyebrow: { color: colors.muted, fontWeight: '700', marginBottom: spacing.xs },
+  heading: { marginBottom: spacing.xl },
+
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.md,
+    marginBottom: spacing.xl,
+  },
+  tile: {
+    width: '30%',
+    flexGrow: 1,
+    minWidth: 90,
+    maxWidth: 140,
+    backgroundColor: colors.surface,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: colors.line,
+    padding: spacing.md,
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  tilePressed: { opacity: 0.78 },
+  iconWrap: {
+    width: 52, height: 52, borderRadius: radius.lg,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  tileLabel: {
+    color: colors.ink,
+    fontSize: 12,
+    fontWeight: '800',
+    textAlign: 'center',
+    lineHeight: 16,
+  },
+
+  speakRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    backgroundColor: colors.brandSoft,
+    borderRadius: radius.xl,
+    padding: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  speakIcon: {
+    width: 40, height: 40, borderRadius: radius.md,
+    backgroundColor: '#fff',
+    alignItems: 'center', justifyContent: 'center',
+  },
+  speakLabel: { color: colors.brandDark, fontWeight: '800', fontSize: 13 },
+  speakDetail: { color: colors.muted, marginTop: 2, lineHeight: 16 },
 });

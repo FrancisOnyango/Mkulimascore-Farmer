@@ -10,6 +10,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { FarmerRow, FarmerSection } from '@/components/FarmerUX';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { EnterpriseAttributeForm } from '@/components/EnterpriseAttributeForm';
+import { EnterpriseSummaryCard } from '@/components/EnterpriseSummaryCard';
 import { VerificationStatus } from '@/components/VerificationStatus';
 import { FarmerAppService } from '@/application/FarmerAppService';
 import { useAppData } from '@/context/AppDataContext';
@@ -105,6 +106,11 @@ export default function EnterpriseDetail() {
           />
         </FarmerSection>
       ) : null}
+
+      {/* Farm business mini-dashboard */}
+      <View style={{ marginTop: spacing.lg }}>
+        <EnterpriseSummaryCard enterprise={enterprise} />
+      </View>
 
       {attrSchema.length > 0 ? (
         <Card style={{ marginTop: spacing.lg, gap: spacing.md }}>
