@@ -64,6 +64,7 @@ from weather_api import handle_weather_routes
 
 TABLE_NAME = os.environ["TABLE_NAME"]
 JWT_SECRET = os.environ["JWT_SECRET"]
+GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "")
 TEST_OTP = os.environ.get("TEST_OTP", "")
 ALLOW_TEST_OTP = os.environ.get("ALLOW_TEST_OTP", "0") == "1"
 TEST_OTP_PHONES = {
@@ -122,6 +123,8 @@ def route(method: str, path: str, event: dict[str, Any]):
         return request_otp(body(event))
     if path == "/api/v1/farmer/auth/otp/verify" and method == "POST":
         return verify_otp(body(event))
+    if path == "/api/v1/farmer/auth/google" and method == "POST":
+        return google_sign_in(body(event))
     if path == "/api/v1/farmer/auth/token/refresh" and method == "POST":
         return refresh_access_token(body(event))
 
@@ -906,6 +909,76 @@ def first(value: Any) -> dict[str, Any] | None:
 
 def as_list(value: Any) -> list[Any]:
     return value if isinstance(value, list) else []
+
+
+def google_sign_in(payload: dict[str, Any]):
+    id_token = str(payload.get("id_token") or "").strip()
+    if not id_token:
+        raise AuthError(400, "GOOGLE_TOKEN_MISSING")
+    if not GOOGLE_CLIENT_ID:
+        raise AuthError(503, "GOOGLE_AUTH_NOT_CONFIGURED")
+
+    # Verify token with Google's tokeninfo endpoint (no extra deps needed)
+    try:
+        url = f"https://oauth2.googleapis.com/tokeninfo?id_token={id_token}"
+        with urllib.request.urlopen(url, timeout=5) as resp:  # noqa: S310
+            claims = json.loads(resp.read().decode())
+    except urllib.error.HTTPError as exc:
+        raise AuthError(401, "GOOGLE_TOKEN_INVALID") from exc
+    except Exception as exc:
+        print(f"GOOGLE_TOKENINFO_ERR {type(exc).__name__} {exc}")
+        raise AuthError(503, "GOOGLE_AUTH_UNAVAILABLE") from exc
+
+    if claims.get("aud") != GOOGLE_CLIENT_ID:
+        raise AuthError(401, "GOOGLE_TOKEN_AUDIENCE")
+    if str(claims.get("email_verified")).lower() != "true":
+        raise AuthError(401, "GOOGLE_EMAIL_UNVERIFIED")
+
+    google_sub = str(claims.get("sub") or "")
+    email = str(claims.get("email") or "")
+    if not google_sub:
+        raise AuthError(401, "GOOGLE_TOKEN_INVALID")
+
+    farmer, is_new = get_or_create_farmer_google(google_sub, email)
+    tokens = _issue_session_tokens(farmer["msid"], email or google_sub[:16])
+    return respond(200, {**tokens, "is_new_farmer": is_new})
+
+
+def get_or_create_farmer_google(google_sub: str, email: str) -> tuple[dict[str, Any], bool]:
+    google_pk = f"GOOGLE#{sha(google_sub)}"
+    existing = table.get_item(Key={"pk": google_pk, "sk": "IDENTITY"}).get("Item")
+    now = utcnow()
+    if existing:
+        msid = str(existing["msid"])
+        profile = table.get_item(Key={"pk": f"FARMER#{msid}", "sk": "PROFILE"}).get("Item") or {}
+        return {"msid": msid, "profile": unwrap(profile)}, False
+
+    msid = f"MS-KE-{secrets.token_hex(4).upper()}"
+    display = email.split("@")[0] if email else ""
+    profile = {
+        "msid": msid,
+        "displayName": display,
+        "phoneMasked": "",
+        "location": "",
+        "identityVerified": False,
+        "profileStatus": "attention",
+        "lastUpdated": now,
+        "readiness": "not_ready",
+        "readinessLabel": "Building your farm profile",
+        "affiliations": [],
+        "evidenceStatus": "Added by you",
+        "recordFreshness": "Just started",
+    }
+    table.put_item(Item={
+        "pk": google_pk,
+        "sk": "IDENTITY",
+        "msid": msid,
+        "email": email,
+        "created_at": now,
+        "ttl": int(time.time()) + 60 * 60 * 24 * 365 * 5,
+    })
+    save_profile(msid, profile)
+    return {"msid": msid, "profile": profile}, True
 
 
 def request_otp(payload: dict[str, Any]):
