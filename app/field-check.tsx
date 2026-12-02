@@ -14,6 +14,10 @@ import {
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { AppShell } from '@/components/AppShell';
+import { Card } from '@/components/Card';
+import { PrimaryButton } from '@/components/PrimaryButton';
+import { H2, H3, Body, Caption } from '@/components/Typography';
 import { FarmerAppService } from '@/application/FarmerAppService';
 import { useAppData } from '@/context/AppDataContext';
 import { colors, radius, shadow, spacing } from '@/constants/theme';
@@ -86,6 +90,14 @@ function anomalyLabel(anomaly: Anomaly, sw: boolean): { title: string; body: str
   };
 }
 
+function formatShortDate(iso: string) {
+  try {
+    return new Date(iso).toLocaleDateString('en-KE', { day: 'numeric', month: 'short' });
+  } catch {
+    return iso;
+  }
+}
+
 export default function FieldCheckScreen() {
   const params = useLocalSearchParams<{ farmId?: string; cropId?: string; anomaly?: string }>();
   const { farms, enterprises, cropIndicators, settings, refresh } = useAppData();
@@ -110,7 +122,7 @@ export default function FieldCheckScreen() {
   );
 
   const symptoms = sw ? SYMPTOM_SETS_SW[anomaly] : SYMPTOM_SETS[anomaly];
-  const enSymptoms = SYMPTOM_SETS[anomaly]; // always save English values
+  const enSymptoms = SYMPTOM_SETS[anomaly];
 
   const [selectedSymptoms, setSelectedSymptoms] = useState<string[]>([]);
   const [scope, setScope] = useState<Scope | null>(null);
@@ -118,18 +130,16 @@ export default function FieldCheckScreen() {
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  function toggleSymptom(sym: string, enSym: string) {
+  function toggleSymptom(_sym: string, enSym: string) {
     setSelectedSymptoms((prev) => {
       const hasEn = prev.includes(enSym);
       return hasEn ? prev.filter((s) => s !== enSym) : [...prev, enSym];
     });
   }
 
-  function isSelected(enSym: string) {
-    return selectedSymptoms.includes(enSym);
-  }
-
-  const canSave = selectedSymptoms.length > 0 && scope !== null;
+  const noVisibleProblem = selectedSymptoms.includes('No visible problem');
+  const canSave = (selectedSymptoms.length > 0 && (noVisibleProblem || scope !== null));
+  const isUrgent = anomaly === 'stress_likely';
 
   async function handleSave() {
     if (!farm || !canSave) return;
@@ -157,27 +167,43 @@ export default function FieldCheckScreen() {
   }
 
   const { title: anomalyTitle, body: anomalyBody } = anomalyLabel(anomaly, sw);
-  const isUrgent = anomaly === 'stress_likely';
 
   return (
-    <View style={styles.root}>
-      {/* Top bar */}
-      <View style={styles.topBar}>
-        <Pressable onPress={() => router.back()} style={styles.backBtn} accessibilityRole="button" accessibilityLabel={sw ? 'Rudi' : 'Back'}>
-          <Ionicons name="chevron-back" size={22} color={colors.brandDark} />
-        </Pressable>
-        <Text style={styles.topBarTitle}>
-          {sw ? 'Angalia shamba lako' : 'Field check'}
-        </Text>
-        <View style={{ width: 44 }} />
-      </View>
-
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+    <AppShell scroll={false}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        {/* Header */}
+        <View style={styles.header}>
+          <Pressable
+            onPress={() => router.back()}
+            style={styles.backBtn}
+            accessibilityRole="button"
+            accessibilityLabel={sw ? 'Rudi' : 'Back'}
+          >
+            <Ionicons name="chevron-back" size={20} color={colors.brand} />
+          </Pressable>
+          <View style={{ flex: 1 }}>
+            <H2>{sw ? 'Angalia shamba lako' : 'Field check'}</H2>
+            {farm ? (
+              <Caption style={{ marginTop: 2 }}>{farm.name}</Caption>
+            ) : null}
+          </View>
+        </View>
 
         {/* Anomaly context card */}
-        <View style={[styles.anomalyCard, isUrgent && styles.anomalyCardUrgent]}>
+        <Card style={[
+          styles.anomalyCard,
+          isUrgent ? styles.anomalyCardUrgent : styles.anomalyCardCaution,
+        ]}>
           <View style={styles.anomalyTop}>
-            <View style={[styles.anomalyIconWrap, { backgroundColor: isUrgent ? '#FFF1EE' : '#FEF8EC' }]}>
+            <View style={[
+              styles.anomalyIconWrap,
+              { backgroundColor: isUrgent ? colors.dangerSoft : colors.warningSoft },
+            ]}>
               <Ionicons
                 name={isUrgent ? 'warning' : 'scan-outline'}
                 size={22}
@@ -185,15 +211,16 @@ export default function FieldCheckScreen() {
               />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.anomalyBadge}>
-                {sw ? 'Uchunguzi wa setilaiti' : 'Satellite observation'}
-              </Text>
-              <Text style={[styles.anomalyTitle, isUrgent && { color: colors.danger }]}>
+              <Caption>{sw ? 'Uchunguzi wa setilaiti' : 'Satellite observation'}</Caption>
+              <Text style={[
+                styles.anomalyTitle,
+                { color: isUrgent ? colors.danger : colors.warning },
+              ]}>
                 {anomalyTitle}
               </Text>
             </View>
           </View>
-          <Text style={styles.anomalyBody}>{anomalyBody}</Text>
+          <Body style={styles.anomalyBody}>{anomalyBody}</Body>
           {farm ? (
             <View style={styles.contextChip}>
               <Ionicons name="leaf-outline" size={13} color={colors.brandDark} />
@@ -203,29 +230,29 @@ export default function FieldCheckScreen() {
               </Text>
             </View>
           ) : null}
-        </View>
+        </Card>
 
         {/* Why we ask */}
         <View style={styles.whyRow}>
           <Ionicons name="chatbubble-ellipses-outline" size={15} color={colors.brand} style={{ marginTop: 1 }} />
-          <Text style={styles.whyText}>
+          <Caption style={styles.whyText}>
             {sw
               ? 'Nini unachokiona shambani husaidia kuthibitisha ishara ya setilaiti. Jibu lako linaboresha usahihi kwa wakulima wote.'
               : 'What you see on the ground helps confirm the satellite signal. Your answer improves accuracy for all farmers.'}
-          </Text>
+          </Caption>
         </View>
 
         {/* Section 1 — Symptoms */}
-        <Text style={styles.sectionTitle}>
+        <H3 style={styles.sectionTitle}>
           {sw ? 'Unaona nini shambani?' : 'What are you seeing on your farm?'}
-        </Text>
-        <Text style={styles.sectionSub}>
+        </H3>
+        <Caption style={styles.sectionSub}>
           {sw ? 'Chagua chaguo moja au zaidi' : 'Select one or more'}
-        </Text>
+        </Caption>
         <View style={styles.chipGrid}>
           {symptoms.map((sym, i) => {
             const enSym = enSymptoms[i] ?? sym;
-            const on = isSelected(enSym);
+            const on = selectedSymptoms.includes(enSym);
             return (
               <Pressable
                 key={enSym}
@@ -242,18 +269,22 @@ export default function FieldCheckScreen() {
           })}
         </View>
 
-        {/* Section 2 — Scope (shown after at least one symptom selected) */}
-        {selectedSymptoms.length > 0 && !selectedSymptoms.includes('No visible problem') ? (
+        {/* Section 2 — Scope */}
+        {selectedSymptoms.length > 0 && !noVisibleProblem ? (
           <>
-            <Text style={[styles.sectionTitle, { marginTop: spacing.xl }]}>
+            <H3 style={[styles.sectionTitle, { marginTop: spacing.xl }]}>
               {sw ? 'Tatizo limeenea kiasi gani?' : 'How widespread is it?'}
-            </Text>
-            <View style={styles.scopeList}>
-              {SCOPE_OPTIONS.map((opt) => (
+            </H3>
+            <Card style={styles.scopeCard}>
+              {SCOPE_OPTIONS.map((opt, idx) => (
                 <Pressable
                   key={opt.key}
                   onPress={() => setScope(opt.key)}
-                  style={[styles.scopeRow, scope === opt.key && styles.scopeRowActive]}
+                  style={[
+                    styles.scopeRow,
+                    scope === opt.key && styles.scopeRowActive,
+                    idx < SCOPE_OPTIONS.length - 1 && styles.scopeRowBorder,
+                  ]}
                   accessibilityRole="radio"
                   accessibilityState={{ checked: scope === opt.key }}
                   accessibilityLabel={sw ? opt.sw : opt.en}
@@ -268,23 +299,27 @@ export default function FieldCheckScreen() {
                   )}
                 </Pressable>
               ))}
-            </View>
+            </Card>
           </>
-        ) : selectedSymptoms.includes('No visible problem') ? (
-          <View style={styles.noIssueNote}>
-            <Ionicons name="checkmark-circle" size={18} color={colors.success} />
-            <Text style={styles.noIssueText}>
-              {sw
-                ? 'Asante. Kuripoti "hakuna tatizo" ni ushahidi muhimu sawa na kuripoti tatizo.'
-                : 'Thank you. Reporting "no visible problem" is valuable ground truth — it helps calibrate the satellite model.'}
-            </Text>
-          </View>
+        ) : noVisibleProblem ? (
+          <Card style={styles.noIssueCard}>
+            <View style={styles.noIssueRow}>
+              <Ionicons name="checkmark-circle" size={18} color={colors.success} />
+              <Caption style={styles.noIssueText}>
+                {sw
+                  ? 'Asante. Kuripoti "hakuna tatizo" ni ushahidi muhimu sawa na kuripoti tatizo.'
+                  : 'Thank you. Reporting "no visible problem" is valuable ground truth — it helps calibrate the satellite model.'}
+              </Caption>
+            </View>
+          </Card>
         ) : null}
 
+        {/* Error */}
         {error ? (
           <Text style={styles.errorText} accessibilityRole="alert">{error}</Text>
         ) : null}
 
+        {/* Saved confirmation */}
         {saved ? (
           <View style={styles.savedRow}>
             <Ionicons name="checkmark-circle" size={18} color={colors.success} />
@@ -292,115 +327,91 @@ export default function FieldCheckScreen() {
           </View>
         ) : null}
 
-        {/* Save button */}
-        {(selectedSymptoms.length > 0) ? (
-          <Pressable
-            style={[
-              styles.saveBtn,
-              (!canSave && !selectedSymptoms.includes('No visible problem')) && styles.saveBtnDisabled,
-              saving && styles.saveBtnDisabled,
-            ]}
-            onPress={() => { void handleSave(); }}
-            disabled={saving || saved || (!canSave && !selectedSymptoms.includes('No visible problem'))}
-            accessibilityRole="button"
-            accessibilityLabel={sw ? 'Wasilisha' : 'Submit observation'}
-          >
-            <Text style={styles.saveBtnText}>
-              {saving
+        {/* Submit */}
+        {selectedSymptoms.length > 0 ? (
+          <View style={styles.submitWrap}>
+            <PrimaryButton
+              label={saving
                 ? (sw ? 'Inahifadhi...' : 'Saving...')
                 : saved
                 ? (sw ? 'Imehifadhiwa' : 'Saved')
                 : (sw ? 'Wasilisha uchunguzi' : 'Submit observation')}
-            </Text>
-          </Pressable>
+              onPress={() => { void handleSave(); }}
+              disabled={saving || saved || !canSave}
+            />
+          </View>
         ) : null}
 
-        {/* Provenance note */}
+        {/* Provenance */}
         <View style={styles.provenanceRow}>
           <Ionicons name="shield-checkmark-outline" size={13} color={colors.muted} style={{ marginTop: 1 }} />
-          <Text style={styles.provenanceText}>
+          <Caption style={styles.provenanceText}>
             {sw
               ? 'Majibu yako yamehifadhiwa kama "mkulima alitoa". Hayataonyeshwa kwa taasisi bila idhini yako.'
               : 'Your answer is saved as "farmer-reported" evidence. It is not shared with institutions without your consent.'}
-          </Text>
+          </Caption>
         </View>
 
-        {/* Ask Mkulima for more help */}
+        {/* Ask Mkulima */}
         <Pressable
           style={styles.askLink}
           onPress={() => router.push({ pathname: '/ask', params: { screen: 'farm_map', farmId: farm?.id } })}
           accessibilityRole="button"
+          accessibilityLabel={sw ? 'Uliza Mkulima' : 'Ask Mkulima for guidance'}
         >
           <Ionicons name="chatbubble-ellipses-outline" size={15} color={colors.brand} />
           <Text style={styles.askLinkText}>
             {sw ? 'Uliza Mkulima kuhusu hili' : 'Ask Mkulima for more guidance'}
           </Text>
-          <Ionicons name="arrow-forward" size={14} color={colors.brand} />
+          <Ionicons name="chevron-forward" size={14} color={colors.brand} />
         </Pressable>
-
       </ScrollView>
-    </View>
+    </AppShell>
   );
 }
 
-function formatShortDate(iso: string) {
-  try {
-    return new Date(iso).toLocaleDateString('en-KE', { day: 'numeric', month: 'short' });
-  } catch {
-    return iso;
-  }
-}
-
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.surface },
+  scroll: { flex: 1 },
+  content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxxl * 2 },
 
-  topBar: {
-    flexDirection: 'row', alignItems: 'center',
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.lg, paddingBottom: spacing.md,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.line,
-    backgroundColor: colors.surface,
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.xl,
   },
   backBtn: {
     width: 44, height: 44, borderRadius: 22,
     backgroundColor: colors.surfaceAlt,
     alignItems: 'center', justifyContent: 'center',
-  },
-  topBarTitle: {
-    flex: 1, textAlign: 'center',
-    color: colors.ink, fontSize: 16, fontWeight: '800',
+    flexShrink: 0,
   },
 
-  scroll: { flex: 1 },
-  content: { padding: spacing.lg, paddingBottom: spacing.xl * 3 },
-
-  anomalyCard: {
-    backgroundColor: '#FEF8EC',
-    borderRadius: radius.xl,
-    borderWidth: 1,
+  anomalyCard: { marginBottom: spacing.md, padding: spacing.lg },
+  anomalyCardCaution: {
+    backgroundColor: colors.warningSoft,
     borderColor: colors.warning + '44',
-    padding: spacing.lg,
-    marginBottom: spacing.lg,
-    ...shadow.card,
   },
   anomalyCardUrgent: {
-    backgroundColor: '#FFF1EE',
+    backgroundColor: colors.dangerSoft,
     borderColor: colors.danger + '44',
   },
-  anomalyTop: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, marginBottom: spacing.sm },
+  anomalyTop: {
+    flexDirection: 'row', alignItems: 'flex-start',
+    gap: spacing.md, marginBottom: spacing.sm,
+  },
   anomalyIconWrap: {
-    width: 44, height: 44, borderRadius: radius.lg,
+    width: 44, height: 44, borderRadius: 22,
     alignItems: 'center', justifyContent: 'center',
     flexShrink: 0,
   },
-  anomalyBadge: { fontSize: 11, fontWeight: '800', color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5 },
-  anomalyTitle: { fontSize: 15, fontWeight: '800', color: colors.warning, marginTop: 2 },
-  anomalyBody: { fontSize: 14, lineHeight: 21, color: colors.text, marginBottom: spacing.md },
+  anomalyTitle: { fontSize: 15, fontWeight: '800', marginTop: 2 },
+  anomalyBody: { marginBottom: spacing.md },
   contextChip: {
     flexDirection: 'row', alignItems: 'center',
     gap: 5, alignSelf: 'flex-start',
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: radius.pill,
     paddingHorizontal: spacing.md, paddingVertical: 5,
     borderWidth: 1, borderColor: colors.line,
@@ -411,15 +422,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row', gap: spacing.sm,
     backgroundColor: colors.brandSoft,
     borderRadius: radius.lg, padding: spacing.md,
-    marginBottom: spacing.lg,
+    marginBottom: spacing.xl,
     borderWidth: 1, borderColor: colors.brand + '22',
   },
-  whyText: { flex: 1, fontSize: 13, color: colors.brandDark, lineHeight: 19 },
+  whyText: { flex: 1, color: colors.brandDark, lineHeight: 19 },
 
-  sectionTitle: { fontSize: 16, fontWeight: '800', color: colors.ink, marginBottom: spacing.xs },
-  sectionSub: { fontSize: 13, color: colors.muted, marginBottom: spacing.md },
+  sectionTitle: { marginBottom: spacing.xs },
+  sectionSub: { marginBottom: spacing.md },
 
-  chipGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  chipGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.sm },
   chip: {
     flexDirection: 'row', alignItems: 'center', gap: 5,
     paddingHorizontal: spacing.md, paddingVertical: 10,
@@ -431,18 +442,16 @@ const styles = StyleSheet.create({
   chipText: { fontSize: 14, fontWeight: '600', color: colors.ink },
   chipTextActive: { color: '#fff' },
 
-  scopeList: {
-    borderRadius: radius.xl, borderWidth: 1,
-    borderColor: colors.line, overflow: 'hidden',
-    ...shadow.card,
-  },
+  scopeCard: { padding: 0, overflow: 'hidden' },
   scopeRow: {
     flexDirection: 'row', alignItems: 'center',
     padding: spacing.md, backgroundColor: colors.surface,
+  },
+  scopeRowActive: { backgroundColor: colors.brandSoft },
+  scopeRowBorder: {
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.line,
   },
-  scopeRowActive: { backgroundColor: colors.brandSoft },
   scopeText: { flex: 1, fontSize: 15, fontWeight: '600', color: colors.text },
   scopeTextActive: { color: colors.brand, fontWeight: '800' },
   scopeCircle: {
@@ -450,41 +459,34 @@ const styles = StyleSheet.create({
     borderWidth: 2, borderColor: colors.line,
   },
 
-  noIssueNote: {
-    flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start',
-    backgroundColor: '#E5F3EB',
-    borderRadius: radius.lg, padding: spacing.md,
-    marginTop: spacing.lg,
-    borderWidth: 1, borderColor: colors.success + '33',
-  },
-  noIssueText: { flex: 1, fontSize: 13, color: '#1B5E20', lineHeight: 19 },
+  noIssueCard: { backgroundColor: colors.successSoft, borderColor: colors.success + '33' },
+  noIssueRow: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
+  noIssueText: { flex: 1, color: '#1B5E20', lineHeight: 19 },
 
-  errorText: { color: colors.danger, fontSize: 13, textAlign: 'center', marginTop: spacing.md },
-  savedRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, marginVertical: spacing.sm },
+  errorText: { color: colors.danger, fontSize: 13, textAlign: 'center', marginVertical: spacing.md },
+  savedRow: {
+    flexDirection: 'row', alignItems: 'center',
+    justifyContent: 'center', gap: spacing.xs,
+    marginVertical: spacing.sm,
+  },
   savedText: { color: colors.success, fontSize: 14, fontWeight: '700' },
 
-  saveBtn: {
-    marginTop: spacing.xl,
-    backgroundColor: colors.brand,
-    borderRadius: radius.pill,
-    paddingVertical: 16,
-    alignItems: 'center',
-  },
-  saveBtnDisabled: { opacity: 0.4 },
-  saveBtnText: { color: '#fff', fontSize: 16, fontWeight: '800' },
+  submitWrap: { marginTop: spacing.xl, marginBottom: spacing.sm },
 
   provenanceRow: {
     flexDirection: 'row', gap: spacing.sm,
-    marginTop: spacing.xl, backgroundColor: colors.surfaceAlt,
+    marginTop: spacing.lg,
+    backgroundColor: colors.surfaceAlt,
     borderRadius: radius.lg, padding: spacing.md,
     borderWidth: 1, borderColor: colors.line,
   },
-  provenanceText: { flex: 1, fontSize: 12, color: colors.muted, lineHeight: 18 },
+  provenanceText: { flex: 1, lineHeight: 18 },
 
   askLink: {
     flexDirection: 'row', alignItems: 'center',
     gap: spacing.sm, marginTop: spacing.lg,
     alignSelf: 'flex-start',
+    paddingVertical: spacing.xs,
   },
   askLinkText: { color: colors.brand, fontWeight: '800', fontSize: 13 },
 });
