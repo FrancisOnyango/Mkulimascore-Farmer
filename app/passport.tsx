@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
 import { Body, Caption, Eyebrow, H2, H3 } from '@/components/Typography';
 import { Card } from '@/components/Card';
@@ -115,22 +116,22 @@ export default function PassportScreen() {
         <View style={styles.visitCard}>
           <View style={styles.visitCardTop}>
             <View style={styles.visitIconWrap}>
-              <Text style={styles.visitIcon}>🏡</Text>
+              <Ionicons name="home-outline" size={22} color="rgba(255,255,255,0.8)" />
             </View>
             <View style={{ flex: 1 }}>
               <Caption style={{ color: '#D8E8DE' }}>Farm verification</Caption>
-              <Text style={styles.visitCardTitle}>Confirm your farm information</Text>
+              <H3 style={styles.visitCardTitle}>Confirm your farm information</H3>
             </View>
           </View>
-          <Text style={styles.visitCardBody}>
+          <Body style={styles.visitCardBody}>
             A verification officer visits your farm to confirm boundaries, land size, and enterprise details. This strengthens your farm profile.
-          </Text>
+          </Body>
           <Pressable
             style={styles.visitBtn}
             onPress={() => router.push(`/request-visit?farmId=${farms[0]?.id ?? ''}` as never)}
             accessibilityRole="button"
           >
-            <Text style={styles.visitBtnText}>Arrange a farm visit</Text>
+            <Body style={styles.visitBtnText}>Arrange a farm visit</Body>
           </Pressable>
         </View>
       ) : null}
@@ -141,7 +142,7 @@ export default function PassportScreen() {
         <View style={{ gap: spacing.sm, marginTop: spacing.lg }}>
           {nextActions.length ? nextActions.map((item) => (
             <Pressable key={item.id} style={styles.checkRow} onPress={() => router.push(item.route as never)} accessibilityRole="button">
-              <Text style={styles.check}>Next</Text>
+              <Caption style={styles.check}>Next</Caption>
               <View style={{ flex: 1 }}>
                 <Body>{item.title}</Body>
                 <Caption>{item.why}</Caption>
@@ -149,7 +150,7 @@ export default function PassportScreen() {
             </Pressable>
           )) : readinessItems.map((item) => (
             <View key={item.label} style={styles.checkRow}>
-              <Text style={[styles.check, item.complete && styles.checkComplete]}>{item.complete ? 'Yes' : '—'}</Text>
+              <Caption style={[styles.check, item.complete && styles.checkComplete]}>{item.complete ? 'Yes' : '—'}</Caption>
               <Body>{item.complete ? item.label : item.next}</Body>
             </View>
           ))}
@@ -243,8 +244,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.12)',
     alignItems: 'center', justifyContent: 'center',
   },
-  visitIcon: { fontSize: 22 },
-  visitCardTitle: { color: '#fff', fontSize: 16, fontWeight: '800', marginTop: 2 },
+  visitCardTitle: { color: '#fff', marginTop: 2 },
   visitCardBody: { color: '#DADAF0', fontSize: 14, lineHeight: 21, marginBottom: spacing.lg },
   visitBtn: {
     backgroundColor: '#fff',

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Switch, View, Text, TextInput, Pressable } from 'react-native';
+import { StyleSheet, Switch, View, TextInput, Pressable } from 'react-native';
 import { AppShell } from '@/components/AppShell';
 import { Body, Caption, H2, H3 } from '@/components/Typography';
 import { Card } from '@/components/Card';
@@ -97,13 +97,13 @@ export default function Settings() {
           />
         </View>
       </Card>
-      {saveError ? <Text accessibilityRole="alert" style={styles.error}>{saveError}</Text> : null}
+      {saveError ? <Body accessibilityRole="alert" style={styles.error}>{saveError}</Body> : null}
 
       <Card style={{ marginTop: spacing.md }}>
         <DataRow label={strings.settings.language} value={settings.language === 'sw' ? 'Kiswahili' : strings.settings.english} />
         <View style={styles.choiceRow}>
-          <Pressable onPress={() => void changeLanguage('en')} style={[styles.choice, settings.language === 'en' && styles.choiceActive]}><Text style={styles.choiceText}>English</Text></Pressable>
-          <Pressable onPress={() => void changeLanguage('sw')} style={[styles.choice, settings.language === 'sw' && styles.choiceActive]}><Text style={styles.choiceText}>Kiswahili</Text></Pressable>
+          <Pressable onPress={() => void changeLanguage('en')} style={[styles.choice, settings.language === 'en' && styles.choiceActive]}><Caption style={styles.choiceText}>English</Caption></Pressable>
+          <Pressable onPress={() => void changeLanguage('sw')} style={[styles.choice, settings.language === 'sw' && styles.choiceActive]}><Caption style={styles.choiceText}>Kiswahili</Caption></Pressable>
         </View>
         <DataRow label={strings.settings.kiswahiliReadiness} value={settings.language === 'sw' ? 'Uliza Mkulima majibu kwa Kiswahili na Kiingereza' : 'Ask Mkulima answers in English and Kiswahili'} last />
       </Card>
@@ -113,7 +113,7 @@ export default function Settings() {
         <Caption style={{ marginTop: spacing.xs }}>Only flag market movements at or above this percentage.</Caption>
         <View style={styles.thresholdRow}>
           <TextInput value={thresholdText} onChangeText={(value) => void changeThreshold(value)} keyboardType="decimal-pad" style={styles.thresholdInput} accessibilityLabel="Market price-change threshold percentage" />
-          <Text style={styles.percent}>%</Text>
+          <Caption style={styles.percent}>%</Caption>
         </View>
         <View style={[styles.row, { marginTop: spacing.md }]}>
           <View style={{ flex: 1 }}><H3>Severe-weather & preparedness alerts</H3><Caption>Allow notices for farm-place severe weather and Mkulima preparedness watches. Official KMD/NDMA warnings are labelled separately when available.</Caption></View>
@@ -137,7 +137,7 @@ export default function Settings() {
           }
           last
         />
-        {backendError ? <Text accessibilityRole="alert" style={styles.error}>{backendError}</Text> : null}
+        {backendError ? <Body accessibilityRole="alert" style={styles.error}>{backendError}</Body> : null}
         <PrimaryButton
           label={checkingBackend ? 'Checking...' : strings.settings.refreshBackend}
           disabled={checkingBackend}
