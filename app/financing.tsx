@@ -54,7 +54,7 @@ const INTENT_LABELS: Record<FinancingIntent, { en: string; sw: string; productTy
 };
 
 export default function Financing() {
-  const { passport, farms, enterprises, records, consents, financing, financialProducts } = useAppData();
+  const { passport, farms, enterprises, records, consents, financing, financialProducts, settings } = useAppData();
   const params = useLocalSearchParams<{ intent?: string }>();
   const rawIntent = Array.isArray(params.intent) ? params.intent[0] : params.intent;
   const intent: FinancingIntent | null = (rawIntent && rawIntent in INTENT_LABELS) ? rawIntent as FinancingIntent : null;
@@ -76,7 +76,7 @@ export default function Financing() {
     ? sectorMatched.filter((p) => p.productType === intentMeta.productType)
     : sectorMatched;
 
-  const sw = false; // financing screen doesn't have settings in scope yet — use context if needed
+  const sw = settings.language === 'sw';
 
   return (
     <AppShell>
