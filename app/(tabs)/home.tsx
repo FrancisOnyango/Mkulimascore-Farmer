@@ -243,6 +243,7 @@ export default function Home() {
     ready,
     passport,
     farms,
+    enterprises,
     weather,
     soilProfiles,
     cropIndicators,
@@ -293,6 +294,8 @@ export default function Home() {
 
   const sw = settings.language === 'sw';
   const farm = farms.find((f) => f.id === selectedFarmId) ?? farms[0];
+  const farmEnterprises = farm ? enterprises.filter((e) => e.farmId === farm.id) : enterprises;
+  const dairyEnterprise = farmEnterprises.find((e) => e.sector === 'Dairy') ?? null;
   const farmWeather = weather.find((w) => w.farmId === farm?.id) ?? weather[0];
   const soil = soilProfiles.find((p) => p.farmId === farm?.id) ?? soilProfiles[0];
   const crop = cropIndicators.find((c) => c.farmId === farm?.id) ?? cropIndicators[0];
@@ -539,6 +542,41 @@ export default function Home() {
           {insights.map((insight) => (
             <InsightCard key={insight.id} insight={insight} />
           ))}
+        </View>
+      ) : null}
+
+      {/* ── Dairy enterprise card ────────────────────────────────────────────── */}
+      {dairyEnterprise ? (
+        <View style={styles.enterpriseCard}>
+          <View style={styles.enterpriseCardTop}>
+            <View style={styles.enterpriseIconWrap}>
+              <Ionicons name="water" size={18} color={colors.info} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.enterpriseTitle}>{dairyEnterprise.name}</Text>
+              <Text style={styles.enterpriseSub} numberOfLines={1}>{dairyEnterprise.summary}</Text>
+            </View>
+          </View>
+          <View style={styles.enterpriseActions}>
+            <Pressable
+              onPress={() => router.push({ pathname: '/record-milk', params: { enterpriseId: dairyEnterprise.id } })}
+              style={[styles.enterpriseBtn, styles.enterpriseBtnPrimary]}
+              accessibilityRole="button"
+              accessibilityLabel={sw ? 'Rekodi maziwa' : 'Record milk'}
+            >
+              <Ionicons name="add-circle-outline" size={15} color="#fff" />
+              <Text style={styles.enterpriseBtnText}>{sw ? 'Rekodi maziwa' : 'Record milk'}</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => router.push({ pathname: '/ask', params: { screen: 'home' } })}
+              style={styles.enterpriseBtn}
+              accessibilityRole="button"
+              accessibilityLabel={sw ? 'Pata ushauri' : 'Get advice'}
+            >
+              <Ionicons name="chatbubble-ellipses-outline" size={15} color={colors.brand} />
+              <Text style={[styles.enterpriseBtnText, { color: colors.brand }]}>{sw ? 'Pata ushauri' : 'Get advice'}</Text>
+            </Pressable>
+          </View>
         </View>
       ) : null}
 
@@ -839,5 +877,62 @@ const styles = StyleSheet.create({
   forecastRainPct: { color: colors.info, fontSize: 9, fontWeight: '700' },
 
   // Listen button
-  listenBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 3, paddingHorizontal: 8 }
+  listenBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 3, paddingHorizontal: 8 },
+
+  // Dairy enterprise card
+  enterpriseCard: {
+    backgroundColor: '#EAF4FD',
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: 'rgba(45,111,187,0.15)',
+    padding: spacing.md,
+    marginBottom: spacing.lg,
+  },
+  enterpriseCardTop: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  enterpriseIconWrap: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: 'rgba(45,111,187,0.12)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  enterpriseTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: colors.ink,
+  },
+  enterpriseSub: {
+    fontSize: 12,
+    color: colors.muted,
+    marginTop: 1,
+  },
+  enterpriseActions: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  enterpriseBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingVertical: 8,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: colors.brand,
+  },
+  enterpriseBtnPrimary: {
+    backgroundColor: colors.brand,
+    borderColor: colors.brand,
+  },
+  enterpriseBtnText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#fff',
+  },
 });
