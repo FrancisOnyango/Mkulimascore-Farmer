@@ -251,6 +251,8 @@ export default function Home() {
     settings,
     selectedFarmId,
     insights,
+    markets,
+    outbox,
     refresh,
     refreshError
   } = useAppData();
@@ -294,6 +296,7 @@ export default function Home() {
 
   const sw = settings.language === 'sw';
   const farm = farms.find((f) => f.id === selectedFarmId) ?? farms[0];
+  const unsynced = outbox.filter((item) => item.state !== 'SYNCED').length;
   const farmEnterprises = farm ? enterprises.filter((e) => e.farmId === farm.id) : enterprises;
   const dairyEnterprise = farmEnterprises.find((e) => e.sector === 'Dairy') ?? null;
   const cropEnterprise = farmEnterprises.find((e) => e.sector !== 'Dairy' && !['Poultry', 'Livestock', 'Beef', 'Goats & sheep', 'Pigs', 'Camels', 'Rabbits', 'Beekeeping'].includes(e.sector)) ?? null;
@@ -346,6 +349,14 @@ export default function Home() {
               <Text style={styles.farmLine} numberOfLines={1}>
                 {farm.name}{farmArea ? ` · ${farmArea}` : ''}
               </Text>
+            ) : null}
+            {unsynced > 0 ? (
+              <View style={styles.syncPill}>
+                <Ionicons name="cloud-upload-outline" size={10} color="#FFD166" />
+                <Text style={styles.syncPillText}>
+                  {unsynced} {sw ? 'inangoja kutumwa' : 'waiting to sync'}
+                </Text>
+              </View>
             ) : null}
           </View>
           <Pressable
@@ -473,6 +484,92 @@ export default function Home() {
                 </View>
               ) : null}
             </View>
+          ))}
+        </ScrollView>
+      ) : null}
+
+      {/* ── Farm strength progress (shown until profile is strong) ─────────── */}
+      {farms.length > 0 && passport && (() => {
+        const steps = [
+          { done: Boolean(passport.displayName), label: sw ? 'Jina lako' : 'Your name' },
+          { done: Boolean(farms[0]?.latitude && farms[0]?.longitude), label: sw ? 'Mahali pa shamba' : 'Farm location' },
+          { done: enterprises.length > 0, label: sw ? 'Unalolima' : 'What you grow' },
+          { done: passport.evidenceStatus !== 'No records yet' && passport.evidenceStatus.toLowerCase() !== 'none', label: sw ? 'Rekodi ya kwanza' : 'First record' },
+          { done: Boolean(passport.affiliations?.length), label: sw ? 'Ushirika' : 'Cooperative' },
+        ];
+        const done = steps.filter((s) => s.done).length;
+        if (done >= steps.length) return null;
+        const nextStep = steps.find((s) => !s.done);
+        return (
+          <View style={styles.progressCard}>
+            <View style={styles.progressHeader}>
+              <Text style={styles.progressLabel}>
+                {sw ? 'Nguvu ya wasifu' : 'Farm profile strength'}
+              </Text>
+              <Text style={styles.progressFraction}>{done}/{steps.length}</Text>
+            </View>
+            <View style={styles.progressTrack}>
+              <View style={[styles.progressFill, { width: `${(done / steps.length) * 100}%` as `${number}%` }]} />
+            </View>
+            {nextStep ? (
+              <Pressable
+                onPress={() => router.push('/passport')}
+                style={styles.progressNext}
+                accessibilityRole="button"
+              >
+                <Text style={styles.progressNextText}>
+                  {sw ? `Kinachofuata: ${nextStep.label}` : `Next: ${nextStep.label}`}
+                </Text>
+                <Ionicons name="chevron-forward" size={12} color={colors.brand} />
+              </Pressable>
+            ) : null}
+          </View>
+        );
+      })()}
+
+      {/* ── First-week onboarding prompt ────────────────────────────────────── */}
+      {enterprises.length === 0 ? (
+        <View style={styles.onboardCard}>
+          <Text style={styles.onboardTitle}>
+            {sw ? 'Anza hapa — hatua 4 tu' : 'Get started — 4 steps'}
+          </Text>
+          <Text style={styles.onboardBody}>
+            {sw
+              ? 'Ongeza shamba lako, unaolima, rekodi ya kwanza, na muunganisho wa ushirika.'
+              : 'Add your farm, what you grow, your first record, and connect your cooperative.'}
+          </Text>
+          <Pressable
+            style={styles.onboardBtn}
+            onPress={() => router.push('/add')}
+            accessibilityRole="button"
+          >
+            <Text style={styles.onboardBtnText}>
+              {sw ? 'Anza sasa' : 'Get started'}
+            </Text>
+          </Pressable>
+        </View>
+      ) : null}
+
+      {/* ── Market price strip ──────────────────────────────────────────────── */}
+      {markets.length > 0 ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.marketScroll}
+          contentContainerStyle={styles.marketContent}
+        >
+          {markets.map((m) => (
+            <Pressable
+              key={m.id}
+              style={styles.marketChip}
+              onPress={() => router.push({ pathname: '/ask', params: { screen: 'markets' } })}
+              accessibilityRole="button"
+              accessibilityLabel={`${m.commodity} ${m.observedPrice}`}
+            >
+              <Text style={styles.marketCommodity} numberOfLines={1}>{m.commodity}</Text>
+              <Text style={styles.marketPrice}>{m.observedPrice}</Text>
+              <Text style={styles.marketMovement}>{m.movementLabel}</Text>
+            </Pressable>
           ))}
         </ScrollView>
       ) : null}
@@ -937,6 +1034,65 @@ const styles = StyleSheet.create({
 
   // Listen button
   listenBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 3, paddingHorizontal: 8 },
+
+  // Sync pill
+  syncPill: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4, alignSelf: 'flex-start' },
+  syncPillText: { color: '#FFD166', fontSize: 10, fontWeight: '700' },
+
+  // Market price strip
+  marketScroll: { marginBottom: spacing.md, marginHorizontal: -4 },
+  marketContent: { paddingHorizontal: 4, gap: spacing.sm },
+  marketChip: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.line,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    alignItems: 'center',
+    minWidth: 90,
+    ...shadow.card,
+  },
+  marketCommodity: { color: colors.muted, fontSize: 10, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.4 },
+  marketPrice: { color: colors.ink, fontSize: 15, fontWeight: '800', marginTop: 2 },
+  marketMovement: { color: colors.muted, fontSize: 10, fontWeight: '600', marginTop: 1 },
+
+  // Farm profile progress
+  progressCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.line,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+    ...shadow.card,
+  },
+  progressHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm },
+  progressLabel: { color: colors.muted, fontSize: 11, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.5 },
+  progressFraction: { color: colors.brandDark, fontSize: 13, fontWeight: '900' },
+  progressTrack: { height: 6, borderRadius: 3, backgroundColor: colors.line, overflow: 'hidden' },
+  progressFill: { height: '100%', borderRadius: 3, backgroundColor: colors.brand },
+  progressNext: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.sm },
+  progressNextText: { color: colors.brand, fontSize: 12, fontWeight: '700' },
+
+  // First-week onboarding
+  onboardCard: {
+    backgroundColor: colors.brandDark,
+    borderRadius: radius.xl,
+    padding: spacing.lg,
+    marginBottom: spacing.md,
+    ...shadow.lift,
+  },
+  onboardTitle: { color: '#fff', fontSize: 18, fontWeight: '800', letterSpacing: -0.2 },
+  onboardBody: { color: 'rgba(255,255,255,0.70)', fontSize: 14, lineHeight: 21, marginTop: spacing.sm },
+  onboardBtn: {
+    marginTop: spacing.lg,
+    backgroundColor: '#fff',
+    borderRadius: radius.pill,
+    paddingVertical: 12,
+    alignItems: 'center',
+  },
+  onboardBtnText: { color: colors.brandDark, fontSize: 15, fontWeight: '800' },
 
   // Dairy enterprise card
   enterpriseCard: {

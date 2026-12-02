@@ -8,7 +8,7 @@ import { ASK_UI, localizeAskText } from '@/lib/i18n/askLanguage';
 
 export function AskBar({
   onPress,
-  hint = 'A question about this farm'
+  hint = 'What should I do about my yellowing maize?'
 }: {
   onPress: () => void;
   hint?: string;

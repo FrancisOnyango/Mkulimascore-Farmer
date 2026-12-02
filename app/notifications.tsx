@@ -44,7 +44,7 @@ export default function Notifications() {
       <H2>Notifications</H2>
       <Body style={styles.lead}>Important updates only: farm alerts, evidence results, permissions, financing status and profile freshness.</Body>
       <Pressable accessibilityRole="button" onPress={() => router.push('/request')} style={styles.requestsLink}>
-        <Body style={styles.requestsLinkText}>Institution data requests</Body>
+        <Body style={styles.requestsLinkText}>Requests from lenders and cooperatives</Body>
         <Text style={styles.requestsLinkArrow}>›</Text>
       </Pressable>
       {unreadCount ? <Pressable accessibilityRole="button" onPress={() => void markAllRead()} style={styles.markAll}><Text style={styles.markAllText}>Mark all {unreadCount} as read</Text></Pressable> : null}

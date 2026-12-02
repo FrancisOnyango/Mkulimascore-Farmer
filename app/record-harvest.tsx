@@ -305,8 +305,8 @@ export default function RecordHarvest() {
 
           <Caption style={styles.footNote}>
             {sw
-              ? 'Rekodi hii ina hadhi ya "mkulima alitoa". Itabaki hadi ithibitishwe zaidi.'
-              : 'This record carries "farmer-reported" status. It remains provisional until further corroborated.'}
+              ? 'Umehifadhi wewe mwenyewe. Inakuwa imara zaidi afisa wa uthibitisho anapokuja shambani.'
+              : 'Saved by you. Gets stronger when a verification officer confirms it.'}
           </Caption>
         </ScrollView>
       </KeyboardAvoidingView>

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import type { VerificationState } from '@/domain/types';
@@ -135,10 +135,33 @@ export default function Farms() {
       </View>
       <View style={{ marginTop: spacing.lg }}>
         <AskBar
-          hint="How large is this farm? What is nearby?"
+          hint="What crop should I plant next season?"
           onPress={() => router.push({ pathname: '/ask', params: { screen: 'farm', farmId: primaryFarm?.id ?? '' } })}
         />
       </View>
+
+      {markets.length > 0 ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={{ marginTop: spacing.sm, marginBottom: spacing.xs }}
+          contentContainerStyle={{ gap: spacing.sm, paddingVertical: 2 }}
+        >
+          {markets.map((m) => (
+            <Pressable
+              key={m.id}
+              style={farmStyles.priceChip}
+              onPress={() => router.push({ pathname: '/ask', params: { screen: 'markets' } })}
+              accessibilityRole="button"
+              accessibilityLabel={`${m.commodity} ${m.observedPrice}`}
+            >
+              <Text style={farmStyles.priceCommodity} numberOfLines={1}>{m.commodity}</Text>
+              <Text style={farmStyles.priceValue}>{m.observedPrice}</Text>
+              <Text style={farmStyles.priceMovement}>{m.movementLabel}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+      ) : null}
 
       {primaryFarm ? (
         <View style={{ marginTop: spacing.md }}>
@@ -478,4 +501,21 @@ const styles = StyleSheet.create({
   metricBox: { flex: 1, backgroundColor: colors.surfaceAlt, borderRadius: radius.sm, padding: spacing.md, borderWidth: 1, borderColor: 'rgba(46,53,97,0.08)' },
   value: { fontWeight: '800', marginTop: 3 },
   rule: { height: 1, backgroundColor: colors.line, marginVertical: spacing.lg }
+});
+
+const farmStyles = StyleSheet.create({
+  priceChip: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.line,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    alignItems: 'center',
+    minWidth: 88,
+    ...shadow.card,
+  },
+  priceCommodity: { color: colors.muted, fontSize: 10, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.4 },
+  priceValue: { color: colors.ink, fontSize: 14, fontWeight: '800', marginTop: 2 },
+  priceMovement: { color: colors.muted, fontSize: 10, fontWeight: '600', marginTop: 1 },
 });

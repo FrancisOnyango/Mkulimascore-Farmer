@@ -78,6 +78,28 @@ export default function PassportScreen() {
       </Card>
 
       <Card style={{ marginTop: spacing.md }}>
+        <Caption>Strengthen my profile</Caption>
+        <H3 style={{ marginTop: spacing.xs }}>{strength}</H3>
+        <Body style={{ marginTop: spacing.sm }}>What you can do next. Not a score — just what institutions find most useful.</Body>
+        <View style={{ gap: spacing.sm, marginTop: spacing.lg }}>
+          {nextActions.length ? nextActions.map((item) => (
+            <Pressable key={item.id} style={styles.checkRow} onPress={() => router.push(item.route as never)} accessibilityRole="button">
+              <Caption style={styles.check}>Next</Caption>
+              <View style={{ flex: 1 }}>
+                <Body>{item.title}</Body>
+                <Caption>{item.why}</Caption>
+              </View>
+            </Pressable>
+          )) : readinessItems.map((item) => (
+            <View key={item.label} style={styles.checkRow}>
+              <Caption style={[styles.check, item.complete && styles.checkComplete]}>{item.complete ? 'Yes' : '—'}</Caption>
+              <Body>{item.complete ? item.label : item.next}</Body>
+            </View>
+          ))}
+        </View>
+      </Card>
+
+      <Card style={{ marginTop: spacing.md }}>
         <DataRow label="Phone" value={passport.phoneMasked} />
         <DataRow
           label="National ID"
@@ -106,7 +128,7 @@ export default function PassportScreen() {
       ) : null}
       <Card style={styles.trustCard}>
         <H3>Keep your farm profile current</H3>
-        <Body style={{ marginTop: spacing.sm }}>Recent production, sales, costs, and evidence make this view more useful when you choose to share it.</Body>
+        <Body style={{ marginTop: spacing.sm }}>Adding records regularly — production, sales, costs — makes your profile more useful when you choose to share it with an institution.</Body>
         <View style={styles.trustActions}>
           <StatusPill label={`${activeConsents.length} active permission${activeConsents.length === 1 ? '' : 's'}`} tone="verified" />
           <Body style={styles.trustLink} onPress={() => router.push('/consents')}>Review permissions</Body>
@@ -135,28 +157,6 @@ export default function PassportScreen() {
           </Pressable>
         </View>
       ) : null}
-      <Card style={{ marginTop: spacing.md }}>
-        <Caption>Strengthen my profile</Caption>
-        <H3 style={{ marginTop: spacing.xs }}>{strength}</H3>
-        <Body style={{ marginTop: spacing.sm }}>What you can improve. Not a score, and no points are promised.</Body>
-        <View style={{ gap: spacing.sm, marginTop: spacing.lg }}>
-          {nextActions.length ? nextActions.map((item) => (
-            <Pressable key={item.id} style={styles.checkRow} onPress={() => router.push(item.route as never)} accessibilityRole="button">
-              <Caption style={styles.check}>Next</Caption>
-              <View style={{ flex: 1 }}>
-                <Body>{item.title}</Body>
-                <Caption>{item.why}</Caption>
-              </View>
-            </Pressable>
-          )) : readinessItems.map((item) => (
-            <View key={item.label} style={styles.checkRow}>
-              <Caption style={[styles.check, item.complete && styles.checkComplete]}>{item.complete ? 'Yes' : '—'}</Caption>
-              <Body>{item.complete ? item.label : item.next}</Body>
-            </View>
-          ))}
-        </View>
-      </Card>
-
       {timeline.length ? (
         <Card style={{ marginTop: spacing.md }}>
           <Caption>How your record is growing</Caption>

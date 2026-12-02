@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Switch, View, TextInput, Pressable } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
 import { Body, Caption, H2, H3 } from '@/components/Typography';
 import { Card } from '@/components/Card';
@@ -23,6 +24,7 @@ export default function Settings() {
   const [checkingBackend, setCheckingBackend] = useState(false);
   const [backendError, setBackendError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [showDiag, setShowDiag] = useState(false);
   const [thresholdText, setThresholdText] = useState(String(settings.marketChangeThresholdPct));
 
   useEffect(() => {
@@ -121,29 +123,43 @@ export default function Settings() {
         </View>
       </Card>
 
-      <Card style={{ marginTop: spacing.md }}>
-        <DataRow label={strings.settings.backendMode} value={backend?.mode ?? 'Checking'} />
-        <DataRow label={strings.settings.apiBase} value={backend?.baseUrl ?? 'Local demo'} />
-        <DataRow label={strings.settings.health} value={backend?.statusText ?? 'Checking backend health'} />
-        <DataRow label="Farm profile from Mkulima" value={backend?.lastProjectionAt ? new Date(backend.lastProjectionAt).toLocaleString() : 'Not received yet'} />
-        <DataRow label="What this phone sends" value={backend?.writes ?? 'Evidence envelopes only'} />
-        <DataRow label="Ask Mkulima AI" value={aiStatus?.statusText ?? 'Checking AI service'} />
-        <DataRow
-          label="Weather EWS lanes"
-          value={
-            weatherHealth
-              ? `${String((weatherHealth as { status?: string }).status ?? 'unknown')} · model ${(weatherHealth as { lanes?: { model_derived_watch?: string } }).lanes?.model_derived_watch ?? '—'} · official ${(weatherHealth as { lanes?: { official_warning?: string } }).lanes?.official_warning ?? '—'}`
-              : 'Checking forecast health'
-          }
-          last
-        />
-        {backendError ? <Body accessibilityRole="alert" style={styles.error}>{backendError}</Body> : null}
-        <PrimaryButton
-          label={checkingBackend ? 'Checking...' : strings.settings.refreshBackend}
-          disabled={checkingBackend}
-          onPress={checkBackend}
-        />
-      </Card>
+      <Pressable
+        onPress={() => setShowDiag((v) => !v)}
+        style={styles.diagToggle}
+        accessibilityRole="button"
+        accessibilityLabel="Developer tools"
+      >
+        <Caption style={styles.diagToggleText}>
+          {settings.language === 'sw' ? 'Zana za msanidi' : 'Developer tools'}
+        </Caption>
+        <Ionicons name={showDiag ? 'chevron-up' : 'chevron-down'} size={14} color={colors.muted} />
+      </Pressable>
+
+      {showDiag ? (
+        <Card style={{ marginTop: spacing.sm }}>
+          <DataRow label={strings.settings.backendMode} value={backend?.mode ?? 'Checking'} />
+          <DataRow label={strings.settings.apiBase} value={backend?.baseUrl ?? 'Local demo'} />
+          <DataRow label={strings.settings.health} value={backend?.statusText ?? 'Checking backend health'} />
+          <DataRow label="Farm profile from Mkulima" value={backend?.lastProjectionAt ? new Date(backend.lastProjectionAt).toLocaleString() : 'Not received yet'} />
+          <DataRow label="What this phone sends" value={backend?.writes ?? 'Evidence envelopes only'} />
+          <DataRow label="Ask Mkulima AI" value={aiStatus?.statusText ?? 'Checking AI service'} />
+          <DataRow
+            label="Weather EWS lanes"
+            value={
+              weatherHealth
+                ? `${String((weatherHealth as { status?: string }).status ?? 'unknown')} · model ${(weatherHealth as { lanes?: { model_derived_watch?: string } }).lanes?.model_derived_watch ?? '—'} · official ${(weatherHealth as { lanes?: { official_warning?: string } }).lanes?.official_warning ?? '—'}`
+                : 'Checking forecast health'
+            }
+            last
+          />
+          {backendError ? <Body accessibilityRole="alert" style={styles.error}>{backendError}</Body> : null}
+          <PrimaryButton
+            label={checkingBackend ? 'Checking...' : strings.settings.refreshBackend}
+            disabled={checkingBackend}
+            onPress={checkBackend}
+          />
+        </Card>
+      ) : null}
 
       <Caption style={styles.note}>Sensitive profile and permission changes must use step-up authentication in production.</Caption>
     </AppShell>
@@ -154,6 +170,8 @@ const styles = StyleSheet.create({
   lead: { color: colors.muted, marginTop: spacing.sm },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md },
   note: { marginTop: spacing.xxl, textAlign: 'center' },
+  diagToggle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.xl, paddingVertical: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  diagToggleText: { color: colors.muted, fontWeight: '700' },
   error: { marginTop: spacing.md, color: colors.danger, fontWeight: '700' },
   choiceRow: { flexDirection: 'row', gap: spacing.sm, marginVertical: spacing.md },
   choice: { borderWidth: 1, borderColor: colors.line, borderRadius: 8, padding: spacing.sm },
