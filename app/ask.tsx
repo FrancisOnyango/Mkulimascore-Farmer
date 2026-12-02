@@ -320,10 +320,10 @@ export default function AskMkulima() {
           </Pressable>
           <BrandMark size={narrow ? 32 : 36} />
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={styles.title} numberOfLines={1}>{ui.title}</Text>
-            <Text style={styles.status} numberOfLines={1}>
+            <Body style={styles.title} numberOfLines={1}>{ui.title}</Body>
+            <Caption style={styles.status} numberOfLines={1}>
               {!ready ? ui.openingBook : offline ? ui.offline : integrationLabel(integration, settings.language)}
-            </Text>
+            </Caption>
           </View>
           {askMessages.length ? (
             <Pressable onPress={() => void clearAskConversation()} accessibilityRole="button" accessibilityLabel={ui.clear} style={styles.iconBtn}>
@@ -345,45 +345,45 @@ export default function AskMkulima() {
           ListEmptyComponent={
             <View style={styles.empty}>
               <BrandMark size={narrow ? 48 : 56} />
-              <Text style={styles.emptyTitle}>{ui.emptyTitle}</Text>
-              <Text style={styles.emptyBody}>{ui.emptyBody}</Text>
+              <H2 style={styles.emptyTitle}>{ui.emptyTitle}</H2>
+              <Body style={styles.emptyBody}>{ui.emptyBody}</Body>
               <View style={styles.contextPanel}>
                 <View style={styles.contextHeading}>
                   <Ionicons name="sparkles-outline" size={16} color={colors.brand} />
-                  <Text style={styles.contextEyebrow}>{ui.farmContext}</Text>
+                  <Caption style={styles.contextEyebrow}>{ui.farmContext}</Caption>
                 </View>
-                <Text style={styles.contextName} numberOfLines={1}>{currentFarm?.name ?? ui.generalContext}</Text>
+                <Body style={styles.contextName} numberOfLines={1}>{currentFarm?.name ?? ui.generalContext}</Body>
                 <View style={styles.contextSignals}>
                   {currentFarm ? (
                     <View style={styles.contextSignal}>
                       <Ionicons name="location-outline" size={14} color={colors.success} />
-                      <Text style={styles.contextSignalText} numberOfLines={1}>{currentFarm.location}</Text>
+                      <Caption style={styles.contextSignalText} numberOfLines={1}>{currentFarm.location}</Caption>
                     </View>
                   ) : null}
                   {currentEnterprise ? (
                     <View style={styles.contextSignal}>
                       <Ionicons name="leaf-outline" size={14} color={colors.success} />
-                      <Text style={styles.contextSignalText} numberOfLines={1}>{currentEnterprise.name}</Text>
+                      <Caption style={styles.contextSignalText} numberOfLines={1}>{currentEnterprise.name}</Caption>
                     </View>
                   ) : null}
                   <View style={styles.contextSignal}>
                     <Ionicons name="document-text-outline" size={14} color={colors.info} />
-                    <Text style={styles.contextSignalText}>{farmRecordCount} {ui.recordsReady}</Text>
+                    <Caption style={styles.contextSignalText}>{farmRecordCount} {ui.recordsReady}</Caption>
                   </View>
                 </View>
               </View>
               <View style={styles.starters}>
                 {starters.map((starter) => (
                   <Pressable key={starter} onPress={() => void send(starter)} disabled={sending} accessibilityRole="button" accessibilityLabel={`Ask: ${starter}`} style={styles.starter}>
-                    <Text style={styles.starterText}>{starter}</Text>
+                    <Caption style={styles.starterText}>{starter}</Caption>
                   </Pressable>
                 ))}
               </View>
               {insights.length > 0 ? (
                 <View style={styles.insightSection}>
-                  <Text style={styles.insightKicker}>
+                  <Caption style={styles.insightKicker}>
                     {settings.language === 'sw' ? 'Akili ya Mkulima' : 'Mkulima intelligence'}
-                  </Text>
+                  </Caption>
                   {insights.map((insight) => (
                     <InsightCard
                       key={insight.id}
@@ -435,7 +435,7 @@ export default function AskMkulima() {
                 <BrandMark size={28} />
                 <View style={styles.typingBubble}>
                   <ActivityIndicator color={colors.brand} size="small" />
-                  <Text style={styles.typingText}>{ui.typing}</Text>
+                  <Caption style={styles.typingText}>{ui.typing}</Caption>
                 </View>
               </View>
             ) : null
@@ -444,18 +444,18 @@ export default function AskMkulima() {
 
         {error ? (
           <View style={[styles.errorRow, { marginHorizontal: screenPad }]}>
-            <Text style={styles.errorText}>{error}</Text>
+            <Caption style={styles.errorText}>{error}</Caption>
             <Pressable onPress={() => void send(failedQuestion)} disabled={!failedQuestion || sending} style={styles.retry}>
-              <Text style={styles.retryText}>{ui.retry}</Text>
+              <Caption style={styles.retryText}>{ui.retry}</Caption>
             </Pressable>
           </View>
         ) : null}
 
         {refreshError && !error ? (
           <View style={[styles.errorRow, { marginHorizontal: screenPad }]}>
-            <Text style={styles.errorText}>{refreshError}</Text>
+            <Caption style={styles.errorText}>{refreshError}</Caption>
             <Pressable onPress={() => void refresh()} style={styles.retry} accessibilityRole="button">
-              <Text style={styles.retryText}>{ui.refreshFarmBook}</Text>
+              <Caption style={styles.retryText}>{ui.refreshFarmBook}</Caption>
             </Pressable>
           </View>
         ) : null}
@@ -463,7 +463,7 @@ export default function AskMkulima() {
         {pendingPhoto ? (
           <View style={[styles.photoPending, { marginHorizontal: screenPad }]}>
             <Ionicons name="image-outline" size={16} color={colors.brandDark} />
-            <Text style={styles.photoPendingText}>{ui.addPhoto}</Text>
+            <Caption style={styles.photoPendingText}>{ui.addPhoto}</Caption>
             <Pressable onPress={() => setPendingPhoto(null)} accessibilityRole="button">
               <Ionicons name="close" size={16} color={colors.muted} />
             </Pressable>
@@ -546,7 +546,7 @@ function MessageBubble({
   if (message.role === 'farmer') {
     return (
       <View style={[styles.bubble, styles.farmerBubble]}>
-        <Text style={styles.farmerText}>{message.text}</Text>
+        <Body style={styles.farmerText}>{message.text}</Body>
       </View>
     );
   }
@@ -564,38 +564,38 @@ function MessageBubble({
         <View style={styles.briefHeader}>
           <View style={styles.briefTitleRow}>
             <Ionicons name="sparkles-outline" size={15} color={colors.brand} />
-            <Text style={styles.briefTitle}>{ui.decisionBrief}</Text>
+            <Caption style={styles.briefTitle}>{ui.decisionBrief}</Caption>
           </View>
-          {confidence ? <Text style={styles.confidence}>{ui.confidence}: {confidence}</Text> : null}
+          {confidence ? <Caption style={styles.confidence}>{ui.confidence}: {confidence}</Caption> : null}
         </View>
-        <Text style={styles.assistantText}>{message.text}</Text>
+        <Body style={styles.assistantText}>{message.text}</Body>
         {basis.length ? (
           <View style={styles.briefSection}>
-            <Text style={styles.briefSectionTitle}>{ui.whyThisFits}</Text>
+            <Caption style={styles.briefSectionTitle}>{ui.whyThisFits}</Caption>
             {basis.slice(0, 3).map((item) => (
               <View key={`${message.id}-basis-${item}`} style={styles.briefLine}>
                 <View style={styles.briefDot} />
-                <Text style={styles.briefLineText}>{item}</Text>
+                <Caption style={styles.briefLineText}>{item}</Caption>
               </View>
             ))}
           </View>
         ) : null}
         {recommendations.length ? (
           <View style={styles.briefSection}>
-            <Text style={styles.briefSectionTitle}>{ui.nextSteps}</Text>
+            <Caption style={styles.briefSectionTitle}>{ui.nextSteps}</Caption>
             {recommendations.slice(0, 3).map((item) => (
               <View key={`${message.id}-step-${item}`} style={styles.briefLine}>
                 <Ionicons name="arrow-forward-circle-outline" size={16} color={colors.success} />
-                <Text style={styles.briefLineText}>{item}</Text>
+                <Caption style={styles.briefLineText}>{item}</Caption>
               </View>
             ))}
           </View>
         ) : null}
         <Pressable onPress={onSpeak} accessibilityRole="button" accessibilityLabel={speaking ? ui.stopListen : ui.listen} style={styles.speakBtn}>
           <Ionicons name={speaking ? 'stop-circle-outline' : 'volume-medium-outline'} size={16} color={colors.brand} />
-          <Text style={styles.speakText}>{speaking ? ui.stopListen : ui.listen}</Text>
+          <Caption style={styles.speakText}>{speaking ? ui.stopListen : ui.listen}</Caption>
         </Pressable>
-        {localOnly ? <Text style={styles.fromPhone}>{ui.fromPhone}</Text> : null}
+        {localOnly ? <Caption style={styles.fromPhone}>{ui.fromPhone}</Caption> : null}
         {message.metadata?.actionCards?.length ? (
           <View style={styles.actionCards}>
             {message.metadata.actionCards.slice(0, 3).map((card) => (
@@ -615,34 +615,34 @@ function MessageBubble({
                 accessibilityRole="button"
                 style={styles.actionCard}
               >
-                <Text style={styles.actionCardText}>
+                <Caption style={styles.actionCardText}>
                   {CONFIRMABLE_ACTIONS.has(card.type) ? `${ui.confirmAction}: ${card.label}` : card.label}
-                </Text>
+                </Caption>
               </Pressable>
             ))}
           </View>
         ) : null}
         {sources.length ? (
           <Pressable onPress={onToggleSource} accessibilityRole="button" style={styles.how}>
-            <Text style={styles.howText}>{opened ? ui.hideHow : ui.how}</Text>
+            <Caption style={styles.howText}>{opened ? ui.hideHow : ui.how}</Caption>
           </Pressable>
         ) : null}
         {opened ? (
           <View style={styles.sourceBox}>
             {sources.map((item) => (
-              <Text key={`${message.id}-${item.label}`} style={styles.sourceLine}>
+              <Caption key={`${message.id}-${item.label}`} style={styles.sourceLine}>
                 {item.label}. {item.freshness}.{item.limitation ? ` ${item.limitation}` : ''}
-              </Text>
+              </Caption>
             ))}
           </View>
         ) : null}
         {last && message.metadata?.draft && !sending && onConfirmDraft ? (
           <View style={styles.draftRow}>
             <Pressable onPress={onConfirmDraft} accessibilityRole="button" style={styles.saveDraft}>
-              <Text style={styles.saveDraftText}>{ui.saveDraft}</Text>
+              <Caption style={styles.saveDraftText}>{ui.saveDraft}</Caption>
             </Pressable>
             <Pressable onPress={onDismissDraft} accessibilityRole="button" style={styles.skipDraft}>
-              <Text style={styles.skipDraftText}>{ui.notNow}</Text>
+              <Caption style={styles.skipDraftText}>{ui.notNow}</Caption>
             </Pressable>
           </View>
         ) : null}
@@ -661,7 +661,7 @@ function MessageBubble({
           <View style={styles.inlineFollow}>
             {message.metadata.followUps.slice(0, 2).map((followUp) => (
               <Pressable key={followUp} onPress={() => onFollowUp(followUp)} style={styles.followUp}>
-                <Text style={styles.followUpText}>{followUp}</Text>
+                <Caption style={styles.followUpText}>{followUp}</Caption>
               </Pressable>
             ))}
           </View>

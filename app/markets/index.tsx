@@ -84,17 +84,17 @@ export default function MarketDiscovery() {
       {/* ── Header ─────────────────────────────────────────────────────────── */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <Text style={styles.headerTitle}>{sw ? 'Pata Soko' : 'Find Markets'}</Text>
-          <Text style={styles.headerSub}>
+          <H2 style={styles.headerTitle}>{sw ? 'Pata Soko' : 'Find Markets'}</H2>
+          <Caption style={styles.headerSub}>
             {origin
               ? (sw ? 'Masoko karibu na shamba lako' : 'Markets near your farm')
               : (sw ? 'Weka eneo la shamba ili kupata masoko' : 'Set your farm location to find nearby markets')}
-          </Text>
+          </Caption>
         </View>
         {origin ? (
           <View style={styles.originPill}>
             <Ionicons name="location-outline" size={12} color={colors.earth} />
-            <Text style={styles.originPillText}>{farm?.name ?? (sw ? 'Shamba' : 'Farm')}</Text>
+            <Caption style={styles.originPillText}>{farm?.name ?? (sw ? 'Shamba' : 'Farm')}</Caption>
           </View>
         ) : null}
       </View>
@@ -105,16 +105,16 @@ export default function MarketDiscovery() {
           <View style={styles.noLocationIcon}>
             <Ionicons name="map-outline" size={28} color={colors.earthMid} />
           </View>
-          <Text style={styles.noLocationTitle}>
+          <Body style={styles.noLocationTitle}>
             {sw ? 'Weka eneo la shamba' : 'Mark your farm location'}
-          </Text>
-          <Text style={styles.noLocationBody}>
+          </Body>
+          <Caption style={styles.noLocationBody}>
             {sw
               ? 'Tutakuonyesha masoko yanayokuzunguka ili upate bei bora.'
               : 'We\'ll show you the nearest markets so you can compare prices.'}
-          </Text>
+          </Caption>
           <View style={styles.noLocationBtn}>
-            <Text style={styles.noLocationBtnText}>{sw ? 'Nenda Shamba' : 'Go to My Farm'}</Text>
+            <Body style={styles.noLocationBtnText}>{sw ? 'Nenda Shamba' : 'Go to My Farm'}</Body>
             <Ionicons name="chevron-forward" size={14} color={colors.earthMid} />
           </View>
         </Pressable>
@@ -145,9 +145,9 @@ export default function MarketDiscovery() {
                     color={active ? colors.earthMid : colors.muted}
                     style={{ marginRight: 5 }}
                   />
-                  <Text style={[styles.filterChipText, active && styles.filterChipTextActive]}>
+                  <Caption style={[styles.filterChipText, active && styles.filterChipTextActive]}>
                     {sw ? c.labelSw : c.labelEn}
-                  </Text>
+                  </Caption>
                 </Pressable>
               );
             })}
@@ -163,23 +163,23 @@ export default function MarketDiscovery() {
             <View style={[styles.priceToggleTrack, showPriceOnly && styles.priceToggleTrackOn]}>
               <View style={[styles.priceToggleThumb, showPriceOnly && styles.priceToggleThumbOn]} />
             </View>
-            <Text style={styles.priceToggleLabel}>
+            <Caption style={styles.priceToggleLabel}>
               {sw ? 'Masoko yenye bei tu' : 'Only markets with price data'}
-            </Text>
+            </Caption>
           </Pressable>
 
           {/* ── Summary count ───────────────────────────────────────────────── */}
           <View style={styles.countRow}>
-            <Text style={styles.countText}>
+            <Caption style={styles.countText}>
               {filteredMarkets.length}{' '}
               {sw ? 'masoko yamepatikana' : 'markets found'}
               {activeCommodity !== 'all' ? ` · ${activeCommodity}` : ''}
-            </Text>
+            </Caption>
             {primaryCommodity ? (
               <View style={styles.yourCropPill}>
-                <Text style={styles.yourCropText}>
+                <Caption style={styles.yourCropText}>
                   {sw ? 'Mazao yako:' : 'Your crop:'} {primaryCommodity}
-                </Text>
+                </Caption>
               </View>
             ) : null}
           </View>
@@ -192,23 +192,23 @@ export default function MarketDiscovery() {
               <View key={market.id} style={[styles.marketCard, isLast && styles.marketCardLast]}>
                 {/* Distance badge */}
                 <View style={styles.marketDist}>
-                  <Text style={styles.marketDistNum}>{market.distanceLabel}</Text>
+                  <Caption style={styles.marketDistNum}>{market.distanceLabel}</Caption>
                 </View>
 
                 {/* Main info */}
                 <View style={styles.marketBody}>
-                  <Text style={styles.marketName} numberOfLines={1}>{market.name}</Text>
+                  <Body style={styles.marketName} numberOfLines={1}>{market.name}</Body>
                   <View style={styles.marketMeta}>
                     <Ionicons name="location-outline" size={11} color={colors.muted} />
-                    <Text style={styles.marketCounty}>{market.county}</Text>
+                    <Caption style={styles.marketCounty}>{market.county}</Caption>
                     {market.hasPriceData ? (
                       <View style={[styles.sourceBadge, { backgroundColor: badge.bg }]}>
                         <Ionicons name="trending-up-outline" size={9} color={badge.text} />
-                        <Text style={[styles.sourceBadgeText, { color: badge.text }]}>{badge.label}</Text>
+                        <Caption style={[styles.sourceBadgeText, { color: badge.text }]}>{badge.label}</Caption>
                       </View>
                     ) : (
                       <View style={[styles.sourceBadge, { backgroundColor: badge.bg }]}>
-                        <Text style={[styles.sourceBadgeText, { color: badge.text }]}>{badge.label}</Text>
+                        <Caption style={[styles.sourceBadgeText, { color: badge.text }]}>{badge.label}</Caption>
                       </View>
                     )}
                   </View>
@@ -216,7 +216,7 @@ export default function MarketDiscovery() {
 
                 {/* WFP ID or navigate hint */}
                 {market.wfpId ? (
-                  <Text style={styles.wfpId}>WFP·{market.wfpId}</Text>
+                  <Caption style={styles.wfpId}>WFP·{market.wfpId}</Caption>
                 ) : (
                   <Ionicons name="chevron-forward" size={14} color={colors.line} />
                 )}
@@ -227,12 +227,12 @@ export default function MarketDiscovery() {
           {filteredMarkets.length === 0 ? (
             <View style={styles.emptyState}>
               <Ionicons name="storefront-outline" size={36} color={colors.line} />
-              <Text style={styles.emptyTitle}>
+              <Body style={styles.emptyTitle}>
                 {sw ? 'Hakuna masoko yaliyopatikana' : 'No markets found'}
-              </Text>
-              <Text style={styles.emptyBody}>
+              </Body>
+              <Caption style={styles.emptyBody}>
                 {sw ? 'Jaribu kuondoa vichujio.' : 'Try removing the filters.'}
-              </Text>
+              </Caption>
             </View>
           ) : null}
 
@@ -240,49 +240,49 @@ export default function MarketDiscovery() {
           <View style={styles.benchmarkCard}>
             <View style={styles.benchmarkHeader}>
               <Ionicons name="stats-chart-outline" size={14} color={colors.harvest} />
-              <Text style={styles.benchmarkTitle}>
+              <Caption style={styles.benchmarkTitle}>
                 {sw ? 'Kiwango cha bei · Nairobi' : 'Price benchmark · Nairobi'}
-              </Text>
-              <Text style={styles.benchmarkDate}>Sep 2026</Text>
+              </Caption>
+              <Caption style={styles.benchmarkDate}>Sep 2026</Caption>
             </View>
             <View style={styles.benchmarkGrid}>
               {NAIROBI_RETAIL_PRICES.filter((p) => ['Maize Meal', "Cow's Milk (Fresh, Pasteurized)", 'Refined Vegetable Oil'].includes(p.product)).map((p) => (
                 <View key={p.product} style={styles.benchmarkItem}>
-                  <Text style={styles.benchmarkValue}>KES {p.priceKes}</Text>
-                  <Text style={styles.benchmarkLabel}>
+                  <Body style={styles.benchmarkValue}>KES {p.priceKes}</Body>
+                  <Caption style={styles.benchmarkLabel}>
                     {p.product === 'Maize Meal' ? (sw ? 'Uji 2kg' : 'Maize 2kg') :
                      p.product === "Cow's Milk (Fresh, Pasteurized)" ? (sw ? 'Maziwa 500ml' : 'Milk 500ml') :
                      sw ? 'Mafuta 1L' : 'Veg Oil 1L'}
-                  </Text>
+                  </Caption>
                 </View>
               ))}
               <View style={styles.benchmarkItem}>
-                <Text style={styles.benchmarkValue}>KES {NAIROBI_MAIZE_MEAL_KES_PER_KG}</Text>
-                <Text style={styles.benchmarkLabel}>{sw ? 'Mahindi/kg' : 'Maize/kg'}</Text>
+                <Body style={styles.benchmarkValue}>KES {NAIROBI_MAIZE_MEAL_KES_PER_KG}</Body>
+                <Caption style={styles.benchmarkLabel}>{sw ? 'Mahindi/kg' : 'Maize/kg'}</Caption>
               </View>
             </View>
-            <Text style={styles.benchmarkNote}>
+            <Caption style={styles.benchmarkNote}>
               {sw ? 'Bei ya rejareja Nairobi (FEWS NET) · si bei ya shamba' : 'Nairobi retail prices (FEWS NET) · not farm-gate'}
-            </Text>
+            </Caption>
           </View>
 
           {/* ── Registry stats ──────────────────────────────────────────────── */}
           <View style={styles.statsRow}>
             <Ionicons name="information-circle-outline" size={12} color={colors.faint} />
-            <Text style={styles.statsText}>
+            <Caption style={styles.statsText}>
               {sw
                 ? `Rejista ya masoko: masoko ${filteredMarkets.length} ya karibu nawe · chanzo: WFP, OSM`
                 : `Registry: ${filteredMarkets.length} markets shown · sources: WFP, OSM`}
-            </Text>
+            </Caption>
           </View>
 
           {/* ── Attribution ─────────────────────────────────────────────────── */}
           <View style={styles.attribution}>
-            <Text style={styles.attributionText}>
+            <Caption style={styles.attributionText}>
               WFP markets: CC BY 3.0 IGO (data.humdata.org/dataset/wfp-food-prices-for-kenya){'\n'}
               OSM sites: © OpenStreetMap contributors (ODbL-1.0){'\n'}
               {sw ? 'Msimamo wa eneo si hakika ya uendeshaji.' : 'A listed market is not a verified operating site.'}
-            </Text>
+            </Caption>
           </View>
         </>
       ) : null}
