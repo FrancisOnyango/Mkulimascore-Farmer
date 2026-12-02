@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
@@ -8,10 +8,13 @@ import { Body, Caption, Eyebrow, H2, H3 } from '@/components/Typography';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { FarmerRow, FarmerSection } from '@/components/FarmerUX';
+import { PrimaryButton } from '@/components/PrimaryButton';
+import { EnterpriseAttributeForm } from '@/components/EnterpriseAttributeForm';
 import { VerificationStatus } from '@/components/VerificationStatus';
 import { FarmerAppService } from '@/application/FarmerAppService';
 import { useAppData } from '@/context/AppDataContext';
 import { enterpriseActions, parseDairySummary } from '@/lib/enterprises/detail';
+import { getAttributeSchema } from '@/lib/enterprises/attributeSchema';
 import { evidenceStatusLabel } from '@/lib/copy/status';
 import type { Enterprise, EvidenceRecord } from '@/domain/types';
 import { colors, radius, spacing } from '@/constants/theme';
@@ -20,11 +23,38 @@ import { formatDate } from '@/lib/utils/format';
 export default function EnterpriseDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [enterprise, setEnterprise] = useState<Enterprise | null>(null);
-  const { records, markets } = useAppData();
+  const [attrDraft, setAttrDraft] = useState<Record<string, string>>({});
+  const [attrDirty, setAttrDirty] = useState(false);
+  const [savingAttrs, setSavingAttrs] = useState(false);
+  const { records, markets, refresh } = useAppData();
 
   useEffect(() => {
-    if (id) void FarmerAppService.getEnterprise(id).then(setEnterprise);
+    if (id) void FarmerAppService.getEnterprise(id).then((ent) => {
+      setEnterprise(ent);
+      setAttrDraft(ent?.attributes ?? {});
+      setAttrDirty(false);
+    });
   }, [id]);
+
+  function handleAttrChange(key: string, value: string) {
+    setAttrDraft((prev) => ({ ...prev, [key]: value }));
+    setAttrDirty(true);
+  }
+
+  async function saveAttributes() {
+    if (!enterprise) return;
+    setSavingAttrs(true);
+    try {
+      await FarmerAppService.saveEnterpriseAttributes(enterprise.id, attrDraft);
+      await refresh();
+      setAttrDirty(false);
+      Alert.alert('Saved', 'Enterprise details updated on this device.');
+    } catch {
+      Alert.alert('Could not save', 'Try again.');
+    } finally {
+      setSavingAttrs(false);
+    }
+  }
 
   const enterpriseRecords = useMemo(
     () => records.filter((record) => record.associatedEnterpriseId === enterprise?.id || textMentions(record, enterprise)),
@@ -32,6 +62,7 @@ export default function EnterpriseDetail() {
   );
   const market = markets.find((item) => item.enterpriseId === enterprise?.id);
   const actions = enterprise ? enterpriseActions(enterprise.sector) : [];
+  const attrSchema = enterprise ? getAttributeSchema(enterprise.sector) : [];
 
   if (!enterprise) return <AppShell><Body>Loading enterprise...</Body></AppShell>;
 
@@ -73,6 +104,30 @@ export default function EnterpriseDetail() {
             last
           />
         </FarmerSection>
+      ) : null}
+
+      {attrSchema.length > 0 ? (
+        <Card style={{ marginTop: spacing.lg, gap: spacing.md }}>
+          <Caption>About this enterprise</Caption>
+          <EnterpriseAttributeForm
+            schema={attrSchema}
+            values={attrDraft}
+            onChange={handleAttrChange}
+          />
+          {attrDirty ? (
+            <View style={{ marginTop: spacing.sm }}>
+              <PrimaryButton
+                label={savingAttrs ? 'Saving...' : 'Save details'}
+                disabled={savingAttrs}
+                onPress={() => void saveAttributes()}
+              />
+            </View>
+          ) : enterprise.attributesUpdatedAt ? (
+            <Caption style={{ color: colors.muted }}>
+              Last updated {new Date(enterprise.attributesUpdatedAt).toLocaleDateString('en-KE')}
+            </Caption>
+          ) : null}
+        </Card>
       ) : null}
 
       <FarmerSection title="Records" action="Add" onAction={() => router.push({ pathname: '/add', params: { context: 'enterprise', enterpriseId: enterprise.id, farmId: enterprise.farmId } })}>

@@ -47,7 +47,8 @@ import {
   reportWarningImpact,
   listWarningAcks,
   saveFarmExposure,
-  listImpactCases
+  listImpactCases,
+  upsertEnterprise
 } from '@/db/database';
 import { postWeatherAck, postWeatherImpact } from '@/lib/api/weatherEws';
 
@@ -159,5 +160,15 @@ export const FarmerAppService = {
   },
 
   requestInstitutionLink,
-  requestBoundaryVerification
+  requestBoundaryVerification,
+
+  async saveEnterpriseAttributes(enterpriseId: string, attributes: Record<string, string>) {
+    const existing = await getEnterprise(enterpriseId);
+    if (!existing) throw new Error(`Enterprise ${enterpriseId} not found`);
+    return upsertEnterprise({
+      ...existing,
+      attributes,
+      attributesUpdatedAt: new Date().toISOString(),
+    });
+  },
 };

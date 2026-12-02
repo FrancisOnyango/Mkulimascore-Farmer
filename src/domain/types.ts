@@ -175,6 +175,9 @@ export interface Enterprise {
   trendLabel?: string;
   trendPct?: number;
   buyer?: string;
+  /** Per-sector structured attributes. Keys and types defined by getAttributeSchema(). All values stored as strings. */
+  attributes?: Record<string, string>;
+  attributesUpdatedAt?: string | null;
 }
 
 export interface Insight {
