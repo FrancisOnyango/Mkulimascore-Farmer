@@ -92,9 +92,7 @@
           "organization": "REPLACE_WITH_SENTRY_ORG",
           "project": "mkulima-farmer",
           "url": "https://sentry.io/",
-          "autoUploadSourceMaps": false,
-          "autoUploadNativeSymbols": false,
-          "autoUploadProguardMapping": false
+          "disableAutoUpload": true
         }
       ]
     ],
