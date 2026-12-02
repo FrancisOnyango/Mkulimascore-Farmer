@@ -5,16 +5,16 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
-import { PrimaryButton } from '@/components/PrimaryButton';
-import { H2, Body, Caption } from '@/components/Typography';
 import { Card } from '@/components/Card';
+import { EmptyState } from '@/components/EmptyState';
+import { PrimaryButton } from '@/components/PrimaryButton';
+import { Body, Caption, Eyebrow, H2, H3 } from '@/components/Typography';
 import { useAppData } from '@/context/AppDataContext';
 import { FarmerAppService } from '@/application/FarmerAppService';
 import { formatKes } from '@/lib/utils/format';
@@ -24,9 +24,9 @@ import { colors, radius, spacing } from '@/constants/theme';
 type PaymentStatus = 'received' | 'pending' | 'unsure';
 
 const PAYMENT_OPTIONS: Array<{ key: PaymentStatus; label: string; labelSw: string }> = [
-  { key: 'received',  label: 'Yes, received',    labelSw: 'Ndiyo, nimepolewa' },
-  { key: 'pending',   label: 'No, comes later',  labelSw: 'Hapana, bado sijapewa' },
-  { key: 'unsure',    label: 'Not sure',          labelSw: 'Sijui' },
+  { key: 'received', label: 'Yes, received',   labelSw: 'Ndiyo, nimepolewa' },
+  { key: 'pending',  label: 'No, comes later', labelSw: 'Hapana, bado sijapewa' },
+  { key: 'unsure',   label: 'Not sure',         labelSw: 'Sijui' },
 ];
 
 function parseNum(text: string): number {
@@ -42,14 +42,12 @@ export default function RecordHarvest() {
   const enterpriseId = Array.isArray(params.enterpriseId) ? params.enterpriseId[0] : params.enterpriseId;
   const enterprise = useMemo(() => {
     if (enterpriseId) return enterprises.find((e) => e.id === enterpriseId) ?? null;
-    // Fall back to first seasonal crop enterprise
     return enterprises.find((e) => !isDailySector(e.sector)) ?? null;
   }, [enterprises, enterpriseId]);
 
-  const unit = enterprise ? productionUnitFor(enterprise.sector) : 'bags';
+  const unit   = enterprise ? productionUnitFor(enterprise.sector) : 'bags';
   const metric = enterprise ? productionMetricFor(enterprise.sector) : 'production';
 
-  // Try to get planted area from enterprise attributes
   const plantedArea = useMemo(() => {
     if (!enterprise) return null;
     const attr = enterprise.attributes?.['planted_area'];
@@ -57,7 +55,6 @@ export default function RecordHarvest() {
       const n = parseFloat(attr);
       return isNaN(n) || n <= 0 ? null : n;
     }
-    // Try extracting from summary "2 acres planted"
     const m = enterprise.summary?.match(/(\d+(?:\.\d+)?)\s*acres?\s*planted/i);
     return m ? parseFloat(m[1] ?? '0') : null;
   }, [enterprise]);
@@ -65,26 +62,23 @@ export default function RecordHarvest() {
   const areaUnit = enterprise?.attributes?.['area_unit'] ?? 'acres';
 
   const [harvestedText, setHarvestedText] = useState('');
-  const [soldText, setSoldText] = useState('');
-  const [priceText, setPriceText] = useState('');
-  const [payment, setPayment] = useState<PaymentStatus>('pending');
-  const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [soldText,      setSoldText]      = useState('');
+  const [priceText,     setPriceText]     = useState('');
+  const [payment,       setPayment]       = useState<PaymentStatus>('pending');
+  const [saving,        setSaving]        = useState(false);
+  const [saved,         setSaved]         = useState(false);
+  const [error,         setError]         = useState<string | null>(null);
 
-  const harvested = parseNum(harvestedText);
-  const sold = parseNum(soldText);
-  const price = parseNum(priceText);
-
-  const effectiveSold = Math.min(sold, harvested);
-  const unsold = Math.max(0, harvested - effectiveSold);
-  const salesValue = effectiveSold * price;
-  const hasSale = effectiveSold > 0 && price > 0;
-  const yieldPerAcre = plantedArea && plantedArea > 0 && harvested > 0
-    ? harvested / plantedArea
-    : null;
-
-  const canSave = harvested > 0 && !saving;
+  const harvested      = parseNum(harvestedText);
+  const sold           = parseNum(soldText);
+  const price          = parseNum(priceText);
+  const effectiveSold  = Math.min(sold, harvested);
+  const unsold         = Math.max(0, harvested - effectiveSold);
+  const salesValue     = effectiveSold * price;
+  const hasSale        = effectiveSold > 0 && price > 0;
+  const yieldPerAcre   = plantedArea && plantedArea > 0 && harvested > 0
+    ? harvested / plantedArea : null;
+  const canSave        = harvested > 0 && !saving;
 
   async function handleSave() {
     if (!enterprise || !canSave) return;
@@ -102,12 +96,10 @@ export default function RecordHarvest() {
           ? `Harvest. Planted area: ${plantedArea} ${areaUnit}`
           : 'Harvest season closed',
       });
-
       if (hasSale) {
-        const paymentNote = payment === 'received'
-          ? (sw ? 'Malipo yamepokelewa' : 'Payment received')
-          : payment === 'pending'
-          ? (sw ? 'Malipo yanatarajiwa' : 'Payment expected later')
+        const paymentNote =
+          payment === 'received' ? (sw ? 'Malipo yamepokelewa' : 'Payment received')
+          : payment === 'pending' ? (sw ? 'Malipo yanatarajiwa' : 'Payment expected later')
           : (sw ? 'Hali ya malipo haijulikani' : 'Payment status unclear');
         await FarmerAppService.submitSale({
           enterpriseId: enterprise.id,
@@ -119,7 +111,6 @@ export default function RecordHarvest() {
           note: paymentNote,
         });
       }
-
       await refresh();
       setSaved(true);
       setTimeout(() => router.back(), 1400);
@@ -133,56 +124,37 @@ export default function RecordHarvest() {
   if (!enterprise) {
     return (
       <AppShell>
-        <View style={styles.empty}>
-          <Ionicons name="leaf-outline" size={40} color={colors.muted} />
-          <Body style={styles.emptyText}>
-            {sw
-              ? 'Hakuna biashara ya mazao. Ongeza biashara ya mazao kwanza.'
-              : 'No crop enterprise found. Add a crop enterprise first.'}
-          </Body>
-          <Pressable onPress={() => router.back()} style={styles.emptyBack}>
-            <Text style={styles.emptyBackText}>{sw ? 'Rudi' : 'Go back'}</Text>
-          </Pressable>
-        </View>
+        <EmptyState
+          title={sw ? 'Hakuna biashara ya mazao' : 'No crop enterprise found'}
+          body={sw ? 'Ongeza biashara ya mazao kwanza.' : 'Add a crop enterprise first before recording a harvest.'}
+          action={sw ? 'Rudi' : 'Go back'}
+          onAction={() => router.back()}
+        />
       </AppShell>
     );
   }
 
   return (
-    <AppShell>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={{ flex: 1 }}
-      >
+    <AppShell scroll={false}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         <ScrollView
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.scroll}
         >
           {/* Header */}
-          <View style={styles.header}>
-            <Pressable
-              onPress={() => router.back()}
-              style={styles.backBtn}
-              accessibilityRole="button"
-              accessibilityLabel={sw ? 'Rudi' : 'Back'}
-            >
-              <Ionicons name="chevron-back" size={20} color={colors.brand} />
-            </Pressable>
-            <View style={{ flex: 1 }}>
-              <H2>{sw ? 'Rekodi mavuno' : 'Record harvest'}</H2>
-              <Caption style={{ marginTop: 2 }}>
-                {enterprise.name}
-                {plantedArea ? ` · ${plantedArea} ${areaUnit}` : ''}
-              </Caption>
-            </View>
-          </View>
+          <Eyebrow>{sw ? 'Rekodi ya shamba' : 'Farm record'}</Eyebrow>
+          <H2 style={{ marginTop: spacing.sm }}>{sw ? 'Rekodi mavuno' : 'Record harvest'}</H2>
+          <Caption style={{ marginTop: 2 }}>
+            {enterprise.name}{plantedArea ? ` · ${plantedArea} ${areaUnit}` : ''}
+          </Caption>
 
+          {/* ── Harvest form ──────────────────────────────────────────── */}
           <Card style={styles.card}>
             {/* Harvested */}
-            <Text style={styles.fieldLabel}>
+            <Body style={styles.fieldLabel}>
               {sw ? `Mavuno yote (${unit})` : `Total harvested (${unit})`}
-            </Text>
+            </Body>
             <View style={styles.inputRow}>
               <TextInput
                 style={[styles.input, styles.inputMain]}
@@ -194,15 +166,15 @@ export default function RecordHarvest() {
                 accessibilityLabel={sw ? `${unit} zilizovunwa` : `${unit} harvested`}
                 returnKeyType="next"
               />
-              <Text style={styles.inputUnit}>{unit}</Text>
+              <Caption style={styles.inputUnit}>{unit}</Caption>
             </View>
 
             <View style={styles.divider} />
 
             {/* Sold */}
-            <Text style={styles.fieldLabel}>
+            <Body style={styles.fieldLabel}>
               {sw ? `Kilichouzwa kutoka mavuno (${unit})` : `Sold from harvest (${unit})`}
-            </Text>
+            </Body>
             <Caption style={{ marginBottom: spacing.sm }}>
               {sw ? 'Acha wazi kama hukukuza' : 'Leave blank if nothing sold yet'}
             </Caption>
@@ -217,18 +189,18 @@ export default function RecordHarvest() {
                 accessibilityLabel={sw ? `${unit} zilizouz wa` : `${unit} sold`}
                 returnKeyType="next"
               />
-              <Text style={styles.inputUnit}>{unit}</Text>
+              <Caption style={styles.inputUnit}>{unit}</Caption>
             </View>
 
-            {/* Price — only shown when sold > 0 */}
+            {/* Price + payment — only when sold > 0 */}
             {sold > 0 ? (
               <>
                 <View style={styles.divider} />
-                <Text style={styles.fieldLabel}>
+                <Body style={styles.fieldLabel}>
                   {sw ? `Bei kwa ${unit} kimoja (KSh)` : `Selling price per ${unit} (KSh)`}
-                </Text>
+                </Body>
                 <View style={styles.inputRow}>
-                  <Text style={styles.inputPrefix}>KSh</Text>
+                  <Caption style={styles.inputPrefix}>KSh</Caption>
                   <TextInput
                     style={[styles.input, styles.inputWithPrefix]}
                     value={priceText}
@@ -242,9 +214,9 @@ export default function RecordHarvest() {
                 </View>
 
                 <View style={styles.divider} />
-                <Text style={styles.fieldLabel}>
+                <Body style={styles.fieldLabel}>
                   {sw ? 'Je, umelipwa?' : 'Have you received payment?'}
-                </Text>
+                </Body>
                 <View style={styles.paymentRow}>
                   {PAYMENT_OPTIONS.map((opt) => (
                     <Pressable
@@ -253,11 +225,10 @@ export default function RecordHarvest() {
                       style={[styles.paymentChip, payment === opt.key && styles.paymentChipActive]}
                       accessibilityRole="radio"
                       accessibilityState={{ checked: payment === opt.key }}
-                      accessibilityLabel={sw ? opt.labelSw : opt.label}
                     >
-                      <Text style={[styles.paymentChipText, payment === opt.key && styles.paymentChipTextActive]}>
+                      <Caption style={[styles.paymentChipText, payment === opt.key && styles.paymentChipTextActive]}>
                         {sw ? opt.labelSw : opt.label}
-                      </Text>
+                      </Caption>
                     </Pressable>
                   ))}
                 </View>
@@ -265,44 +236,34 @@ export default function RecordHarvest() {
             ) : null}
           </Card>
 
-          {/* Live KPI summary */}
+          {/* ── Live KPI summary ──────────────────────────────────────── */}
           {harvested > 0 ? (
             <Card style={styles.kpiCard}>
-              <Text style={styles.kpiTitle}>
+              <Caption style={styles.kpiTitle}>
                 {sw ? 'Muhtasari wa mavuno' : 'Harvest summary'}
-              </Text>
+              </Caption>
               <View style={styles.kpiGrid}>
-                <View style={styles.kpiItem}>
-                  <Text style={styles.kpiValue}>{harvested.toLocaleString('en-KE')}</Text>
-                  <Caption style={styles.kpiLabel}>{sw ? `${unit} zilizovunwa` : `${unit} harvested`}</Caption>
-                </View>
-                {yieldPerAcre !== null ? (
-                  <View style={styles.kpiItem}>
-                    <Text style={styles.kpiValue}>{yieldPerAcre.toFixed(1)}</Text>
-                    <Caption style={styles.kpiLabel}>{sw ? `${unit}/${areaUnit}` : `${unit}/${areaUnit} yield`}</Caption>
-                  </View>
-                ) : null}
-                {hasSale ? (
-                  <View style={styles.kpiItem}>
-                    <Text style={styles.kpiValue}>{formatKes(salesValue)}</Text>
-                    <Caption style={styles.kpiLabel}>{sw ? 'Thamani ya mauzo' : 'Sales value'}</Caption>
-                  </View>
-                ) : null}
-                <View style={styles.kpiItem}>
-                  <Text style={[styles.kpiValue, unsold > 0 ? { color: colors.warning } : {}]}>
-                    {unsold.toLocaleString('en-KE')}
-                  </Text>
-                  <Caption style={styles.kpiLabel}>{sw ? `${unit} zimebaki` : `${unit} remaining`}</Caption>
-                </View>
+                <KpiItem value={harvested.toLocaleString('en-KE')} label={sw ? `${unit} zilizovunwa` : `${unit} harvested`} />
+                {yieldPerAcre !== null
+                  ? <KpiItem value={yieldPerAcre.toFixed(1)} label={sw ? `${unit}/${areaUnit}` : `${unit}/${areaUnit} yield`} />
+                  : null}
+                {hasSale
+                  ? <KpiItem value={formatKes(salesValue)} label={sw ? 'Thamani ya mauzo' : 'Sales value'} />
+                  : null}
+                <KpiItem
+                  value={unsold.toLocaleString('en-KE')}
+                  label={sw ? `${unit} zimebaki` : `${unit} remaining`}
+                  warn={unsold > 0}
+                />
               </View>
               {hasSale && payment === 'received' ? (
                 <View style={styles.surplusRow}>
                   <Ionicons name="checkmark-circle" size={15} color={colors.success} />
-                  <Text style={styles.surplusText}>
+                  <Body style={styles.surplusText}>
                     {sw
                       ? `${formatKes(salesValue)} imepokelewa mara moja`
                       : `${formatKes(salesValue)} payment confirmed`}
-                  </Text>
+                  </Body>
                 </View>
               ) : null}
               <Caption style={styles.kpiNote}>
@@ -313,16 +274,20 @@ export default function RecordHarvest() {
             </Card>
           ) : null}
 
+          {/* ── Error / saved feedback ────────────────────────────────── */}
           {error ? (
-            <Text style={styles.errorText} accessibilityRole="alert">{error}</Text>
+            <Card style={styles.errorCard}>
+              <View style={styles.feedbackRow}>
+                <Ionicons name="alert-circle-outline" size={16} color={colors.danger} />
+                <Body style={styles.errorText}>{error}</Body>
+              </View>
+            </Card>
           ) : null}
 
           {saved ? (
             <View style={styles.savedRow}>
               <Ionicons name="checkmark-circle" size={18} color={colors.success} />
-              <Text style={styles.savedText}>
-                {sw ? 'Imehifadhiwa!' : 'Saved!'}
-              </Text>
+              <Body style={styles.savedText}>{sw ? 'Imehifadhiwa!' : 'Saved!'}</Body>
             </View>
           ) : null}
 
@@ -330,7 +295,7 @@ export default function RecordHarvest() {
             <PrimaryButton
               label={
                 saving ? (sw ? 'Inahifadhi...' : 'Saving...')
-                : saved ? (sw ? 'Imehifadhiwa' : 'Saved')
+                : saved  ? (sw ? 'Imehifadhiwa' : 'Saved')
                 : (sw ? 'Hifadhi mavuno' : 'Save harvest')
               }
               onPress={() => { void handleSave(); }}
@@ -349,30 +314,21 @@ export default function RecordHarvest() {
   );
 }
 
+function KpiItem({ value, label, warn }: { value: string; label: string; warn?: boolean }) {
+  return (
+    <View style={styles.kpiItem}>
+      <H3 style={[styles.kpiValue, warn && { color: colors.warning }]}>{value}</H3>
+      <Caption style={styles.kpiLabel}>{label}</Caption>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   scroll: { paddingBottom: spacing.xxl * 2 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.sm,
-    marginBottom: spacing.lg,
-    marginTop: spacing.sm,
-  },
-  backBtn: {
-    width: 36, height: 36, borderRadius: 18,
-    backgroundColor: colors.brandSoft,
-    alignItems: 'center', justifyContent: 'center',
-    marginTop: 2,
-  },
-  card: { marginBottom: spacing.md },
-  fieldLabel: {
-    fontSize: 14, fontWeight: '600',
-    color: colors.ink, marginBottom: 2,
-  },
-  inputRow: {
-    flexDirection: 'row', alignItems: 'center',
-    gap: spacing.sm, marginBottom: spacing.sm,
-  },
+
+  card: { marginTop: spacing.xl, marginBottom: spacing.md },
+  fieldLabel: { fontWeight: '700', marginBottom: 2 },
+  inputRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
   input: {
     backgroundColor: colors.surface,
     borderWidth: 1.5,
@@ -380,51 +336,45 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     paddingVertical: Platform.OS === 'ios' ? 12 : 9,
-    fontSize: 22, fontWeight: '700',
-    color: colors.ink, minWidth: 100,
+    fontSize: 22,
+    fontWeight: '700',
+    color: colors.ink,
+    minWidth: 100,
   },
   inputMain: { flex: 1 },
   inputWithPrefix: { flex: 1 },
-  inputPrefix: { fontSize: 15, fontWeight: '600', color: colors.muted, minWidth: 40 },
-  inputUnit: { fontSize: 16, fontWeight: '700', color: colors.muted },
-  divider: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: 'rgba(46,53,97,0.1)',
-    marginVertical: spacing.md,
-  },
+  inputPrefix: { minWidth: 40, fontWeight: '600' },
+  inputUnit: { fontWeight: '700', color: colors.muted },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: 'rgba(46,53,97,0.1)', marginVertical: spacing.md },
   paymentRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.sm },
   paymentChip: {
-    paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
-    borderRadius: radius.pill, borderWidth: 1.5,
-    borderColor: 'rgba(46,53,97,0.15)', backgroundColor: colors.surface,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: 'rgba(46,53,97,0.15)',
+    backgroundColor: colors.surface,
   },
   paymentChipActive: { borderColor: colors.brand, backgroundColor: colors.brandSoft },
-  paymentChipText: { fontSize: 13, fontWeight: '600', color: colors.muted },
+  paymentChipText: { fontWeight: '600', color: colors.muted },
   paymentChipTextActive: { color: colors.brand },
 
   kpiCard: { marginBottom: spacing.md, backgroundColor: '#F4F7EE' },
-  kpiTitle: {
-    fontSize: 12, fontWeight: '700', color: colors.muted,
-    textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: spacing.md,
-  },
+  kpiTitle: { textTransform: 'uppercase', letterSpacing: 0.6, fontWeight: '800', marginBottom: spacing.md },
   kpiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   kpiItem: { minWidth: 80 },
-  kpiValue: { fontSize: 20, fontWeight: '800', color: colors.ink },
+  kpiValue: { fontSize: 20 },
   kpiLabel: { marginTop: 2 },
-  surplusRow: {
-    flexDirection: 'row', alignItems: 'center',
-    gap: spacing.xs, marginTop: spacing.md,
-  },
-  surplusText: { color: colors.success, fontSize: 13, fontWeight: '700' },
+  surplusRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginTop: spacing.md },
+  surplusText: { color: colors.success, fontWeight: '700' },
   kpiNote: { marginTop: spacing.md, fontStyle: 'italic' },
+
+  feedbackRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+  errorCard: { marginBottom: spacing.sm, backgroundColor: colors.dangerSoft },
+  errorText: { flex: 1, color: colors.danger },
+  savedRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, marginBottom: spacing.sm },
+  savedText: { color: colors.success, fontWeight: '700' },
 
   saveBtn: { marginTop: spacing.md },
   footNote: { textAlign: 'center', marginTop: spacing.md, paddingHorizontal: spacing.lg, fontStyle: 'italic' },
-  errorText: { color: colors.danger, fontSize: 13, textAlign: 'center', marginBottom: spacing.sm },
-  savedRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, marginBottom: spacing.sm },
-  savedText: { color: colors.success, fontSize: 14, fontWeight: '700' },
-  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl, gap: spacing.md },
-  emptyText: { textAlign: 'center', color: colors.muted },
-  emptyBack: { marginTop: spacing.sm },
-  emptyBackText: { color: colors.brand, fontWeight: '700' },
 });
