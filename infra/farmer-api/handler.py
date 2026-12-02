@@ -32,6 +32,11 @@ from ask_orchestrator.ops import enqueue_review, evaluation_catalog, prompt_vers
 from farmer_views import handle_view_routes
 from knowledge import search_knowledge
 from agricultural_intelligence import build_intelligence_context
+try:
+    from evidence_extractor import extract_evidence as _extract_evidence
+    _HAS_EVIDENCE_EXTRACTOR = True
+except ImportError:
+    _HAS_EVIDENCE_EXTRACTOR = False
 from market_intelligence import nearby_intelligence, market_registry
 from pipeline_bridge import (
     ConflictError,
@@ -492,8 +497,17 @@ def ask_mkulima(farmer: dict[str, Any], payload: dict[str, Any]):
             image_data_url=image_data_url,
         )
         meta = result.get("metadata") if isinstance(result.get("metadata"), dict) else {}
+        response_text = str(result.get("text") or "")
+        # Lightweight evidence extraction — no extra LLM call
+        if _HAS_EVIDENCE_EXTRACTOR and response_text and question:
+            try:
+                extracted = _extract_evidence(question, response_text)
+                if extracted:
+                    meta = {**meta, "extractedEvidence": extracted}
+            except Exception as _ee:
+                print(f"EVIDENCE_EXTRACT_ERR {type(_ee).__name__} {_ee}")
         return respond(200, {
-            "text": result.get("text") or "",
+            "text": response_text,
             "metadata": meta,
         })
     except Exception as exc:

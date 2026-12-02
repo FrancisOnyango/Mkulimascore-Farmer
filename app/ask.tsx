@@ -26,6 +26,7 @@ import { createAskMkulimaClient } from '@/lib/ai/AskMkulimaService';
 import { ASK_UI, localizeAskList } from '@/lib/i18n/askLanguage';
 import { getAskMkulimaIntegrationStatus, type AskMkulimaIntegrationStatus } from '@/lib/ai/AskMkulimaIntegration';
 import { useMobileLayout } from '@/hooks/useMobileLayout';
+import { EvidenceConfirmCard } from '@/components/EvidenceConfirmCard';
 import type { AskScreen } from '@/domain/ask';
 import type { AskActionCard, AskMkulimaMessage } from '@/domain/types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -117,6 +118,7 @@ export default function AskMkulima() {
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [pendingPhoto, setPendingPhoto] = useState<{ uri: string; dataUrl: string; contentType: string } | null>(null);
   const [integration, setIntegration] = useState<AskMkulimaIntegrationStatus | null>(null);
+  const [dismissedEvidence, setDismissedEvidence] = useState<Set<string>>(new Set());
   const listRef = useRef<FlatList<AskMkulimaMessage>>(null);
   const showVoice = Platform.OS === 'web';
 
@@ -236,6 +238,19 @@ export default function AskMkulima() {
     });
   }
 
+  async function saveEvidence(messageId: string, evidence: NonNullable<AskMkulimaMessage['metadata']>['extractedEvidence']) {
+    if (!evidence) return;
+    try {
+      await confirmAskAction(
+        { type: 'save_evidence', label: evidence.suggestedTitle },
+        { farmId: params.farmId, question: evidence.suggestedDescription ?? evidence.suggestedTitle }
+      );
+    } catch {
+      // Ignore — confirmAskAction handles its own errors
+    }
+    setDismissedEvidence((prev) => new Set([...prev, messageId]));
+  }
+
   const lastAssistantId = [...askMessages].reverse().find((item) => item.role === 'assistant')?.id;
 
   return (
@@ -333,6 +348,8 @@ export default function AskMkulima() {
               sending={sending}
               opened={openedSource === item.id}
               speaking={speakingId === item.id}
+              evidenceDismissed={dismissedEvidence.has(item.id)}
+              language={settings.language}
               ui={ui}
               onToggleSource={() => setOpenedSource((current) => (current === item.id ? null : item.id))}
               onFollowUp={(followUp) => void send(followUp)}
@@ -340,6 +357,8 @@ export default function AskMkulima() {
               onConfirmAction={(card) => void confirmAskAction(card, { farmId: params.farmId, question: item.text })}
               onConfirmDraft={item.metadata?.draft ? () => void confirmAskDraft(item.metadata!.draft!) : undefined}
               onDismissDraft={item.metadata?.draft ? () => void dismissAskDraft() : undefined}
+              onSaveEvidence={item.metadata?.extractedEvidence ? () => saveEvidence(item.id, item.metadata!.extractedEvidence) : undefined}
+              onDismissEvidence={item.metadata?.extractedEvidence ? () => setDismissedEvidence((prev) => new Set([...prev, item.id])) : undefined}
             />
           )}
           ListFooterComponent={
@@ -425,12 +444,16 @@ function MessageBubble({
   sending,
   opened,
   speaking,
+  evidenceDismissed,
+  language,
   onToggleSource,
   onFollowUp,
   onSpeak,
   onConfirmAction,
   onConfirmDraft,
   onDismissDraft,
+  onSaveEvidence,
+  onDismissEvidence,
   ui
 }: {
   message: AskMkulimaMessage;
@@ -438,6 +461,8 @@ function MessageBubble({
   sending: boolean;
   opened: boolean;
   speaking: boolean;
+  evidenceDismissed: boolean;
+  language: 'en' | 'sw';
   ui: (typeof ASK_UI)[keyof typeof ASK_UI];
   onToggleSource: () => void;
   onFollowUp: (text: string) => void;
@@ -445,6 +470,8 @@ function MessageBubble({
   onConfirmAction: (card: AskActionCard) => void;
   onConfirmDraft?: () => void;
   onDismissDraft?: () => void;
+  onSaveEvidence?: () => Promise<void>;
+  onDismissEvidence?: () => void;
 }) {
   if (message.role === 'farmer') {
     return (
@@ -548,6 +575,14 @@ function MessageBubble({
               <Text style={styles.skipDraftText}>{ui.notNow}</Text>
             </Pressable>
           </View>
+        ) : null}
+        {last && message.metadata?.extractedEvidence && !evidenceDismissed && !sending && onSaveEvidence && onDismissEvidence ? (
+          <EvidenceConfirmCard
+            evidence={message.metadata.extractedEvidence}
+            language={language}
+            onConfirm={onSaveEvidence}
+            onDismiss={onDismissEvidence}
+          />
         ) : null}
         {last && message.metadata?.followUps.length && !sending && !message.metadata.draft ? (
           <View style={styles.inlineFollow}>

@@ -344,6 +344,21 @@ export interface AskActionCard {
   label: string;
 }
 
+export interface ExtractedEvidence {
+  category: 'pest_disease' | 'production' | 'cost' | 'activity' | 'observation';
+  crop?: string;
+  symptom?: string;
+  pest?: string;
+  disease?: string;
+  quantity?: string;
+  unit?: string;
+  location?: string;
+  season?: string;
+  suggestedTitle: string;
+  suggestedDescription: string;
+  confidence: 'high' | 'medium' | 'low';
+}
+
 export interface AskMkulimaMessageMetadata {
   intent: AskMkulimaIntent;
   sources: AskMkulimaSource[];
@@ -364,6 +379,7 @@ export interface AskMkulimaMessageMetadata {
   escalation?: { required?: boolean; reason?: string | null };
   toolsUsed?: string[];
   orchestrator?: string;
+  extractedEvidence?: ExtractedEvidence | null;
 }
 
 export interface AskMkulimaContext {

@@ -20,6 +20,7 @@ import { listFarmerPlaces } from '@/db/database';
 import type { AgriculturalPlace, PlaceFilter } from '@/domain/places';
 import { buildFarmTwin } from '@/lib/intelligence/twin';
 import { listNearbyPlaces } from '@/lib/places/nearby';
+import { NextBestQuestion } from '@/components/NextBestQuestion';
 import { colors, radius, shadow, spacing } from '@/constants/theme';
 
 const EXPOSURE_OPTIONS = [
@@ -117,6 +118,17 @@ export default function Farms() {
           onPress={() => router.push({ pathname: '/ask', params: { screen: 'farm', farmId: primaryFarm?.id ?? '' } })}
         />
       </View>
+
+      {primaryFarm ? (
+        <View style={{ marginTop: spacing.md }}>
+          <NextBestQuestion
+            farm={primaryFarm}
+            enterprises={farmEnterprises}
+            records={farmRecords}
+            language={settings.language}
+          />
+        </View>
+      ) : null}
 
       <View style={styles.switcher}>
         {farms.map((farm) => (
