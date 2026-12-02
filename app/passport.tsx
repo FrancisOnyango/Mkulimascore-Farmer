@@ -111,6 +111,29 @@ export default function PassportScreen() {
           <Body style={styles.trustLink} onPress={() => router.push('/consents')}>Review permissions</Body>
         </View>
       </Card>
+      {farms.length > 0 ? (
+        <View style={styles.visitCard}>
+          <View style={styles.visitCardTop}>
+            <View style={styles.visitIconWrap}>
+              <Text style={styles.visitIcon}>🏡</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Caption style={{ color: '#D8E8DE' }}>Farm verification</Caption>
+              <Text style={styles.visitCardTitle}>Confirm your farm information</Text>
+            </View>
+          </View>
+          <Text style={styles.visitCardBody}>
+            A verification officer visits your farm to confirm boundaries, land size, and enterprise details. This strengthens your farm profile.
+          </Text>
+          <Pressable
+            style={styles.visitBtn}
+            onPress={() => router.push(`/request-visit?farmId=${farms[0]?.id ?? ''}` as never)}
+            accessibilityRole="button"
+          >
+            <Text style={styles.visitBtnText}>Arrange a farm visit</Text>
+          </Pressable>
+        </View>
+      ) : null}
       <Card style={{ marginTop: spacing.md }}>
         <Caption>Strengthen my profile</Caption>
         <H3 style={{ marginTop: spacing.xs }}>{strength}</H3>
@@ -205,5 +228,29 @@ const styles = StyleSheet.create({
   progressFill: { height: '100%', borderRadius: 4, backgroundColor: colors.brand },
   checkRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   check: { width: 22, color: colors.muted, fontWeight: '900' },
-  checkComplete: { color: colors.success }
+  checkComplete: { color: colors.success },
+
+  visitCard: {
+    marginTop: spacing.md,
+    backgroundColor: colors.midnight,
+    borderRadius: 20,
+    padding: spacing.lg,
+    overflow: 'hidden',
+  },
+  visitCardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, marginBottom: spacing.md },
+  visitIconWrap: {
+    width: 44, height: 44, borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    alignItems: 'center', justifyContent: 'center',
+  },
+  visitIcon: { fontSize: 22 },
+  visitCardTitle: { color: '#fff', fontSize: 16, fontWeight: '800', marginTop: 2 },
+  visitCardBody: { color: '#DADAF0', fontSize: 14, lineHeight: 21, marginBottom: spacing.lg },
+  visitBtn: {
+    backgroundColor: '#fff',
+    borderRadius: 999,
+    paddingVertical: 12,
+    alignItems: 'center',
+  },
+  visitBtnText: { color: colors.midnight, fontSize: 15, fontWeight: '800' },
 });

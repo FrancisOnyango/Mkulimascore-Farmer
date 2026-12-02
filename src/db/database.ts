@@ -2560,3 +2560,55 @@ export async function requestBoundaryVerification(farmId: string) {
   });
   return request;
 }
+
+export type FarmVisitReason = 'confirm_info' | 'help_mapping' | 'correct_info';
+export type FarmVisitTimePreference = 'morning' | 'afternoon' | 'any';
+
+export async function requestFarmVisit(
+  farmId: string,
+  visitReason: FarmVisitReason,
+  preferredDate: string,
+  timePreference: FarmVisitTimePreference
+) {
+  await initDb();
+  const farm = await getFarm(farmId);
+  if (!farm) throw new Error('Farm not found');
+  const db = await getDb();
+  const now = new Date().toISOString();
+
+  const reasonLabels: Record<FarmVisitReason, string> = {
+    confirm_info: 'Confirm my farm information',
+    help_mapping: 'Help mapping my farm',
+    correct_info: 'Correct existing information'
+  };
+  const timeLabels: Record<FarmVisitTimePreference, string> = {
+    morning: 'Morning',
+    afternoon: 'Afternoon',
+    any: 'Any time'
+  };
+
+  const request: InstitutionRequest = {
+    id: Crypto.randomUUID(),
+    institution: 'MkulimaScore Verify',
+    title: 'Farm visit requested',
+    reason: `${reasonLabels[visitReason]} · ${farm.name}`,
+    dueDate: preferredDate,
+    status: 'open',
+    items: [`Preferred date: ${preferredDate}`, `Time: ${timeLabels[timePreference]}`]
+  };
+
+  await db.withTransactionAsync(async () => {
+    await upsertJson(db, 'requests', request.id, request);
+    await enqueueOutbox(db, 'FARMER_VERIFICATION_REQUESTED', {
+      farmId,
+      requestId: request.id,
+      visitReason,
+      preferredDate,
+      timePreference,
+      source: 'FARMER_APP',
+      provenance: 'FARMER_REPORTED'
+    });
+    await addActivity(db, 'farm', 'Farm visit requested', `${reasonLabels[visitReason]} · ${farm.name}`, now);
+  });
+  return request;
+}

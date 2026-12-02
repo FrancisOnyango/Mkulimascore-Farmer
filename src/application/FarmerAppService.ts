@@ -10,6 +10,7 @@ import type {
   SaleSubmission
 } from '@/domain/types';
 import type { OnboardingDraft } from '@/domain/types';
+export type { FarmVisitReason, FarmVisitTimePreference } from '@/db/database';
 import {
   addCorrectionSubmission,
   addFarmerPlace,
@@ -29,6 +30,7 @@ import {
   markReturningSession,
   restoreSampleFarm,
   requestBoundaryVerification,
+  requestFarmVisit,
   requestInstitutionLink,
   saveNationalIdClaim,
   saveFarmPlace,
@@ -166,6 +168,7 @@ export const FarmerAppService = {
 
   requestInstitutionLink,
   requestBoundaryVerification,
+  requestFarmVisit,
 
   async saveEnterpriseAttributes(enterpriseId: string, attributes: Record<string, string>) {
     const existing = await getEnterprise(enterpriseId);
