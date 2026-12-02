@@ -75,11 +75,11 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   badge: { borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
   badgeText: { color: '#fff', fontSize: 11, fontWeight: '800', letterSpacing: 0.3 },
-  prep: { color: colors.muted, fontSize: 12, fontWeight: '700' },
-  title: { color: colors.ink, fontSize: 18, fontWeight: '800', marginTop: spacing.sm },
-  body: { color: colors.text, fontSize: 14, lineHeight: 21, marginTop: 6 },
+  prep: { fontSize: 12, fontWeight: '700' },
+  title: { fontSize: 18, marginTop: spacing.sm },
+  body: { fontSize: 14, lineHeight: 21, marginTop: 6 },
   source: { color: colors.faint, fontSize: 12, fontWeight: '600', marginTop: spacing.sm },
-  origin: { color: colors.muted, fontSize: 11, fontWeight: '700', marginTop: 4 },
+  origin: { fontSize: 11, fontWeight: '700', marginTop: 4 },
   action: { color: colors.brandDark, fontSize: 14, fontWeight: '800', marginTop: spacing.sm },
   row: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
   btnSecondary: {
@@ -91,12 +91,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     justifyContent: 'center'
   },
-  btnSecondaryText: { fontWeight: '800', fontSize: 13 },
+  btnSecondaryText: { fontWeight: '800' },
   btnPrimary: {
     minHeight: 44,
     borderRadius: radius.lg,
     paddingHorizontal: spacing.md,
     justifyContent: 'center'
   },
-  btnPrimaryText: { color: '#fff', fontWeight: '800', fontSize: 13 }
+  btnPrimaryText: { color: '#fff', fontWeight: '800' }
 });

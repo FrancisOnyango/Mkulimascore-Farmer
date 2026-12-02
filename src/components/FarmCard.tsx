@@ -82,13 +82,13 @@ const styles = StyleSheet.create({
   emptyBody: { color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 4 },
   body: { padding: spacing.lg },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  name: { color: colors.ink, fontSize: 20, lineHeight: 26, fontWeight: '800' },
+  name: { fontSize: 20, lineHeight: 26 },
   place: { color: colors.muted, fontSize: 14, fontWeight: '600', marginTop: 2 },
   status: { color: colors.brand, fontSize: 12, fontWeight: '800' },
-  area: { color: colors.ink, fontSize: 18, fontWeight: '800', marginTop: spacing.md },
-  badges: { color: colors.text, fontSize: 14, fontWeight: '700', marginTop: 4 },
+  area: { fontSize: 18, marginTop: spacing.md },
+  badges: { fontSize: 14, fontWeight: '700', marginTop: 4 },
   season: { marginTop: spacing.md },
-  seasonKicker: { color: colors.faint, fontSize: 11, fontWeight: '800', letterSpacing: 0.4, textTransform: 'uppercase' },
-  seasonText: { color: colors.text, fontSize: 15, fontWeight: '700', marginTop: 2 },
+  seasonKicker: { color: colors.faint, fontWeight: '800', letterSpacing: 0.4, textTransform: 'uppercase' },
+  seasonText: { fontWeight: '700', marginTop: 2 },
   cta: { color: colors.brandDark, fontSize: 14, fontWeight: '800', marginTop: spacing.md }
 });

@@ -17,5 +17,5 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
 }
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.xxl, marginBottom: spacing.md },
-  action: { color: colors.info, fontWeight: '800', fontSize: 13 }
+  action: { color: colors.info, fontWeight: '800' }
 });

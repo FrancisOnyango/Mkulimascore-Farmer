@@ -50,5 +50,5 @@ const styles = StyleSheet.create({
     gap: 8,
     ...shadow.card
   },
-  label: { color: '#fff', fontSize: 13, fontWeight: '800', flexShrink: 1 }
+  label: { color: '#fff', fontWeight: '800', flexShrink: 1 }
 });

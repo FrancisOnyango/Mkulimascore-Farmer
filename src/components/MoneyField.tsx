@@ -40,7 +40,7 @@ export function MoneyField({
 
 const styles = StyleSheet.create({
   wrap: { marginBottom: spacing.lg },
-  label: { color: colors.ink, fontSize: 15, fontWeight: '800', marginBottom: spacing.sm },
+  label: { color: colors.ink, fontWeight: '800', marginBottom: spacing.sm },
   row: { flexDirection: 'row', gap: spacing.sm },
   unit: { minWidth: 64, borderRadius: radius.md, backgroundColor: colors.brandSoft, alignItems: 'center', justifyContent: 'center' },
   unitText: { color: colors.brandDark, fontWeight: '800' },
@@ -55,6 +55,6 @@ const styles = StyleSheet.create({
     color: colors.ink,
     fontSize: 17
   },
-  hint: { marginTop: spacing.xs, color: colors.muted, fontSize: 14, lineHeight: 20 },
+  hint: { marginTop: spacing.xs, fontSize: 14, lineHeight: 20 },
   error: { marginTop: spacing.xs, color: colors.danger, fontSize: 14, fontWeight: '700' }
 });

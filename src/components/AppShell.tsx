@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
     borderColor: '#E8D0A8',
     ...shadow.card
   },
-  offlineTitle: { color: colors.warmInk, fontSize: 15, fontWeight: '800' },
-  offlineText: { color: colors.muted, fontSize: 13, marginTop: 2, lineHeight: 19 },
-  freshness: { marginTop: spacing.xs, color: colors.muted, fontSize: 12, fontWeight: '700' }
+  offlineTitle: { color: colors.warmInk, fontWeight: '800' },
+  offlineText: { marginTop: 2 },
+  freshness: { marginTop: spacing.xs, fontSize: 12, fontWeight: '700' }
 });

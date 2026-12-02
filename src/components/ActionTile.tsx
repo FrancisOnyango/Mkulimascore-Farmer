@@ -61,6 +61,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center'
   },
   iconWrapDark: { backgroundColor: 'rgba(255,255,255,0.12)' },
-  label: { color: colors.ink, fontSize: 15, fontWeight: '800' },
+  label: { color: colors.ink, fontWeight: '800' },
   labelDark: { color: '#fff' }
 });

@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
     flexShrink: 0,
   },
-  title: { color: '#fff', fontSize: 15, fontWeight: '800', flexShrink: 1 },
+  title: { color: '#fff', fontSize: 15, flexShrink: 1 },
   badge: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
     paddingHorizontal: spacing.sm, paddingVertical: 4,
@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
     alignSelf: 'flex-start',
   },
-  expandLabel: { color: colors.muted, fontWeight: '700' },
+  expandLabel: { fontWeight: '700' },
 
   detail: {
     backgroundColor: 'rgba(255,255,255,0.05)',
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
   },
   sectionLabel: { color: '#8A93C2', fontWeight: '800', fontSize: 11, marginBottom: 2 },
   checkRow: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
-  checkText: { color: '#DADAF0', fontSize: 13, flex: 1, lineHeight: 19 },
+  checkText: { color: '#DADAF0', flex: 1 },
 
   btn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',

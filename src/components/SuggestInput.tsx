@@ -47,5 +47,5 @@ export function SuggestInput({
 const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: -spacing.md, marginBottom: spacing.lg },
   chip: { minHeight: 36, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surfaceAlt, justifyContent: 'center', paddingHorizontal: spacing.md },
-  chipText: { color: colors.brandDark, fontWeight: '800', fontSize: 13 }
+  chipText: { color: colors.brandDark, fontWeight: '800' }
 });

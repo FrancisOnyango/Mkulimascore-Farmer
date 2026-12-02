@@ -52,8 +52,8 @@ const styles = StyleSheet.create({
   status: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginBottom: spacing.sm },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success },
   statusText: { color: colors.brandDark, fontWeight: '800', fontSize: 12 },
-  title: { color: colors.ink, fontSize: 18, fontWeight: '800' },
-  detail: { color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: spacing.xs },
+  title: { fontSize: 18 },
+  detail: { lineHeight: 18, marginTop: spacing.xs },
   button: { alignSelf: 'flex-start', marginTop: spacing.md, minHeight: 42, borderRadius: radius.md, backgroundColor: colors.brandDark, justifyContent: 'center', paddingHorizontal: spacing.md },
   buttonText: { color: '#fff', fontSize: 12, fontWeight: '900' }
 });

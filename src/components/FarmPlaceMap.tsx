@@ -609,7 +609,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill
   },
   layerBtnActive: { backgroundColor: colors.brandDark },
-  layerBtnText: { fontSize: 11, fontWeight: '800', color: colors.muted },
+  layerBtnText: { fontSize: 11, fontWeight: '800' },
   layerBtnTextActive: { color: '#fff' },
 
   // Draw toolbar — top left column

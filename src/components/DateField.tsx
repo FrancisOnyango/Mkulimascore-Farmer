@@ -62,10 +62,10 @@ export function occurredAtFromField(choice: DayChoice, custom: string) {
 
 const styles = StyleSheet.create({
   wrap: { marginBottom: spacing.lg },
-  label: { color: colors.ink, fontSize: 15, fontWeight: '800', marginBottom: spacing.sm },
+  label: { color: colors.ink, fontWeight: '800', marginBottom: spacing.sm },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: { minHeight: 40, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, justifyContent: 'center', paddingHorizontal: spacing.md },
   chipOn: { backgroundColor: colors.brandDark, borderColor: colors.brandDark },
-  chipText: { color: colors.ink, fontWeight: '800', fontSize: 13 },
+  chipText: { color: colors.ink, fontWeight: '800' },
   chipTextOn: { color: '#fff' }
 });

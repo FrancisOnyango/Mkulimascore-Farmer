@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   },
   context: { flex: 1, color: colors.earthMid, fontWeight: '700', fontSize: 11 },
   skipBtn: { paddingHorizontal: spacing.sm, paddingVertical: 4 },
-  skipText: { color: colors.muted, fontWeight: '600' },
+  skipText: { fontWeight: '600' },
 
   questionText: { fontWeight: '700', fontSize: 14, lineHeight: 20, color: colors.earth },
 

@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     borderWidth: 1.5,
   },
-  label: { fontSize: 15, fontWeight: '800', letterSpacing: 0.1 },
+  label: { fontWeight: '800', letterSpacing: 0.1 },
   disabled: { opacity: 0.4 },
   pressed: { opacity: 0.82, transform: [{ scale: 0.98 }] }
 });

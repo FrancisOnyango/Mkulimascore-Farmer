@@ -49,8 +49,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     ...shadow.card
   },
-  title: { color: colors.ink, fontSize: 15, fontWeight: '800' },
-  detail: { color: colors.muted, fontSize: 12, marginTop: 2 },
+  title: { color: colors.ink, fontWeight: '800' },
+  detail: { fontSize: 12, marginTop: 2 },
   send: {
     width: 32,
     height: 32,

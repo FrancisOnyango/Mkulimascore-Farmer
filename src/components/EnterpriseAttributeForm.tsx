@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   },
   checkOn: { backgroundColor: colors.brandDark, borderColor: colors.brandDark },
   checkMark: { color: '#fff', fontWeight: '800', fontSize: 12, lineHeight: 14 },
-  boolLabel: { color: colors.text, fontWeight: '600', fontSize: 14 },
+  boolLabel: { fontWeight: '600', fontSize: 14 },
   boolLabelOn: { color: colors.brandDark },
   boolHint: { color: colors.muted, marginTop: 2 },
 
@@ -128,6 +128,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceAlt,
   },
   optionChipActive: { borderColor: colors.brandDark, backgroundColor: colors.brandSoft },
-  optionText: { color: colors.muted, fontSize: 13, fontWeight: '600' },
+  optionText: { fontWeight: '600' },
   optionTextActive: { color: colors.brandDark },
 });

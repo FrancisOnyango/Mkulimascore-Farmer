@@ -38,7 +38,7 @@ export function keyboardFor(kind?: 'default' | 'numeric' | 'decimal-pad'): Keybo
 
 const styles = StyleSheet.create({
   wrap: { marginBottom: spacing.lg },
-  label: { color: colors.ink, fontSize: 15, fontWeight: '800', marginBottom: spacing.sm },
+  label: { color: colors.ink, fontWeight: '800', marginBottom: spacing.sm },
   input: {
     minHeight: 56,
     borderRadius: radius.md,
@@ -50,6 +50,6 @@ const styles = StyleSheet.create({
     fontSize: 17
   },
   multiline: { minHeight: 96, paddingTop: spacing.md, textAlignVertical: 'top' },
-  hint: { marginTop: spacing.xs, color: colors.muted, fontSize: 14, lineHeight: 20 },
+  hint: { marginTop: spacing.xs, fontSize: 14, lineHeight: 20 },
   error: { marginTop: spacing.xs, color: colors.danger, fontSize: 14, fontWeight: '700' }
 });

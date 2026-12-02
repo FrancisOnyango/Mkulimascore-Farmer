@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center'
   },
   chipOn: { backgroundColor: colors.brandDark, borderColor: colors.brandDark },
-  chipText: { color: colors.muted, fontWeight: '800', fontSize: 12 },
+  chipText: { fontWeight: '800', fontSize: 12 },
   chipTextOn: { color: '#fff' },
   card: { marginBottom: spacing.md, padding: spacing.lg },
   row: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
