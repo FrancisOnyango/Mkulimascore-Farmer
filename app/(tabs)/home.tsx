@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import * as Speech from 'expo-speech';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
+import { Body, Caption, Eyebrow, H1, H2, H3 } from '@/components/Typography';
 import { EmptyState } from '@/components/EmptyState';
 import { HomeSkeleton } from '@/components/Skeleton';
 import { BrandMark } from '@/components/BrandMark';
@@ -342,20 +343,20 @@ export default function Home() {
         <View style={styles.heroTop}>
           <BrandMark size={36} light />
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={styles.hello} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+            <H2 style={styles.hello} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
               {hello}
-            </Text>
+            </H2>
             {farm ? (
-              <Text style={styles.farmLine} numberOfLines={1}>
+              <Caption style={styles.farmLine} numberOfLines={1}>
                 {farm.name}{farmArea ? ` · ${farmArea}` : ''}
-              </Text>
+              </Caption>
             ) : null}
             {unsynced > 0 ? (
               <View style={styles.syncPill}>
                 <Ionicons name="cloud-upload-outline" size={10} color="#FFD166" />
-                <Text style={styles.syncPillText}>
+                <Caption style={styles.syncPillText}>
                   {unsynced} {sw ? 'inangoja kutumwa' : 'waiting to sync'}
-                </Text>
+                </Caption>
               </View>
             ) : null}
           </View>
@@ -368,7 +369,7 @@ export default function Home() {
             <Ionicons name="notifications-outline" size={20} color="rgba(255,255,255,0.90)" />
             {unread > 0 ? (
               <View style={styles.bellBadge}>
-                <Text style={styles.bellBadgeText}>{unread > 9 ? '9+' : unread}</Text>
+                <Caption style={styles.bellBadgeText}>{unread > 9 ? '9+' : unread}</Caption>
               </View>
             ) : null}
           </Pressable>
@@ -377,19 +378,19 @@ export default function Home() {
         {/* Weather + date */}
         {wx ? (
           <View style={styles.wxRow}>
-            <Text style={styles.wxTemp}>{wx.temp}</Text>
+            <H1 style={styles.wxTemp}>{wx.temp}</H1>
             <View style={styles.wxRight}>
               <View style={[styles.wxPill, wx.level !== 'ok' && styles.wxPillActive]}>
                 <Ionicons name={wx.icon} size={12} color={wx.level === 'ok' ? 'rgba(255,255,255,0.65)' : '#fff'} />
-                <Text style={[styles.wxCondition, wx.level !== 'ok' && styles.wxConditionActive]}>
+                <Caption style={[styles.wxCondition, wx.level !== 'ok' && styles.wxConditionActive]}>
                   {wx.condition}
-                </Text>
+                </Caption>
               </View>
-              <Text style={styles.dateText}>{today}</Text>
+              <Caption style={styles.dateText}>{today}</Caption>
             </View>
           </View>
         ) : (
-          <Text style={styles.dateText}>{today}</Text>
+          <Caption style={styles.dateText}>{today}</Caption>
         )}
       </View>
 
@@ -402,18 +403,18 @@ export default function Home() {
         >
           <View style={styles.advisoryHeader}>
             <View style={[styles.priorityDot, { backgroundColor: pm.border }]} />
-            <Text style={[styles.advisoryKicker, { color: pm.text }]}>
+            <Caption style={[styles.advisoryKicker, { color: pm.text }]}>
               {sw ? pm.labelSw : pm.label}
-            </Text>
+            </Caption>
             <View style={styles.advisoryKickerSpacer} />
             <Ionicons name="chevron-forward" size={14} color={pm.text} style={{ opacity: 0.6 }} />
           </View>
-          <Text style={[styles.advisoryHeadline, { color: colors.ink }]}>{advisory.headline}</Text>
-          <Text style={styles.advisoryBody}>{advisory.body}</Text>
+          <H2 style={[styles.advisoryHeadline, { color: colors.ink }]}>{advisory.headline}</H2>
+          <Body style={styles.advisoryBody}>{advisory.body}</Body>
         </Pressable>
         <View style={[styles.advisoryFooter, { borderTopColor: pm.border + '33' }]}>
           <Ionicons name="git-network-outline" size={12} color={colors.muted} />
-          <Text style={styles.advisorySource}>{advisory.source}</Text>
+          <Caption style={styles.advisorySource}>{advisory.source}</Caption>
           <View style={{ flex: 1 }} />
           {/* Field check CTA for crop stress anomalies */}
           {(crop?.conditionClass === 'stress_possible' || crop?.conditionClass === 'stress_likely') && farm ? (
@@ -427,9 +428,9 @@ export default function Home() {
               accessibilityLabel={sw ? 'Niambie unachokiona' : 'Tell us what you see'}
             >
               <Ionicons name="eye-outline" size={14} color={pm.text} />
-              <Text style={[styles.advisoryAction, { color: pm.text }]}>
+              <Caption style={[styles.advisoryAction, { color: pm.text }]}>
                 {sw ? 'Niambie' : 'Tell us'}
-              </Text>
+              </Caption>
             </Pressable>
           ) : advisory.action ? (
             <Pressable
@@ -443,9 +444,9 @@ export default function Home() {
                 size={14}
                 color={pm.text}
               />
-              <Text style={[styles.advisoryAction, { color: pm.text }]}>
+              <Caption style={[styles.advisoryAction, { color: pm.text }]}>
                 {speaking ? (sw ? 'Simama' : 'Stop') : (sw ? 'Sikiliza' : 'Listen')}
-              </Text>
+              </Caption>
             </Pressable>
           ) : null}
         </View>
@@ -461,9 +462,9 @@ export default function Home() {
         >
           {farmWeather!.forecast.slice(0, 7).map((day, i) => (
             <View key={i} style={[styles.forecastDay, i === 0 && styles.forecastDayToday]}>
-              <Text style={[styles.forecastDayLabel, i === 0 && styles.forecastDayLabelToday]}>
+              <Caption style={[styles.forecastDayLabel, i === 0 && styles.forecastDayLabelToday]}>
                 {formatForecastDay(day.day, i, sw)}
-              </Text>
+              </Caption>
               <Ionicons
                 name={conditionIcon(day.condition)}
                 size={18}
@@ -472,15 +473,15 @@ export default function Home() {
                   : (day.rainProbabilityPct > 50 ? colors.info : colors.muted)
                 }
               />
-              <Text style={[styles.forecastTemp, i === 0 && styles.forecastTempToday]}>
+              <Caption style={[styles.forecastTemp, i === 0 && styles.forecastTempToday]}>
                 {day.temperatureHighC}°
-              </Text>
+              </Caption>
               {day.rainProbabilityPct > 20 ? (
                 <View style={styles.forecastRainRow}>
                   <Ionicons name="water-outline" size={9} color={i === 0 ? '#7CC4F7' : colors.info} />
-                  <Text style={[styles.forecastRainPct, i === 0 && { color: '#7CC4F7' }]}>
+                  <Caption style={[styles.forecastRainPct, i === 0 && { color: '#7CC4F7' }]}>
                     {day.rainProbabilityPct}%
-                  </Text>
+                  </Caption>
                 </View>
               ) : null}
             </View>
@@ -503,10 +504,10 @@ export default function Home() {
         return (
           <View style={styles.progressCard}>
             <View style={styles.progressHeader}>
-              <Text style={styles.progressLabel}>
+              <Caption style={styles.progressLabel}>
                 {sw ? 'Nguvu ya wasifu' : 'Farm profile strength'}
-              </Text>
-              <Text style={styles.progressFraction}>{done}/{steps.length}</Text>
+              </Caption>
+              <Caption style={styles.progressFraction}>{done}/{steps.length}</Caption>
             </View>
             <View style={styles.progressTrack}>
               <View style={[styles.progressFill, { width: `${(done / steps.length) * 100}%` as `${number}%` }]} />
@@ -517,9 +518,9 @@ export default function Home() {
                 style={styles.progressNext}
                 accessibilityRole="button"
               >
-                <Text style={styles.progressNextText}>
+                <Caption style={styles.progressNextText}>
                   {sw ? `Kinachofuata: ${nextStep.label}` : `Next: ${nextStep.label}`}
-                </Text>
+                </Caption>
                 <Ionicons name="chevron-forward" size={12} color={colors.brand} />
               </Pressable>
             ) : null}
@@ -530,22 +531,22 @@ export default function Home() {
       {/* ── First-week onboarding prompt ────────────────────────────────────── */}
       {enterprises.length === 0 ? (
         <View style={styles.onboardCard}>
-          <Text style={styles.onboardTitle}>
+          <H3 style={styles.onboardTitle}>
             {sw ? 'Anza hapa — hatua 4 tu' : 'Get started — 4 steps'}
-          </Text>
-          <Text style={styles.onboardBody}>
+          </H3>
+          <Body style={styles.onboardBody}>
             {sw
               ? 'Ongeza shamba lako, unaolima, rekodi ya kwanza, na muunganisho wa ushirika.'
               : 'Add your farm, what you grow, your first record, and connect your cooperative.'}
-          </Text>
+          </Body>
           <Pressable
             style={styles.onboardBtn}
             onPress={() => router.push('/add')}
             accessibilityRole="button"
           >
-            <Text style={styles.onboardBtnText}>
+            <Body style={styles.onboardBtnText}>
               {sw ? 'Anza sasa' : 'Get started'}
-            </Text>
+            </Body>
           </Pressable>
         </View>
       ) : null}
@@ -566,9 +567,9 @@ export default function Home() {
               accessibilityRole="button"
               accessibilityLabel={`${m.commodity} ${m.observedPrice}`}
             >
-              <Text style={styles.marketCommodity} numberOfLines={1}>{m.commodity}</Text>
-              <Text style={styles.marketPrice}>{m.observedPrice}</Text>
-              <Text style={styles.marketMovement}>{m.movementLabel}</Text>
+              <Caption style={styles.marketCommodity} numberOfLines={1}>{m.commodity}</Caption>
+              <Body style={styles.marketPrice}>{m.observedPrice}</Body>
+              <Caption style={styles.marketMovement}>{m.movementLabel}</Caption>
             </Pressable>
           ))}
         </ScrollView>
@@ -590,15 +591,15 @@ export default function Home() {
         </View>
 
         <View style={{ flex: 1 }}>
-          <Text style={styles.askTitle}>{sw ? 'Uliza Mkulima' : 'Ask Mkulima'}</Text>
-          <Text style={styles.askSub}>
+          <H3 style={styles.askTitle}>{sw ? 'Uliza Mkulima' : 'Ask Mkulima'}</H3>
+          <Caption style={styles.askSub}>
             {sw ? 'Swali lolote kuhusu shamba lako' : 'Any question about your farm'}
-          </Text>
+          </Caption>
         </View>
 
         {/* AI badge */}
         <View style={styles.aiBadge}>
-          <Text style={styles.aiBadgeText}>AI</Text>
+          <Caption style={styles.aiBadgeText}>AI</Caption>
         </View>
       </Pressable>
 
@@ -608,17 +609,17 @@ export default function Home() {
           {farmWeather ? (
             <Pressable style={styles.intelItem} onPress={() => router.push('/insights/crop' as never)} accessibilityRole="button">
               <Ionicons name="thermometer-outline" size={16} color={colors.info} />
-              <Text style={styles.intelLabel}>{sw ? 'Hewa' : 'Weather'}</Text>
-              <Text style={styles.intelValue}>
+              <Caption style={styles.intelLabel}>{sw ? 'Hewa' : 'Weather'}</Caption>
+              <Body style={styles.intelValue}>
                 {farmWeather.temperatureHighC ? `${farmWeather.temperatureHighC}°C` : '—'}
-              </Text>
+              </Body>
             </Pressable>
           ) : null}
           {crop ? (
             <Pressable style={[styles.intelItem, styles.intelItemMid]} onPress={() => router.push('/insights/crop' as never)} accessibilityRole="button">
               <Ionicons name="leaf-outline" size={16} color={colors.earthMid} />
-              <Text style={styles.intelLabel}>{sw ? 'Mazao' : 'Crops'}</Text>
-              <Text style={[styles.intelValue, {
+              <Caption style={styles.intelLabel}>{sw ? 'Mazao' : 'Crops'}</Caption>
+              <Body style={[styles.intelValue, {
                 color: crop.conditionClass === 'stress_likely' ? colors.danger
                   : crop.conditionClass === 'stress_possible' ? colors.warning
                   : colors.success
@@ -627,19 +628,19 @@ export default function Home() {
                   : crop.conditionClass === 'stress_possible' ? (sw ? 'Angalia' : 'Watch')
                   : crop.conditionClass === 'stable' || crop.conditionClass === 'improving' ? (sw ? 'Nzuri' : 'Good')
                   : '—'}
-              </Text>
+              </Body>
             </Pressable>
           ) : null}
           {soil ? (
             <Pressable style={styles.intelItem} onPress={() => router.push('/insights/soil' as never)} accessibilityRole="button">
               <Ionicons name="layers-outline" size={16} color={colors.harvest} />
-              <Text style={styles.intelLabel}>{sw ? 'Udongo' : 'Soil'}</Text>
-              <Text style={styles.intelValue}>
+              <Caption style={styles.intelLabel}>{sw ? 'Udongo' : 'Soil'}</Caption>
+              <Body style={styles.intelValue}>
                 {soil.phClass === 'neutral' ? (sw ? 'Bora' : 'Optimal')
                   : soil.phClass?.includes('acidic') ? (sw ? 'Asidi' : 'Acidic')
                   : soil.phClass?.includes('alkaline') ? (sw ? 'Alkali' : 'Alkaline')
                   : '—'}
-              </Text>
+              </Body>
             </Pressable>
           ) : null}
         </View>
@@ -648,9 +649,9 @@ export default function Home() {
       {/* ── Mkulima intelligence ────────────────────────────────────────────── */}
       {insights.length > 0 ? (
         <View style={styles.intelligenceSection}>
-          <Text style={styles.intelligenceKicker}>
+          <Eyebrow style={styles.intelligenceKicker}>
             {sw ? 'Akili ya Mkulima' : 'Mkulima intelligence'}
-          </Text>
+          </Eyebrow>
           {insights.map((insight) => (
             <InsightCard key={insight.id} insight={insight} />
           ))}
@@ -665,8 +666,8 @@ export default function Home() {
               <Ionicons name="water" size={18} color={colors.info} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.enterpriseTitle}>{dairyEnterprise.name}</Text>
-              <Text style={styles.enterpriseSub} numberOfLines={1}>{dairyEnterprise.summary}</Text>
+              <Body style={styles.enterpriseTitle}>{dairyEnterprise.name}</Body>
+              <Caption style={styles.enterpriseSub} numberOfLines={1}>{dairyEnterprise.summary}</Caption>
             </View>
           </View>
           <View style={styles.enterpriseActions}>
@@ -677,7 +678,7 @@ export default function Home() {
               accessibilityLabel={sw ? 'Rekodi maziwa' : 'Record milk'}
             >
               <Ionicons name="add-circle-outline" size={15} color="#fff" />
-              <Text style={styles.enterpriseBtnText}>{sw ? 'Rekodi maziwa' : 'Record milk'}</Text>
+              <Caption style={styles.enterpriseBtnText}>{sw ? 'Rekodi maziwa' : 'Record milk'}</Caption>
             </Pressable>
             <Pressable
               onPress={() => router.push({ pathname: '/ask', params: { screen: 'home' } })}
@@ -686,7 +687,7 @@ export default function Home() {
               accessibilityLabel={sw ? 'Pata ushauri' : 'Get advice'}
             >
               <Ionicons name="chatbubble-ellipses-outline" size={15} color={colors.brand} />
-              <Text style={[styles.enterpriseBtnText, { color: colors.brand }]}>{sw ? 'Pata ushauri' : 'Get advice'}</Text>
+              <Caption style={[styles.enterpriseBtnText, { color: colors.brand }]}>{sw ? 'Pata ushauri' : 'Get advice'}</Caption>
             </Pressable>
           </View>
         </View>
@@ -700,8 +701,8 @@ export default function Home() {
               <Ionicons name="leaf" size={18} color={colors.success} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.enterpriseTitle}>{cropEnterprise.name}</Text>
-              <Text style={styles.enterpriseSub} numberOfLines={1}>{cropEnterprise.summary}</Text>
+              <Body style={styles.enterpriseTitle}>{cropEnterprise.name}</Body>
+              <Caption style={styles.enterpriseSub} numberOfLines={1}>{cropEnterprise.summary}</Caption>
             </View>
           </View>
           <View style={styles.enterpriseActions}>
@@ -712,7 +713,7 @@ export default function Home() {
               accessibilityLabel={sw ? 'Rekodi upandaji' : 'Record planting'}
             >
               <Ionicons name="add-circle-outline" size={15} color="#fff" />
-              <Text style={styles.enterpriseBtnText}>{sw ? 'Upandaji' : 'Record planting'}</Text>
+              <Caption style={styles.enterpriseBtnText}>{sw ? 'Upandaji' : 'Record planting'}</Caption>
             </Pressable>
             <Pressable
               onPress={() => router.push({ pathname: '/record-harvest', params: { enterpriseId: cropEnterprise.id } })}
@@ -721,7 +722,7 @@ export default function Home() {
               accessibilityLabel={sw ? 'Rekodi mavuno' : 'Record harvest'}
             >
               <Ionicons name="basket-outline" size={15} color={colors.success} />
-              <Text style={[styles.enterpriseBtnText, { color: colors.success }]}>{sw ? 'Mavuno' : 'Harvest'}</Text>
+              <Caption style={[styles.enterpriseBtnText, { color: colors.success }]}>{sw ? 'Mavuno' : 'Harvest'}</Caption>
             </Pressable>
             <Pressable
               onPress={() => router.push({ pathname: '/ask', params: { screen: 'home' } })}
@@ -730,14 +731,14 @@ export default function Home() {
               accessibilityLabel={sw ? 'Pata ushauri' : 'Get advice'}
             >
               <Ionicons name="chatbubble-ellipses-outline" size={15} color={colors.brand} />
-              <Text style={[styles.enterpriseBtnText, { color: colors.brand }]}>{sw ? 'Ushauri' : 'Ask'}</Text>
+              <Caption style={[styles.enterpriseBtnText, { color: colors.brand }]}>{sw ? 'Ushauri' : 'Ask'}</Caption>
             </Pressable>
           </View>
         </View>
       ) : null}
 
       {/* ── Quick actions ────────────────────────────────────────────────────── */}
-      <Text style={styles.actionsKicker}>{sw ? 'Tunaweza kukusaidia?' : 'What can we help you with?'}</Text>
+      <Eyebrow style={styles.actionsKicker}>{sw ? 'Tunaweza kukusaidia?' : 'What can we help you with?'}</Eyebrow>
       <View style={styles.actionsGrid}>
         {actions.map((action) => (
           <Pressable
@@ -750,8 +751,8 @@ export default function Home() {
             <View style={[styles.actionIconWrap, { backgroundColor: action.accent + '22' }]}>
               <Ionicons name={action.icon} size={20} color={action.accent} />
             </View>
-            <Text style={[styles.actionTitle, { color: action.accent }]}>{action.title}</Text>
-            <Text style={styles.actionSub} numberOfLines={2}>{action.sub}</Text>
+            <Body style={[styles.actionTitle, { color: action.accent }]}>{action.title}</Body>
+            <Caption style={styles.actionSub} numberOfLines={2}>{action.sub}</Caption>
           </Pressable>
         ))}
       </View>
