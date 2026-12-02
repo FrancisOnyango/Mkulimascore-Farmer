@@ -20,7 +20,8 @@ $files = Get-ChildItem -Path $cwd -Recurse -File | Where-Object {
     $rel -notmatch 'cloudfront.*\.json' -and
     $rel -notmatch '_seed_params\.json' -and
     $rel -notmatch 'seed_knowledge.*\.py$' -and
-    $rel -notmatch 'merge_corpus\.py$'
+    $rel -notmatch 'merge_corpus\.py$' -and
+    $rel -notmatch 'verify\.ps1$'
 }
 foreach ($file in $files) {
     $entryName = $file.FullName.Substring($cwd.Length + 1).Replace('\', '/')

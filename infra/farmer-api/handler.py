@@ -31,7 +31,8 @@ from ask_orchestrator.actions import build_confirmation_records
 from ask_orchestrator.ops import enqueue_review, evaluation_catalog, prompt_version_info
 from farmer_views import handle_view_routes
 from knowledge import search_knowledge
-from market_intelligence import nearby_intelligence
+from agricultural_intelligence import build_intelligence_context
+from market_intelligence import nearby_intelligence, market_registry
 from pipeline_bridge import (
     ConflictError,
     check_idempotency,
@@ -229,10 +230,24 @@ def route(method: str, path: str, event: dict[str, Any]):
         return market_nearby(farmer, event)
     if path == "/api/v1/farmer/markets" and method == "GET":
         return market_nearby(farmer, event)
+    if path == "/api/v1/farmer/market-registry" and method == "GET":
+        return handle_market_registry(farmer, event)
     if path == "/api/v1/farmer/places/nearby" and method == "GET":
         return places_nearby(farmer, event)
     if path.startswith("/api/v1/farmer/places/") and method == "GET":
         return place_detail(path.rsplit("/", 1)[-1])
+
+    # Agricultural intelligence events (canonical loop triggers)
+    if path == "/api/v1/farmer/intelligence/context" and method == "GET":
+        return handle_intelligence_context(farmer, event)
+    if path == "/api/v1/farmer/intelligence/events" and method == "POST":
+        return handle_intelligence_event(farmer, body(event))
+
+    # Verification — visit request and status
+    if path == "/api/v1/farmer/verification/request" and method == "POST":
+        return handle_verification_request(farmer, body(event))
+    if path == "/api/v1/farmer/verification/status" and method == "GET":
+        return handle_verification_status(farmer)
 
     if path.startswith("/api/v1/farmer/"):
         return respond(404, {"detail": "Not Found"})
@@ -1485,3 +1500,193 @@ class AuthError(Exception):
         self.status = status
         self.detail = detail
         super().__init__(detail)
+
+
+# ---------------------------------------------------------------------------
+# Market registry handler
+# ---------------------------------------------------------------------------
+
+def handle_market_registry(farmer: dict[str, Any], event: dict[str, Any]):
+    params = event.get("queryStringParameters") or {}
+    classification = params.get("classification")
+    commodity = params.get("commodity")
+    radius_km = float(params.get("radius_km") or "200")
+    lat = None
+    lng = None
+    farms = items(farmer["msid"], "FARM#")
+    farm = next((f for f in farms if f.get("latitude") is not None and f.get("longitude") is not None), None)
+    if farm:
+        lat = float(farm["latitude"])
+        lng = float(farm["longitude"])
+    result = market_registry(lat=lat, lng=lng, classification=classification, commodity=commodity, radius_km=radius_km)
+    return respond(200, result)
+
+
+# ---------------------------------------------------------------------------
+# Agricultural intelligence context handler
+# ---------------------------------------------------------------------------
+
+def handle_intelligence_context(farmer: dict[str, Any], event: dict[str, Any]):
+    msid = farmer["msid"]
+    farms = items(msid, "FARM#")
+    enterprises = items(msid, "ENTERPRISE#")
+    records = items(msid, "RECORD#")
+    weather_rows = items(msid, "WEATHER#")
+    weather = weather_rows[0] if weather_rows else None
+
+    markets_list: list[dict[str, Any]] = []
+    farm_with_coords = next((f for f in farms if f.get("latitude") is not None and f.get("longitude") is not None), None)
+    if farm_with_coords:
+        try:
+            mkt = nearby_intelligence(
+                float(farm_with_coords["latitude"]),
+                float(farm_with_coords["longitude"]),
+                cache_get=read_market_cache,
+                cache_put=write_market_cache,
+            )
+            markets_list = list(mkt.get("produce") or mkt.get("nearby") or [])
+        except Exception as exc:
+            print(f"INTEL_MARKETS_ERR {type(exc).__name__} {exc}")
+
+    try:
+        context = build_intelligence_context(
+            farmer=farmer,
+            farms=farms,
+            enterprises=enterprises,
+            records=records,
+            weather=weather,
+            markets=markets_list,
+        )
+        return respond(200, context)
+    except Exception as exc:
+        print(f"INTEL_CONTEXT_ERR {type(exc).__name__} {exc}")
+        return respond(500, {"detail": "INTELLIGENCE_CONTEXT_ERROR"})
+
+
+# ---------------------------------------------------------------------------
+# Intelligence event handler (canonical loop trigger)
+# ---------------------------------------------------------------------------
+
+INTELLIGENCE_EVENT_TYPES = frozenset({
+    "FARM_REGISTERED",
+    "FARM_GEOMETRY_ACCEPTED",
+    "GEO_ENRICHMENT_COMPLETED",
+    "ENTERPRISE_UPDATED",
+    "INTELLIGENCE_GENERATED",
+    "VERIFICATION_REQUIRED",
+    "VERIFICATION_COMPLETED",
+    "CANONICAL_RECORD_UPDATED",
+    "ADVISORY_PUBLISHED",
+})
+
+
+def handle_intelligence_event(farmer: dict[str, Any], payload: dict[str, Any]):
+    event_type = str(payload.get("eventType") or "").upper()
+    if event_type not in INTELLIGENCE_EVENT_TYPES:
+        return respond(400, {"detail": f"Unknown event type: {event_type}"})
+
+    msid = farmer["msid"]
+    event_id = str(uuid.uuid4())
+    now = utcnow()
+
+    # Persist the event for downstream consumption and audit
+    event_record = {
+        "id": event_id,
+        "eventType": event_type,
+        "msid": msid,
+        "payload": payload.get("payload") or {},
+        "source": payload.get("source") or "farmer-app",
+        "occurredAt": now,
+        "status": "RECEIVED",
+    }
+    put_child(msid, f"INTEL_EVENT#{event_id}", event_record)
+
+    # Side effects per event type
+    if event_type in ("FARM_REGISTERED", "FARM_GEOMETRY_ACCEPTED", "ENTERPRISE_UPDATED", "CANONICAL_RECORD_UPDATED"):
+        # Invalidate cached insights so they regenerate with updated context
+        existing_insights = items(msid, "INSIGHT#")
+        for insight in existing_insights:
+            insight_id = insight.get("id") or ""
+            if insight_id:
+                try:
+                    table.delete_item(Key={"pk": f"FARMER#{msid}", "sk": f"INSIGHT#{insight_id}"})
+                except Exception as exc:
+                    print(f"INTEL_EVENT_INVALIDATE_ERR {exc}")
+
+    if event_type == "VERIFICATION_COMPLETED":
+        # Update farm verification status if evidence payload includes it
+        evidence = payload.get("payload") or {}
+        farm_id = evidence.get("farmId")
+        if farm_id:
+            try:
+                table.update_item(
+                    Key={"pk": f"FARMER#{msid}", "sk": f"FARM#{farm_id}"},
+                    UpdateExpression="SET verification = :v, verifiedAt = :t",
+                    ExpressionAttributeValues={":v": "verified", ":t": now},
+                )
+            except Exception as exc:
+                print(f"INTEL_EVENT_VERIFY_UPDATE_ERR {exc}")
+
+    return respond(200, {"eventId": event_id, "eventType": event_type, "status": "RECEIVED", "occurredAt": now})
+
+
+# ---------------------------------------------------------------------------
+# Verification visit request and status
+# ---------------------------------------------------------------------------
+
+def handle_verification_request(farmer: dict[str, Any], payload: dict[str, Any]):
+    msid = farmer["msid"]
+    request_id = str(uuid.uuid4())
+    now = utcnow()
+
+    farm_id = payload.get("farmId") or ""
+    reason = str(payload.get("reason") or "farmer_requested")
+    availability = payload.get("availability") or {}
+    contact_phone = payload.get("contactPhone") or farmer.get("msisdn") or ""
+
+    if not farm_id:
+        # Default to first farm
+        farms = items(msid, "FARM#")
+        if farms:
+            farm_id = farms[0].get("id") or ""
+
+    request_record = {
+        "id": request_id,
+        "type": "VERIFICATION_REQUEST",
+        "msid": msid,
+        "farmId": farm_id,
+        "reason": reason,
+        "availability": availability,
+        "contactPhone": contact_phone,
+        "status": "PENDING",
+        "requestedAt": now,
+        "updatedAt": now,
+        "notes": str(payload.get("notes") or "")[:500],
+    }
+
+    put_child(msid, f"VERIFY_REQUEST#{request_id}", request_record)
+
+    # Also emit an intelligence event for downstream case creation
+    put_child(msid, f"INTEL_EVENT#{str(uuid.uuid4())}", {
+        "id": str(uuid.uuid4()),
+        "eventType": "VERIFICATION_REQUIRED",
+        "msid": msid,
+        "payload": {"requestId": request_id, "farmId": farm_id, "reason": reason},
+        "source": "farmer-app",
+        "occurredAt": now,
+        "status": "RECEIVED",
+    })
+
+    return respond(201, {
+        "requestId": request_id,
+        "status": "PENDING",
+        "message": "Your visit request has been received. Our verification team will contact you.",
+        "requestedAt": now,
+    })
+
+
+def handle_verification_status(farmer: dict[str, Any]):
+    msid = farmer["msid"]
+    requests = items(msid, "VERIFY_REQUEST#")
+    requests.sort(key=lambda r: str(r.get("requestedAt") or ""), reverse=True)
+    return respond(200, {"verificationRequests": requests})

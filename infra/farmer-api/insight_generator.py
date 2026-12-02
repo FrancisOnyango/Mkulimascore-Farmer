@@ -14,6 +14,12 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
+try:
+    from agricultural_intelligence import build_intelligence_context
+    _HAS_INTEL_ENGINE = True
+except ImportError:
+    _HAS_INTEL_ENGINE = False
+
 
 BEDROCK_REGION = os.environ.get("BEDROCK_REGION") or os.environ.get("AWS_REGION") or "us-east-1"
 BEDROCK_MODEL_ID = os.environ.get("BEDROCK_MODEL_ID") or ""
@@ -29,10 +35,13 @@ RULES:
 - If a data field is missing or zero, do not guess — skip that insight or note the gap.
 - MkulimaScore does NOT offer loans or fund farmers. It helps farmers understand their readiness to access finance from partner institutions.
 - Never promise a loan, credit approval, or specific credit amount.
+- If 'agriculturalIntelligence' is present in the context, USE it: reflect evidenceQuality tier, cropSuitability findings, productionStage advisory and topRecommendations where relevant.
+- If 'agriculturalIntelligence.topRecommendations' contains HIGH priority items, include at least one insight reflecting that recommendation.
+- If 'agriculturalIntelligence.farmHealth' shows CONCERN, include a farm health insight.
 - Keep 'value' short (1-6 words). Keep 'explanation' to 1-2 plain sentences.
 - Tone 'attention' = farmer should act soon. 'positive' = good news / strength. 'neutral' = informational.
 - Write in plain Kenyan English. If farmer language is 'sw', write in plain Kiswahili.
-- 'sourceLabel' names the data source (e.g. "Your dairy records", "KAMIS market data", "Your farm profile").
+- 'sourceLabel' names the data source (e.g. "Your dairy records", "KAMIS market data", "MkulimaScore farm assessment").
 - 'action' is optional — only add when there is a clear, safe next step.
 - Return ONLY a valid JSON array — no markdown, no preamble, no explanation outside the array.
 
@@ -73,6 +82,29 @@ def generate_insights(
 
     now = datetime.now(timezone.utc).isoformat()
     context = _build_context(farmer, farms, enterprises, records, activity, weather, markets, now)
+
+    # Enrich context with deterministic agricultural intelligence assessments
+    if _HAS_INTEL_ENGINE:
+        try:
+            intel = build_intelligence_context(
+                farmer=farmer,
+                farms=farms,
+                enterprises=enterprises,
+                records=records,
+                weather=weather,
+                markets=markets,
+            )
+            context["agriculturalIntelligence"] = {
+                "evidenceQuality": intel.get("evidenceQuality"),
+                "cropSuitability": intel.get("cropSuitability"),
+                "marketOpportunity": intel.get("marketOpportunity"),
+                "productionStage": intel.get("productionStage"),
+                "farmHealth": intel.get("farmHealth"),
+                "topRecommendations": (intel.get("recommendations") or [])[:3],
+            }
+        except Exception as exc:
+            print(f"INSIGHT_INTEL_ENGINE_ERR {type(exc).__name__} {exc}")
+
     prompt = json.dumps(context, ensure_ascii=True)
 
     try:
