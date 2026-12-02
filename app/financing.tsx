@@ -1,10 +1,10 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
 import { AskBar } from '@/components/AskBar';
-import { Body, Caption, H2, H3 } from '@/components/Typography';
+import { Body, Caption, Eyebrow, H2, H3 } from '@/components/Typography';
 import { Card } from '@/components/Card';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { ReadinessChecklist, type ReadinessItem } from '@/components/ReadinessChecklist';
@@ -87,8 +87,8 @@ export default function Financing() {
       {intentMeta ? (
         <View style={styles.intentBanner}>
           <View style={{ flex: 1 }}>
-            <Caption style={{ color: colors.brand }}>Filtered for</Caption>
-            <Text style={styles.intentLabel}>{intentMeta.en}</Text>
+            <Eyebrow style={{ color: colors.brand }}>Filtered for</Eyebrow>
+            <H3 style={styles.intentLabel}>{intentMeta.en}</H3>
           </View>
           <Pressable
             onPress={() => router.push('/financing-start' as never)}
@@ -96,7 +96,7 @@ export default function Financing() {
             accessibilityRole="button"
             accessibilityLabel="Change"
           >
-            <Text style={styles.changeBtnText}>Change</Text>
+            <Caption style={styles.changeBtnText}>Change</Caption>
           </Pressable>
         </View>
       ) : null}
@@ -212,13 +212,9 @@ function ProductCard({ product }: { product: FinancialProduct }) {
       ) : null}
 
       {product.applyRoute ? (
-        <Pressable
-          onPress={() => router.push('/connect-institution')}
-          style={styles.applyButton}
-          accessibilityRole="button"
-        >
-          <Text style={styles.applyButtonText}>Express interest</Text>
-        </Pressable>
+        <View style={{ marginTop: spacing.lg }}>
+          <PrimaryButton label="Express interest" onPress={() => router.push('/connect-institution')} />
+        </View>
       ) : null}
     </Card>
   );
@@ -257,6 +253,4 @@ const styles = StyleSheet.create({
   metaValue: { fontWeight: '800', fontSize: 14 },
   eligRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, marginTop: spacing.xs },
   eligDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.brand, marginTop: 7, flexShrink: 0 },
-  applyButton: { marginTop: spacing.lg, minHeight: 46, borderRadius: radius.md, backgroundColor: colors.brandDark, alignItems: 'center', justifyContent: 'center' },
-  applyButtonText: { color: '#fff', fontWeight: '800', fontSize: 15 }
 });
