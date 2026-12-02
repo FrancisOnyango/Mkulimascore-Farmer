@@ -45,14 +45,21 @@ def search_knowledge(question: str, sector: str | None = None, limit: int = 3) -
 
 
 def _search_postgres(question: str, sector: str | None, limit: int) -> list[dict[str, Any]]:
+    # Rank text-matching rows above sector-only rows.
+    # Within text matches, blend ts_rank with a mild authority-tier boost so a
+    # highly-relevant tier-C entry (e.g. mastitis from FAO) outranks an
+    # unrelated tier-A entry that merely shares the same value chain.
     sql = """
         SELECT id, title, farmer_line, source_organisation, authority_tier, source_url,
                ts_rank(search_tsv, plainto_tsquery('simple', :q)) AS rank
         FROM agri_knowledge
         WHERE search_tsv @@ plainto_tsquery('simple', :q)
            OR (:sector <> '' AND :sector = ANY(value_chains))
-        ORDER BY authority_tier ASC,
-                 ts_rank(search_tsv, plainto_tsquery('simple', :q)) DESC
+        ORDER BY
+            CASE WHEN search_tsv @@ plainto_tsquery('simple', :q) THEN 1 ELSE 0 END DESC,
+            ts_rank(search_tsv, plainto_tsquery('simple', :q))
+              * CASE authority_tier WHEN 'A' THEN 1.3 WHEN 'B' THEN 1.1 ELSE 1.0 END DESC,
+            authority_tier ASC
         LIMIT :limit
     """
     result = _client().execute_statement(
