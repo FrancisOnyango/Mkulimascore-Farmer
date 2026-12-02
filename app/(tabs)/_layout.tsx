@@ -35,7 +35,7 @@ export default function TabsLayout() {
           paddingTop: 4,
           paddingBottom: tabBottomInset,
           borderTopWidth: StyleSheet.hairlineWidth,
-          borderTopColor: 'rgba(46,53,97,0.12)',
+          borderTopColor: 'rgba(14,59,34,0.10)',
           backgroundColor: colors.surfaceGlass,
           elevation: 8,
           shadowColor: colors.brandDark,

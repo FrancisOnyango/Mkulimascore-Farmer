@@ -740,7 +740,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     alignSelf: 'flex-start'
   },
-  wxPillActive: { backgroundColor: 'rgba(80,93,195,0.35)' },
+  wxPillActive: { backgroundColor: 'rgba(26,107,64,0.35)' },
   wxCondition: { color: 'rgba(255,255,255,0.65)', fontSize: 12, fontWeight: '700' },
   wxConditionActive: { color: '#fff' },
   dateText: { color: 'rgba(255,255,255,0.45)', fontSize: 11, fontWeight: '700', letterSpacing: 0.2 },

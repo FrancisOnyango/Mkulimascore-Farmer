@@ -275,7 +275,7 @@ const MAP_HTML = `<!DOCTYPE html>
     html, body, #map { height: 100%; margin: 0; background: #1A2744; overflow: hidden; }
     .leaflet-control-attribution { font-size: 9px; opacity: 0.55; background: rgba(16,20,43,0.65) !important; color: #ccc !important; }
     .leaflet-control-attribution a { color: #9BA5D4 !important; }
-    .leaflet-control-scale-line { background: rgba(255,255,255,0.72); border: 1.5px solid rgba(80,93,195,0.4) !important; color: #2E3561; font-weight: 700; font-size: 10px; }
+    .leaflet-control-scale-line { background: rgba(255,255,255,0.72); border: 1.5px solid rgba(26,107,64,0.4) !important; color: #0E3B22; font-weight: 700; font-size: 10px; }
     .leaflet-control-zoom { display: none !important; }
   </style>
 </head>

@@ -22,10 +22,10 @@ export function Eyebrow(props: TextProps) {
 }
 
 const styles = StyleSheet.create({
-  h1: { fontSize: 26, lineHeight: 32, fontWeight: '800', color: colors.ink },
-  h2: { fontSize: 21, lineHeight: 28, fontWeight: '800', color: colors.ink },
+  h1: { fontSize: 30, lineHeight: 38, fontWeight: '900', color: colors.ink, letterSpacing: -0.4 },
+  h2: { fontSize: 23, lineHeight: 30, fontWeight: '800', color: colors.ink, letterSpacing: -0.2 },
   h3: { fontSize: 17, lineHeight: 24, fontWeight: '800', color: colors.ink },
-  body: { fontSize: 15, lineHeight: 22, color: colors.text },
-  caption: { fontSize: 13, lineHeight: 19, color: colors.muted },
-  eyebrow: { fontSize: 12, lineHeight: 16, fontWeight: '800', letterSpacing: 0.2, color: colors.brand }
+  body: { fontSize: 15, lineHeight: 23, color: colors.text },
+  caption: { fontSize: 13, lineHeight: 19, fontWeight: '500', color: colors.muted },
+  eyebrow: { fontSize: 11, lineHeight: 16, fontWeight: '700', letterSpacing: 0.8, color: colors.brand }
 });

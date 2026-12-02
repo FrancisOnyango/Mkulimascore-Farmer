@@ -30,12 +30,12 @@ export function Card({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surfaceGlass,
-    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    borderRadius: radius.xl,
     borderWidth: 1,
     borderColor: colors.line,
     padding: spacing.xl,
     ...shadow.card
   },
-  pressed: { opacity: 0.92, transform: [{ scale: 0.995 }] }
+  pressed: { opacity: 0.9, transform: [{ scale: 0.993 }] }
 });
