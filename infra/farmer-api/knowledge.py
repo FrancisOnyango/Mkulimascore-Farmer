@@ -43,6 +43,20 @@ def _content_words(text: str) -> str:
     kept = [w for w in words if len(w) > 2 and w not in _NOISE_WORDS]
     return " ".join(kept)
 
+
+def _or_query(text: str) -> str:
+    """Build a tsquery OR string from content words (up to 12 unique terms).
+
+    plainto_tsquery ANDs every token — symptom words in a user question
+    ("shrivelling", "turning", "black") won't appear in a technical knowledge
+    entry, so the whole match fails.  Joining with | means ANY matching term
+    contributes to the ts_rank score, letting the ranking sort out relevance.
+    """
+    words = _content_words(text).split()
+    seen: set[str] = set()
+    unique = [w for w in words if w not in seen and not seen.add(w)]  # type: ignore[func-returns-value]
+    return " | ".join(unique[:12]) if unique else text[:60]
+
 _rds = None
 _CORPUS_PATH = Path(__file__).resolve().parents[2] / "src" / "lib" / "ai" / "knowledgeCorpus.json"
 _LOCAL_CORPUS_PATH = Path(__file__).with_name("knowledge_corpus.json")
@@ -76,13 +90,13 @@ def _search_postgres(question: str, sector: str | None, limit: int) -> list[dict
     # unrelated tier-A entry that merely shares the same value chain.
     sql = """
         SELECT id, title, farmer_line, source_organisation, authority_tier, source_url,
-               ts_rank(search_tsv, plainto_tsquery('simple', :q)) AS rank
+               ts_rank(search_tsv, to_tsquery('simple', :q)) AS rank
         FROM agri_knowledge
-        WHERE search_tsv @@ plainto_tsquery('simple', :q)
+        WHERE search_tsv @@ to_tsquery('simple', :q)
            OR (:sector <> '' AND :sector = ANY(value_chains))
         ORDER BY
-            CASE WHEN search_tsv @@ plainto_tsquery('simple', :q) THEN 1 ELSE 0 END DESC,
-            ts_rank(search_tsv, plainto_tsquery('simple', :q))
+            CASE WHEN search_tsv @@ to_tsquery('simple', :q) THEN 1 ELSE 0 END DESC,
+            ts_rank(search_tsv, to_tsquery('simple', :q))
               * CASE authority_tier WHEN 'A' THEN 1.3 WHEN 'B' THEN 1.1 ELSE 1.0 END DESC,
             authority_tier ASC
         LIMIT :limit
@@ -93,7 +107,7 @@ def _search_postgres(question: str, sector: str | None, limit: int) -> list[dict
         database=DATABASE,
         sql=sql,
         parameters=[
-            {"name": "q", "value": {"stringValue": (_content_words(question) or question)[:240]}},
+            {"name": "q", "value": {"stringValue": _or_query(question)}},
             {"name": "sector", "value": {"stringValue": sector or ""}},
             {"name": "limit", "value": {"longValue": limit}},
         ],
