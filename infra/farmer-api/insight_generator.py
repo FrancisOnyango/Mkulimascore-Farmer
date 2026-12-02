@@ -153,12 +153,14 @@ def _build_context(
         "nearbyMarkets": [
             {
                 "commodity": str(m.get("commodity") or ""),
-                "observedPrice": m.get("observedPrice"),
-                "marketScope": str(m.get("marketScope") or ""),
-                "movementLabel": str(m.get("movementLabel") or ""),
+                "observedPrice": m.get("observedPrice") if m.get("observedPrice") is not None else (
+                    f"KES {m['canonicalPrice']}/kg" if m.get("canonicalPrice") is not None else None
+                ),
+                "marketScope": str(m.get("marketScope") or m.get("name") or ""),
+                "movementLabel": str(m.get("movementLabel") or m.get("freshnessLabel") or ""),
             }
             for m in markets[:5]
-            if m.get("commodity") and m.get("observedPrice")
+            if m.get("commodity") and (m.get("observedPrice") is not None or m.get("canonicalPrice") is not None)
         ],
         "instruction": (
             "Generate 3-5 insights grounded ONLY in this data. "

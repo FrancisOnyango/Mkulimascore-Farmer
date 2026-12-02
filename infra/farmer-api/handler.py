@@ -29,19 +29,51 @@ from ask_orchestrator import run_ask
 from insight_generator import generate_insights
 from ask_orchestrator.actions import build_confirmation_records
 from ask_orchestrator.ops import enqueue_review, evaluation_catalog, prompt_version_info
+from farmer_views import handle_view_routes
 from knowledge import search_knowledge
 from market_intelligence import nearby_intelligence
+from pipeline_bridge import (
+    ConflictError,
+    check_idempotency,
+    dispatch_outbox_item,
+    enrich_farm_geo,
+    enqueue_outbox,
+    finalize_evidence_upload,
+    handle_sqs_batch,
+    land_raw_evidence,
+    parse_submission_request,
+    presign_evidence_upload,
+    quarantine_submission,
+    record_idempotency,
+    validate_staging_qc,
+)
 from places_intelligence import find_duplicate, nearby_places
 from weather_api import handle_weather_routes
 
 TABLE_NAME = os.environ["TABLE_NAME"]
 JWT_SECRET = os.environ["JWT_SECRET"]
-TEST_OTP = os.environ.get("TEST_OTP", "246810")
+TEST_OTP = os.environ.get("TEST_OTP", "")
+ALLOW_TEST_OTP = os.environ.get("ALLOW_TEST_OTP", "0") == "1"
+TEST_OTP_PHONES = {
+    p.strip()
+    for p in os.environ.get("TEST_OTP_PHONES", "").split(",")
+    if p.strip()
+}
+ACCESS_TOKEN_TTL_SECS = int(os.environ.get("ACCESS_TOKEN_TTL_SECS", "3600"))
+REFRESH_TOKEN_TTL_SECS = int(os.environ.get("REFRESH_TOKEN_TTL_SECS", str(60 * 60 * 24 * 30)))
 CORE_API_URL = os.environ.get("CORE_API_URL", "").rstrip("/")
 CONSENT_REF = "farmer-app-consent-v1"
 
 dynamodb = boto3.resource("dynamodb")
 table = dynamodb.Table(TABLE_NAME)
+_sns = None
+
+
+def _sns_client():
+    global _sns
+    if _sns is None:
+        _sns = boto3.client("sns")
+    return _sns
 
 CORS = {
     "access-control-allow-origin": "*",
@@ -51,6 +83,8 @@ CORS = {
 
 
 def handler(event, _context):
+    if isinstance(event, dict) and "Records" in event:
+        return handle_sqs_batch(table, event)
     method = (event.get("requestContext") or {}).get("http", {}).get("method") or event.get("httpMethod") or "GET"
     path = event.get("rawPath") or event.get("path") or "/"
     if method == "OPTIONS":
@@ -59,9 +93,12 @@ def handler(event, _context):
         return route(method.upper(), path, event)
     except AuthError as exc:
         return respond(exc.status, {"detail": exc.detail})
+    except ConflictError as exc:
+        return respond(409, {"status": "CONFLICT", "detail": exc.detail, **exc.existing})
     except ValueError as exc:
         return respond(400, {"detail": str(exc)})
-    except Exception:
+    except Exception as exc:
+        print(f"HANDLER_ERR {type(exc).__name__} {exc}")
         return respond(500, {"detail": "FARMER_API_ERROR"})
 
 
@@ -73,6 +110,8 @@ def route(method: str, path: str, event: dict[str, Any]):
         return request_otp(body(event))
     if path == "/api/v1/farmer/auth/otp/verify" and method == "POST":
         return verify_otp(body(event))
+    if path == "/api/v1/farmer/auth/token/refresh" and method == "POST":
+        return refresh_access_token(body(event))
 
     if path == "/api/v1/farmer/ask-mkulima/health" and method == "GET":
         return respond(200, provider_info())
@@ -125,7 +164,25 @@ def route(method: str, path: str, event: dict[str, Any]):
         farmer = require_farmer(event)
 
     if path == "/api/v1/farmer/submissions" and method == "POST":
-        return submit(farmer, body(event), header(event, "idempotency-key"))
+        return submit_event(farmer, event)
+    if path == "/api/v1/farmer/evidence/upload-authorize" and method == "POST":
+        return respond(200, presign_evidence_upload(farmer["msid"], body(event)))
+    if path == "/api/v1/farmer/evidence/finalize" and method == "POST":
+        return respond(200, finalize_evidence_upload(table, farmer["msid"], body(event)))
+
+    if farmer is not None:
+        view_response = handle_view_routes(
+            method=method,
+            path=path,
+            farmer=farmer,
+            table=table,
+            body=body(event) if method in ("POST", "PUT", "PATCH") else {},
+            respond=respond,
+            items=items,
+            save_profile=save_profile,
+        )
+        if view_response is not None:
+            return view_response
     if path == "/api/v1/farmer/ask-mkulima" and method == "POST":
         return ask_mkulima(farmer, body(event))
     if path == "/api/v1/ask/sessions" and method == "POST":
@@ -202,6 +259,20 @@ def get_or_generate_insights(farmer: dict[str, Any]):
     weather_rows = items(msid, "WEATHER#")
     weather = weather_rows[0] if weather_rows else None
 
+    markets_list: list[dict[str, Any]] = []
+    farm_with_coords = next((f for f in farms if f.get("latitude") is not None and f.get("longitude") is not None), None)
+    if farm_with_coords:
+        try:
+            mkt = nearby_intelligence(
+                float(farm_with_coords["latitude"]),
+                float(farm_with_coords["longitude"]),
+                cache_get=read_market_cache,
+                cache_put=write_market_cache,
+            )
+            markets_list = list(mkt.get("produce") or mkt.get("nearby") or [])
+        except Exception as exc:
+            print(f"INSIGHT_MARKETS_ERR {type(exc).__name__} {exc}")
+
     generated = generate_insights(
         farmer=farmer,
         farms=farms,
@@ -209,7 +280,7 @@ def get_or_generate_insights(farmer: dict[str, Any]):
         records=records,
         activity=activity,
         weather=weather,
-        markets=[],
+        markets=markets_list,
     )
 
     if generated:
@@ -787,9 +858,42 @@ def request_otp(payload: dict[str, Any]):
     phone = normalize_phone(str(payload.get("phone") or ""))
     if not phone:
         raise ValueError("PHONE_INVALID")
+    now = int(time.time())
+    is_test_phone = ALLOW_TEST_OTP and phone in TEST_OTP_PHONES
+    if not is_test_phone:
+        rate_key = {"pk": f"OTPRATE#{sha(phone)}", "sk": "WINDOW"}
+        rate = table.get_item(Key=rate_key).get("Item") or {}
+        win_start = int(rate.get("window_start") or 0)
+        count = int(rate.get("count") or 0) if now - win_start < 900 else 0
+        last_sent = int(rate.get("last_sent_at") or 0)
+        if now - last_sent < 20:
+            raise AuthError(429, "OTP_RATE_LIMITED")
+        if count >= 5:
+            raise AuthError(429, "OTP_RATE_LIMITED")
+        table.put_item(Item={
+            **rate_key,
+            "window_start": win_start if now - win_start < 900 else now,
+            "count": count + 1,
+            "last_sent_at": now,
+            "ttl": now + 900,
+        })
+
     challenge_id = str(uuid.uuid4())
     code = f"{secrets.randbelow(1_000_000):06d}"
-    now = int(time.time())
+    delivery = "test_allowlist" if is_test_phone else "sms"
+    if not is_test_phone:
+        try:
+            _sns_client().publish(
+                PhoneNumber=phone,
+                Message=f"Your MkulimaScore verification code is {code}. Valid for 10 minutes.",
+                MessageAttributes={
+                    "AWS.SNS.SMS.SMSType": {"DataType": "String", "StringValue": "Transactional"},
+                },
+            )
+        except Exception as exc:
+            print(f"OTP_SMS_ERR {type(exc).__name__} {exc}")
+            raise AuthError(503, "OTP_DELIVERY_FAILED") from exc
+
     table.put_item(
         Item={
             "pk": f"OTP#{challenge_id}",
@@ -797,11 +901,36 @@ def request_otp(payload: dict[str, Any]):
             "phone": phone,
             "code_hash": sha(code),
             "attempts": 0,
+            "delivery": delivery,
             "created_at": now,
             "ttl": now + 600,
         }
     )
-    return respond(200, {"challengeId": challenge_id})
+    return respond(200, {"challengeId": challenge_id, "delivery": delivery})
+
+
+def _issue_session_tokens(msid: str, phone_masked: str) -> dict[str, Any]:
+    token = sign_jwt({"sub": msid, "phone": phone_masked, "typ": "farmer"})
+    refresh_raw = secrets.token_urlsafe(36)
+    now = int(time.time())
+    table.put_item(
+        Item={
+            "pk": f"REFRESH#{sha(refresh_raw)}",
+            "sk": "TOKEN",
+            "msid": msid,
+            "phone_masked": phone_masked,
+            "created_at": now,
+            "ttl": now + REFRESH_TOKEN_TTL_SECS,
+        }
+    )
+    return {
+        "access_token": token,
+        "refresh_token": refresh_raw,
+        "expires_in": ACCESS_TOKEN_TTL_SECS,
+        "token_type": "bearer",
+        "msid": msid,
+        "farmer_msid": msid,
+    }
 
 
 def verify_otp(payload: dict[str, Any]):
@@ -820,29 +949,73 @@ def verify_otp(payload: dict[str, Any]):
         UpdateExpression="SET attempts = :a",
         ExpressionAttributeValues={":a": attempts + 1},
     )
-    ok = sha(code) == row["code_hash"] or code == TEST_OTP
+    phone = str(row["phone"])
+    test_allowed = bool(ALLOW_TEST_OTP and TEST_OTP and phone in TEST_OTP_PHONES and code == TEST_OTP)
+    ok = sha(code) == row["code_hash"] or test_allowed
     if not ok:
         raise AuthError(401, "OTP_INVALID")
-    phone = str(row["phone"])
     farmer = get_or_create_farmer(phone)
-    token = sign_jwt({"sub": farmer["msid"], "phone": mask_phone(phone), "typ": "farmer"})
     table.delete_item(Key={"pk": f"OTP#{challenge_id}", "sk": "CHALLENGE"})
-    return respond(
-        200,
-        {
-            "access_token": token,
-            "token_type": "bearer",
-            "msid": farmer["msid"],
-            "farmer_msid": farmer["msid"],
-        },
-    )
+    return respond(200, _issue_session_tokens(farmer["msid"], mask_phone(phone)))
 
 
-def submit(farmer: dict[str, Any], envelope: dict[str, Any], idempotency_key: str | None):
+def refresh_access_token(payload: dict[str, Any]):
+    refresh_raw = str(payload.get("refresh_token") or payload.get("refreshToken") or "").strip()
+    if not refresh_raw:
+        raise AuthError(401, "REFRESH_INVALID")
+    key = {"pk": f"REFRESH#{sha(refresh_raw)}", "sk": "TOKEN"}
+    row = table.get_item(Key=key).get("Item")
+    if not row or int(row.get("ttl") or 0) < int(time.time()):
+        raise AuthError(401, "REFRESH_EXPIRED")
+    msid = str(row["msid"])
+    phone_masked = str(row.get("phone_masked") or "•••")
+    profile = table.get_item(Key={"pk": f"FARMER#{msid}", "sk": "PROFILE"}).get("Item")
+    if not profile:
+        raise AuthError(401, "AUTH_REQUIRED")
+    table.delete_item(Key=key)
+    return respond(200, _issue_session_tokens(msid, phone_masked))
+
+
+def submit_event(farmer: dict[str, Any], event: dict[str, Any]):
+    envelope, uploaded_file = parse_submission_request(event)
+    return submit(farmer, envelope, header(event, "idempotency-key"), uploaded_file=uploaded_file)
+
+
+def submit(
+    farmer: dict[str, Any],
+    envelope: dict[str, Any],
+    idempotency_key: str | None,
+    uploaded_file: dict[str, Any] | None = None,
+):
     operation_id = str(envelope.get("operation_id") or envelope.get("operationId") or uuid.uuid4())
     operation_type = str(envelope.get("operation_type") or envelope.get("event_type") or "FARMER_EVENT")
     payload = envelope.get("payload") if isinstance(envelope.get("payload"), dict) else envelope
+    payload_hash = str(envelope.get("payload_hash") or sha(json.dumps(payload, sort_keys=True, default=str)))
+
+    existing_receipt = check_idempotency(table, farmer["msid"], idempotency_key, payload_hash)
+    if existing_receipt:
+        return respond(200, {**existing_receipt, "deduplicated": True})
+
     now = utcnow()
+    raw_key, attachment_key = land_raw_evidence(farmer["msid"], operation_id, envelope, uploaded_file=uploaded_file)
+    if attachment_key:
+        payload = {**payload, "attachmentObjectKey": attachment_key}
+
+    consents = items(farmer["msid"], "CONSENT#")
+    qc_ok, qc_code, qc_detail = validate_staging_qc(farmer["msid"], operation_type, payload, consents)
+    if not qc_ok:
+        quarantine_submission(table, farmer["msid"], operation_id, operation_type, qc_code or "QC_FAILED", qc_detail or "", raw_key)
+        receipt = {
+            "operationId": operation_id,
+            "status": "NEEDS_CORRECTION",
+            "serverReference": operation_id,
+            "reasonCode": qc_code,
+            "detail": qc_detail,
+            "rawObjectKey": raw_key,
+        }
+        record_idempotency(table, farmer["msid"], idempotency_key, payload_hash, receipt)
+        return respond(202, receipt)
+
     event_item = {
         "id": operation_id,
         "operation_type": operation_type,
@@ -857,7 +1030,9 @@ def submit(farmer: dict[str, Any], envelope: dict[str, Any], idempotency_key: st
         "device_id": envelope.get("device_id"),
         "consent_ref": envelope.get("consent_ref") or CONSENT_REF,
         "payload": payload,
-        "payload_hash": envelope.get("payload_hash"),
+        "payload_hash": payload_hash,
+        "raw_object_key": raw_key,
+        "attachment_object_key": attachment_key,
         "idempotency_key": idempotency_key,
         "status": "ACCEPTED",
     }
@@ -874,15 +1049,24 @@ def submit(farmer: dict[str, Any], envelope: dict[str, Any], idempotency_key: st
             "occurredAt": now,
         },
     )
-    return respond(
-        202,
-        {
-            "operationId": operation_id,
-            "status": "ACCEPTED",
-            "serverReference": operation_id,
-            "verification_state": "SELF_REPORTED",
-        },
-    )
+
+    outbox_item = enqueue_outbox(table, farmer["msid"], operation_id, operation_type, raw_key, {**envelope, "payload": payload, "payload_hash": payload_hash})
+    farms = items(farmer["msid"], "FARM#")
+    bridge_res = dispatch_outbox_item(table, outbox_item, farmer_profile=farmer["profile"], farms=farms)
+    if "FARM" in operation_type.upper() and payload.get("latitude") is not None and payload.get("longitude") is not None:
+        enrich_farm_geo(table, farmer["msid"], payload, force=True)
+
+    receipt = {
+        "operationId": operation_id,
+        "status": "ACCEPTED",
+        "serverReference": bridge_res.get("core_event_id") or operation_id,
+        "verification_state": "SELF_REPORTED",
+        "rawObjectKey": raw_key,
+        "pipelineState": bridge_res.get("pipeline_state") or ("QUEUED" if not bridge_res.get("ok") else "RECEIVED"),
+        "coreEventId": bridge_res.get("core_event_id"),
+    }
+    record_idempotency(table, farmer["msid"], idempotency_key, payload_hash, receipt)
+    return respond(202, receipt)
 
 
 def apply_side_effects(farmer: dict[str, Any], operation_type: str, payload: dict[str, Any], now: str):
@@ -1233,7 +1417,7 @@ def b64url(raw: bytes) -> str:
 
 def sign_jwt(claims: dict[str, Any]) -> str:
     now = int(time.time())
-    payload = {**claims, "iat": now, "exp": now + 60 * 60 * 24 * 30}
+    payload = {**claims, "iat": now, "exp": now + ACCESS_TOKEN_TTL_SECS}
     header = b64url(json.dumps({"alg": "HS256", "typ": "JWT"}, separators=(",", ":")).encode())
     body_part = b64url(json.dumps(payload, separators=(",", ":")).encode())
     signing = f"{header}.{body_part}".encode()

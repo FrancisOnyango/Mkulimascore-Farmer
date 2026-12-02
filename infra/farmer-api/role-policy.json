@@ -27,14 +27,51 @@
         "rds-data:ExecuteStatement",
         "rds-data:BatchExecuteStatement"
       ],
-      "Resource": "arn:aws:rds:us-east-1:295552411264:cluster:mkulima-ask-knowledge-staging"
+      "Resource": [
+        "arn:aws:rds:us-east-1:295552411264:cluster:mkulima-ask-knowledge-staging",
+        "arn:aws:rds:us-east-1:295552411264:cluster:mkulima-ask-knowledge-v2"
+      ]
     },
     {
       "Effect": "Allow",
       "Action": [
         "secretsmanager:GetSecretValue"
       ],
-      "Resource": "arn:aws:secretsmanager:us-east-1:295552411264:secret:rds!*"
+      "Resource": [
+        "arn:aws:secretsmanager:us-east-1:295552411264:secret:rds!*",
+        "arn:aws:secretsmanager:us-east-1:295552411264:secret:mkulimascore/staging/farmer-api-bridge*"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject",
+        "s3:HeadObject"
+      ],
+      "Resource": "arn:aws:s3:::mkulimascore-staging-data-plane-rawartifactsbucket-vj0jtmfp4fic/farmer-app/*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "sqs:SendMessage",
+        "sqs:ReceiveMessage",
+        "sqs:DeleteMessage",
+        "sqs:GetQueueAttributes"
+      ],
+      "Resource": "arn:aws:sqs:us-east-1:295552411264:mkulima-farmer-outbox-staging"
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "sns:Publish"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringNotLike": {
+          "aws:ResourceArn": "arn:aws:sns:*"
+        }
+      }
     }
   ]
 }
