@@ -230,6 +230,16 @@ def validate_staging_qc(
                 except (TypeError, ValueError):
                     return False, "QC_STRUCTURAL_INVALID_TYPE", f"{area_key} must be numeric."
 
+    # Planting checks
+    if "PLANTING" in op:
+        if payload.get("area") is not None:
+            try:
+                area_val = float(payload["area"])
+                if area_val <= 0 or area_val > 10_000:
+                    return False, "QC_PLANTING_AREA_INVALID", f"Planting area {area_val} is outside acceptable range (0–10000)."
+            except (TypeError, ValueError):
+                return False, "QC_STRUCTURAL_INVALID_TYPE", "area must be numeric."
+
     # Financial / production semantic checks
     if any(k in op for k in ("PRODUCTION", "SALE", "COST")):
         for num_key in ("quantity", "amount"):
@@ -578,6 +588,7 @@ def _map_core_event_type(op_type: str) -> str:
         "FARM_CREATED": "FARM_REGISTERED",
         "FARM_UPDATED": "FARM_UPDATED",
         "ENTERPRISE_CREATED": "ENTERPRISE_REGISTERED",
+        "FARMER_PLANTING_SUBMITTED": "PLANTING_OBSERVATION",
         "FARMER_PRODUCTION_SUBMITTED": "PRODUCTION_OBSERVATION",
         "FARMER_SALE_SUBMITTED": "SALE_OBSERVATION",
         "FARMER_COST_SUBMITTED": "EXPENSE_OBSERVATION",

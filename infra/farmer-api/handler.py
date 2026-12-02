@@ -1179,6 +1179,27 @@ def apply_side_effects(farmer: dict[str, Any], operation_type: str, payload: dic
         )
     if "PLACE" in operation_type:
         save_contributed_place(farmer, payload, now)
+    if any(k in operation_type for k in ("PLANTING", "PRODUCTION", "SALE", "COST")) and payload.get("id"):
+        sub_id = str(payload["id"])
+        sub_type = (
+            "planting" if "PLANTING" in operation_type
+            else "production" if "PRODUCTION" in operation_type
+            else "sale" if "SALE" in operation_type
+            else "cost"
+        )
+        put_child(
+            farmer["msid"],
+            f"SUBMISSION#{sub_id}",
+            {
+                **payload,
+                "submissionType": sub_type,
+                "provenance": "FARMER_REPORTED",
+                "verification": "reported",
+                "savedAt": now,
+            },
+        )
+        profile["lastUpdated"] = now
+        profile["recordFreshness"] = "Updated from this phone"
     if "EVIDENCE" in operation_type and payload.get("id"):
         put_child(farmer["msid"], f"RECORD#{payload['id']}", {**payload, "verification": "reported", "status": payload.get("status") or "received"})
     if "INSTITUTION" in operation_type:
@@ -1474,6 +1495,7 @@ def title_for(operation_type: str) -> str:
         "FARM_CREATED": "Farm added",
         "ENTERPRISE_CREATED": "Enterprise added",
         "CONSENT_GRANTED": "Permission saved",
+        "FARMER_PLANTING_SUBMITTED": "Planting saved",
         "FARMER_PRODUCTION_SUBMITTED": "Production saved",
         "FARMER_SALE_SUBMITTED": "Sale saved",
         "FARMER_COST_SUBMITTED": "Cost saved",
