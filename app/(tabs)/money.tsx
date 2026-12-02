@@ -1,8 +1,10 @@
 import React, { useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
+import { Body, Caption, Eyebrow, H2, H3 } from '@/components/Typography';
+import { Card } from '@/components/Card';
 import { FarmerRow, FarmerSection } from '@/components/FarmerUX';
 import { EmptyState } from '@/components/EmptyState';
 import { useAppData } from '@/context/AppDataContext';
@@ -102,51 +104,36 @@ export default function Money() {
     });
   }
 
-  // Activity summary for the current month
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
-  const monthActivity = activity.filter((a) => a.occurredAt >= monthStart);
+  const monthActivity = useMemo(
+    () => activity.filter((a) => a.occurredAt >= monthStart),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [activity]
+  );
   const salesCount = monthActivity.filter((a) => a.type === 'sale' || a.title?.toLowerCase().includes('sale') || a.title?.toLowerCase().includes('sold')).length;
   const expenseCount = monthActivity.filter((a) => a.type === 'expense' || a.title?.toLowerCase().includes('bought') || a.title?.toLowerCase().includes('expense')).length;
   const thisMonth = now.toLocaleDateString(sw ? 'sw-KE' : 'en-KE', { month: 'long' });
 
   return (
     <AppShell ask={{ screen: 'records', farmId: farm?.id }}>
-      {/* ── Header with snapshot ─────────────────────────────────────────────── */}
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.headerTitle}>{sw ? 'Pesa na Shughuli' : 'Money & Activity'}</Text>
-          <Text style={styles.headerSub}>
-            {sw ? 'Rekodi shughuli zako za shamba' : 'Record what happens on your farm'}
-          </Text>
-        </View>
-      </View>
 
-      {/* Month snapshot + activity distribution */}
+      {/* ── Header ───────────────────────────────────────────────────────────── */}
+      <Eyebrow>{sw ? 'Rekodi ya shamba' : 'Farm records'}</Eyebrow>
+      <H2 style={{ marginTop: spacing.sm }}>{sw ? 'Pesa na Shughuli' : 'Money & Activity'}</H2>
+      <Body style={styles.lead}>{sw ? 'Rekodi shughuli zako za shamba' : 'Record what happens on your farm'}</Body>
+
+      {/* ── Month snapshot ───────────────────────────────────────────────────── */}
       {monthActivity.length > 0 ? (
-        <View style={styles.snapshotCard}>
-          {/* Top metrics row */}
+        <Card style={styles.snapshotCard}>
           <View style={styles.snapshotStrip}>
-            <View style={styles.snapshotItem}>
-              <Text style={styles.snapshotNum}>{monthActivity.length}</Text>
-              <Text style={styles.snapshotLabel}>{sw ? 'Shughuli' : 'Activities'}</Text>
-              <Text style={styles.snapshotMonth}>{thisMonth}</Text>
-            </View>
+            <SnapshotMetric value={monthActivity.length} label={sw ? 'Shughuli' : 'Activities'} sub={thisMonth} />
             <View style={styles.snapshotDivider} />
-            <View style={styles.snapshotItem}>
-              <Text style={[styles.snapshotNum, { color: colors.success }]}>{salesCount}</Text>
-              <Text style={styles.snapshotLabel}>{sw ? 'Mauzo' : 'Sales'}</Text>
-              <Text style={styles.snapshotMonth}>{sw ? 'Mwezi huu' : 'This month'}</Text>
-            </View>
+            <SnapshotMetric value={salesCount} label={sw ? 'Mauzo' : 'Sales'} sub={sw ? 'Mwezi huu' : 'This month'} valueColor={colors.success} />
             <View style={styles.snapshotDivider} />
-            <View style={styles.snapshotItem}>
-              <Text style={[styles.snapshotNum, { color: '#AE5209' }]}>{expenseCount}</Text>
-              <Text style={styles.snapshotLabel}>{sw ? 'Gharama' : 'Expenses'}</Text>
-              <Text style={styles.snapshotMonth}>{sw ? 'Mwezi huu' : 'This month'}</Text>
-            </View>
+            <SnapshotMetric value={expenseCount} label={sw ? 'Gharama' : 'Expenses'} sub={sw ? 'Mwezi huu' : 'This month'} valueColor="#AE5209" />
           </View>
 
-          {/* Activity distribution bar */}
           {monthActivity.length > 0 ? (() => {
             const total = monthActivity.length;
             const salePct = Math.round((salesCount / total) * 100);
@@ -163,30 +150,30 @@ export default function Money() {
                   {salePct > 0 ? (
                     <View style={styles.distLegendItem}>
                       <View style={[styles.distDot, { backgroundColor: colors.success }]} />
-                      <Text style={styles.distLegendText}>{sw ? 'Mauzo' : 'Sales'} {salePct}%</Text>
+                      <Caption>{sw ? 'Mauzo' : 'Sales'} {salePct}%</Caption>
                     </View>
                   ) : null}
                   {expPct > 0 ? (
                     <View style={styles.distLegendItem}>
                       <View style={[styles.distDot, { backgroundColor: '#AE5209' }]} />
-                      <Text style={styles.distLegendText}>{sw ? 'Gharama' : 'Expenses'} {expPct}%</Text>
+                      <Caption>{sw ? 'Gharama' : 'Expenses'} {expPct}%</Caption>
                     </View>
                   ) : null}
                   {otherPct > 0 ? (
                     <View style={styles.distLegendItem}>
                       <View style={[styles.distDot, { backgroundColor: colors.brand }]} />
-                      <Text style={styles.distLegendText}>{sw ? 'Mengine' : 'Other'} {otherPct}%</Text>
+                      <Caption>{sw ? 'Mengine' : 'Other'} {otherPct}%</Caption>
                     </View>
                   ) : null}
                 </View>
               </View>
             );
           })() : null}
-        </View>
+        </Card>
       ) : null}
 
-      {/* ── 6 simple record actions ─────────────────────────────────────────── */}
-      <Text style={styles.sectionKicker}>{sw ? 'Nilikuwa nikiwa?' : 'What happened?'}</Text>
+      {/* ── 6 simple record actions ──────────────────────────────────────────── */}
+      <Eyebrow style={{ marginBottom: spacing.md }}>{sw ? 'Nilikuwa nikiwa?' : 'What happened?'}</Eyebrow>
       <View style={styles.actionsGrid}>
         {RECORD_ACTIONS.map((action) => (
           <Pressable
@@ -199,34 +186,36 @@ export default function Money() {
             <View style={[styles.actionIcon, { backgroundColor: action.accent + '18' }]}>
               <Ionicons name={action.icon} size={26} color={action.accent} />
             </View>
-            <Text style={styles.actionTitle}>{sw ? action.titleSw : action.titleEn}</Text>
-            <Text style={styles.actionSub}>{sw ? action.subSw : action.subEn}</Text>
+            <Body style={styles.actionTitle}>{sw ? action.titleSw : action.titleEn}</Body>
+            <Caption style={styles.actionSub}>{sw ? action.subSw : action.subEn}</Caption>
           </Pressable>
         ))}
       </View>
 
       {unsynced > 0 ? (
-        <View style={styles.syncNote}>
-          <Ionicons name="cloud-upload-outline" size={15} color={colors.warmInk} />
-          <Text style={styles.syncText}>
-            {unsynced} {sw ? 'zinasubiri kutumwa · zimehifadhiwa' : 'waiting to send · saved on this phone'}
-          </Text>
-        </View>
+        <Card style={styles.syncCard}>
+          <View style={styles.syncRow}>
+            <Ionicons name="cloud-upload-outline" size={15} color={colors.warmInk} />
+            <Body style={styles.syncText}>
+              {unsynced} {sw ? 'zinasubiri kutumwa · zimehifadhiwa kwenye simu hii' : 'waiting to send · saved on this phone'}
+            </Body>
+          </View>
+        </Card>
       ) : null}
 
-      {/* ── Market discovery ───────────────────────────────────────────────── */}
-      <Pressable style={styles.financingCard} onPress={() => router.push('/markets' as never)} accessibilityRole="button">
-        <View style={[styles.financingIcon, { backgroundColor: colors.earthSoft }]}>
+      {/* ── Market discovery ─────────────────────────────────────────────────── */}
+      <Card style={styles.navCard} onPress={() => router.push('/markets' as never)}>
+        <View style={[styles.navIcon, { backgroundColor: colors.earthSoft }]}>
           <Ionicons name="storefront-outline" size={22} color={colors.earthMid} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={styles.financingTitle}>{sw ? 'Pata soko karibu nawe' : 'Find nearby markets'}</Text>
-          <Text style={styles.financingSub}>{sw ? 'Masoko 290 ya Kenya · WFP na OSM' : '290 Kenya markets · WFP & OSM data'}</Text>
+          <H3 style={styles.navTitle}>{sw ? 'Pata soko karibu nawe' : 'Find nearby markets'}</H3>
+          <Caption style={styles.navSub}>{sw ? 'Masoko 290 ya Kenya · WFP na OSM' : '290 Kenya markets · WFP & OSM data'}</Caption>
         </View>
         <Ionicons name="chevron-forward" size={16} color={colors.muted} />
-      </Pressable>
+      </Card>
 
-      {/* ── Financing opportunities ─────────────────────────────────────────── */}
+      {/* ── Financing opportunities ──────────────────────────────────────────── */}
       {financialProducts.length > 0 ? (
         <FarmerSection
           title={sw ? 'Fursa za Fedha' : 'Financing Opportunities'}
@@ -245,19 +234,19 @@ export default function Money() {
           ))}
         </FarmerSection>
       ) : (
-        <Pressable style={styles.financingCard} onPress={() => router.push('/financing-start' as never)} accessibilityRole="button">
-          <View style={styles.financingIcon}>
+        <Card style={styles.navCard} onPress={() => router.push('/financing-start' as never)}>
+          <View style={styles.navIcon}>
             <Ionicons name="cash-outline" size={22} color={colors.brandDark} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.financingTitle}>{sw ? 'Pata mkopo au pembejeo kwa mkopo' : 'Get financing or inputs on credit'}</Text>
-            <Text style={styles.financingSub}>{sw ? 'Bidhaa zilizochaguliwa kwa shamba lako' : 'Products matched to your farm'}</Text>
+            <H3 style={styles.navTitle}>{sw ? 'Pata mkopo au pembejeo kwa mkopo' : 'Get financing or inputs on credit'}</H3>
+            <Caption style={styles.navSub}>{sw ? 'Bidhaa zilizochaguliwa kwa shamba lako' : 'Products matched to your farm'}</Caption>
           </View>
           <Ionicons name="chevron-forward" size={16} color={colors.muted} />
-        </Pressable>
+        </Card>
       )}
 
-      {/* ── Recent activity ─────────────────────────────────────────────────── */}
+      {/* ── Recent activity ──────────────────────────────────────────────────── */}
       <FarmerSection
         title={sw ? 'Hivi karibuni' : 'Recent'}
         action={sw ? 'Zote' : 'All'}
@@ -282,29 +271,40 @@ export default function Money() {
   );
 }
 
+function SnapshotMetric({ value, label, sub, valueColor }: {
+  value: number;
+  label: string;
+  sub: string;
+  valueColor?: string;
+}) {
+  return (
+    <View style={styles.snapshotItem}>
+      <H2 style={[styles.snapshotNum, valueColor ? { color: valueColor } : undefined]}>{value}</H2>
+      <Caption style={styles.snapshotLabel}>{label}</Caption>
+      <Caption style={styles.snapshotMonth}>{sub}</Caption>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  header: {
-    paddingBottom: spacing.lg,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.line,
-    marginBottom: spacing.lg
-  },
-  headerTitle: { color: colors.ink, fontSize: 26, fontWeight: '800' },
-  headerSub: { color: colors.muted, fontSize: 14, marginTop: 4 },
+  lead: { color: colors.muted, marginTop: spacing.sm, marginBottom: spacing.xl },
 
-  sectionKicker: {
-    color: colors.muted,
-    fontSize: 13,
-    fontWeight: '800',
-    marginBottom: spacing.md
-  },
+  snapshotCard: { marginBottom: spacing.lg, padding: 0, overflow: 'hidden' },
+  snapshotStrip: { flexDirection: 'row' },
+  snapshotItem: { flex: 1, alignItems: 'center', paddingVertical: spacing.md, gap: 2 },
+  snapshotDivider: { width: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginVertical: spacing.sm },
+  snapshotNum: { letterSpacing: -0.5 },
+  snapshotLabel: { textTransform: 'uppercase', letterSpacing: 0.4 },
+  snapshotMonth: { color: colors.faint },
 
-  actionsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    marginBottom: spacing.md
-  },
+  distRow: { paddingHorizontal: spacing.md, paddingBottom: spacing.md, gap: spacing.sm },
+  distBar: { flexDirection: 'row', height: 6, borderRadius: 3, overflow: 'hidden', backgroundColor: colors.line, gap: 1 },
+  distSegment: { borderRadius: 3 },
+  distLegend: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  distLegendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  distDot: { width: 7, height: 7, borderRadius: 4 },
+
+  actionsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.md },
   actionCard: {
     width: '31%',
     flexGrow: 1,
@@ -317,97 +317,24 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     ...shadow.card
   },
-  actionIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.sm
-  },
-  actionTitle: { color: colors.ink, fontSize: 13, fontWeight: '800', marginBottom: 3, lineHeight: 17 },
-  actionSub: { color: colors.muted, fontSize: 11, lineHeight: 15 },
+  actionIcon: { width: 48, height: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
+  actionTitle: { fontWeight: '800', fontSize: 13, marginBottom: 3, lineHeight: 17 },
+  actionSub: { lineHeight: 15 },
 
-  syncNote: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    marginBottom: spacing.md,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    backgroundColor: colors.warningSoft,
-    borderRadius: radius.md
-  },
-  syncText: { color: colors.warmInk, fontSize: 13, fontWeight: '700', flex: 1 },
+  syncCard: { backgroundColor: colors.warningSoft, marginBottom: spacing.md },
+  syncRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  syncText: { flex: 1, color: colors.warmInk },
 
-  financingCard: {
+  navCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     backgroundColor: colors.brandSoft,
-    borderRadius: radius.lg,
-    borderWidth: 1,
     borderColor: colors.brand + '33',
-    padding: spacing.lg,
     marginBottom: spacing.lg,
     minHeight: 68
   },
-  financingIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.md,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...shadow.card
-  },
-  financingTitle: { color: colors.brandDark, fontSize: 15, fontWeight: '800' },
-  financingSub: { color: colors.muted, fontSize: 13, marginTop: 2 },
-
-  snapshotCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    marginBottom: spacing.lg,
-    overflow: 'hidden',
-    ...shadow.card
-  },
-  snapshotStrip: {
-    flexDirection: 'row',
-  },
-  snapshotItem: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: spacing.md,
-    gap: 2
-  },
-  snapshotDivider: {
-    width: StyleSheet.hairlineWidth,
-    backgroundColor: colors.line,
-    marginVertical: spacing.sm
-  },
-  snapshotNum: { color: colors.ink, fontSize: 22, fontWeight: '900', letterSpacing: -0.5 },
-  snapshotLabel: { color: colors.muted, fontSize: 11, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.4 },
-  snapshotMonth: { color: colors.faint, fontSize: 10 },
-
-  // Activity distribution bar
-  distRow: {
-    paddingHorizontal: spacing.md,
-    paddingBottom: spacing.md,
-    gap: spacing.sm
-  },
-  distBar: {
-    flexDirection: 'row',
-    height: 6,
-    borderRadius: 3,
-    overflow: 'hidden',
-    backgroundColor: colors.line,
-    gap: 1
-  },
-  distSegment: { borderRadius: 3 },
-  distLegend: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  distLegendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  distDot: { width: 7, height: 7, borderRadius: 4 },
-  distLegendText: { color: colors.muted, fontSize: 11, fontWeight: '700' }
+  navIcon: { width: 44, height: 44, borderRadius: radius.md, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', ...shadow.card },
+  navTitle: { color: colors.brandDark },
+  navSub: { marginTop: 2 },
 });
