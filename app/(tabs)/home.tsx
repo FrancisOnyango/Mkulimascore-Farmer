@@ -296,6 +296,7 @@ export default function Home() {
   const farm = farms.find((f) => f.id === selectedFarmId) ?? farms[0];
   const farmEnterprises = farm ? enterprises.filter((e) => e.farmId === farm.id) : enterprises;
   const dairyEnterprise = farmEnterprises.find((e) => e.sector === 'Dairy') ?? null;
+  const cropEnterprise = farmEnterprises.find((e) => e.sector !== 'Dairy' && !['Poultry', 'Livestock', 'Beef', 'Goats & sheep', 'Pigs', 'Camels', 'Rabbits', 'Beekeeping'].includes(e.sector)) ?? null;
   const farmWeather = weather.find((w) => w.farmId === farm?.id) ?? weather[0];
   const soil = soilProfiles.find((p) => p.farmId === farm?.id) ?? soilProfiles[0];
   const crop = cropIndicators.find((c) => c.farmId === farm?.id) ?? cropIndicators[0];
@@ -566,6 +567,41 @@ export default function Home() {
             >
               <Ionicons name="add-circle-outline" size={15} color="#fff" />
               <Text style={styles.enterpriseBtnText}>{sw ? 'Rekodi maziwa' : 'Record milk'}</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => router.push({ pathname: '/ask', params: { screen: 'home' } })}
+              style={styles.enterpriseBtn}
+              accessibilityRole="button"
+              accessibilityLabel={sw ? 'Pata ushauri' : 'Get advice'}
+            >
+              <Ionicons name="chatbubble-ellipses-outline" size={15} color={colors.brand} />
+              <Text style={[styles.enterpriseBtnText, { color: colors.brand }]}>{sw ? 'Pata ushauri' : 'Get advice'}</Text>
+            </Pressable>
+          </View>
+        </View>
+      ) : null}
+
+      {/* ── Crop enterprise card ─────────────────────────────────────────────── */}
+      {cropEnterprise ? (
+        <View style={[styles.enterpriseCard, styles.enterpriseCardCrop]}>
+          <View style={styles.enterpriseCardTop}>
+            <View style={[styles.enterpriseIconWrap, { backgroundColor: '#E8F5E2' }]}>
+              <Ionicons name="leaf" size={18} color={colors.success} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.enterpriseTitle}>{cropEnterprise.name}</Text>
+              <Text style={styles.enterpriseSub} numberOfLines={1}>{cropEnterprise.summary}</Text>
+            </View>
+          </View>
+          <View style={styles.enterpriseActions}>
+            <Pressable
+              onPress={() => router.push({ pathname: '/record-harvest', params: { enterpriseId: cropEnterprise.id } })}
+              style={[styles.enterpriseBtn, styles.enterpriseBtnCrop]}
+              accessibilityRole="button"
+              accessibilityLabel={sw ? 'Rekodi mavuno' : 'Record harvest'}
+            >
+              <Ionicons name="add-circle-outline" size={15} color="#fff" />
+              <Text style={styles.enterpriseBtnText}>{sw ? 'Rekodi mavuno' : 'Record harvest'}</Text>
             </Pressable>
             <Pressable
               onPress={() => router.push({ pathname: '/ask', params: { screen: 'home' } })}
@@ -929,6 +965,14 @@ const styles = StyleSheet.create({
   enterpriseBtnPrimary: {
     backgroundColor: colors.brand,
     borderColor: colors.brand,
+  },
+  enterpriseCardCrop: {
+    backgroundColor: '#F0F7EC',
+    borderColor: 'rgba(56,142,60,0.15)',
+  },
+  enterpriseBtnCrop: {
+    backgroundColor: colors.success,
+    borderColor: colors.success,
   },
   enterpriseBtnText: {
     fontSize: 13,
