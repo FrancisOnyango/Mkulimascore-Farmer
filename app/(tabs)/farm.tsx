@@ -19,10 +19,13 @@ import { formatFarmArea } from '@/lib/utils/format';
 import { listFarmerPlaces } from '@/db/database';
 import type { AgriculturalPlace, PlaceFilter } from '@/domain/places';
 import { buildFarmTwin } from '@/lib/intelligence/twin';
+import { inferFarmCycle } from '@/lib/intelligence/cycle';
+import { pickContextualQuestion } from '@/lib/intelligence/contextualQuestions';
 import { listNearbyPlaces } from '@/lib/places/nearby';
 import { NextBestQuestion } from '@/components/NextBestQuestion';
 import { EoReadinessCard } from '@/components/EoReadinessCard';
 import { PassportCard } from '@/components/PassportCard';
+import { ContextualQuestionCard } from '@/components/ContextualQuestionCard';
 import { colors, radius, shadow, spacing } from '@/constants/theme';
 
 const EXPOSURE_OPTIONS = [
@@ -39,6 +42,7 @@ export default function Farms() {
   const [farmerPlaces, setFarmerPlaces] = useState<AgriculturalPlace[]>([]);
   const [exposureDraft, setExposureDraft] = useState<Record<string, boolean>>({});
   const [savingExposure, setSavingExposure] = useState(false);
+  const [dismissedQuestions, setDismissedQuestions] = useState<Set<string>>(new Set());
   useEffect(() => {
     if (!ready) return;
     void listFarmerPlaces().then(setFarmerPlaces);
@@ -81,6 +85,28 @@ export default function Farms() {
     }),
     [farmEnterprises, farmerPlaces, markets, placeFilter, primaryFarm]
   );
+
+  const farmCycle = useMemo(
+    () => inferFarmCycle(farmEnterprises, activity),
+    [farmEnterprises, activity]
+  );
+
+  const contextualQuestion = useMemo(
+    () => primaryFarm
+      ? pickContextualQuestion(primaryFarm, farmEnterprises, farmRecords, climate, farmCycle, dismissedQuestions)
+      : null,
+    [primaryFarm, farmEnterprises, farmRecords, climate, farmCycle, dismissedQuestions]
+  );
+
+  async function handleQuestionAnswer(attributeKey: string, value: string, enterpriseId?: string) {
+    if (!enterpriseId) return;
+    await FarmerAppService.saveEnterpriseAttributes(
+      enterpriseId,
+      { ...(farmEnterprises.find((e) => e.id === enterpriseId)?.attributes ?? {}), [attributeKey]: value }
+    );
+    await refresh();
+  }
+
   async function saveExposure() {
     if (!primaryFarm) return;
     setSavingExposure(true);
@@ -121,6 +147,16 @@ export default function Farms() {
             enterprises={farmEnterprises}
             records={farmRecords}
             language={settings.language}
+          />
+        </View>
+      ) : null}
+
+      {contextualQuestion ? (
+        <View style={{ marginTop: spacing.md }}>
+          <ContextualQuestionCard
+            question={contextualQuestion}
+            onAnswer={handleQuestionAnswer}
+            onDismiss={() => setDismissedQuestions((prev) => new Set([...prev, contextualQuestion.id]))}
           />
         </View>
       ) : null}
