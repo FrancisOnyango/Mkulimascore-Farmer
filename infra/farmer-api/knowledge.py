@@ -18,6 +18,31 @@ CLUSTER_ARN = os.environ.get("KNOWLEDGE_CLUSTER_ARN") or ""
 SECRET_ARN = os.environ.get("KNOWLEDGE_SECRET_ARN") or ""
 DATABASE = os.environ.get("KNOWLEDGE_DB") or "mkulima_knowledge"
 
+# Common English stop/question words that do NOT appear in knowledge-base entries.
+# plainto_tsquery ANDs all tokens, so "my cow has clots… what should I do?" fails to
+# match an entry about mastitis because "my/has/what/should/i" aren't in its tsvector.
+# Strip them before passing to the query so only content terms remain.
+_NOISE_WORDS = frozenset({
+    "a","an","the","is","it","in","on","at","to","do","does","did","am","are","was","were",
+    "has","have","had","be","been","being","and","or","but","if","of","for","with","by",
+    "my","your","our","their","his","her","i","you","we","they","what","which","who",
+    "how","why","when","where","this","that","these","those","can","will","would","should",
+    "could","may","might","shall","from","about","like","than","then","so","not","no",
+    "one","just","also","up","out","get","got","go","going","give","take","make","let",
+    "happening","feeling","feels","feel","seems","seem","looks","want","need","help","tell",
+    "please","me","us","him","her","them","its","very","really","quite","too","much","more",
+    "some","any","all","both","each","few","many","most","other","same","such","own","say",
+    "said","see","know","think","come","look","use","find","give","work","call","try","ask",
+    "seem","turn","keep","put","set","run","move","live","believe","hold","bring","happen",
+})
+
+
+def _content_words(text: str) -> str:
+    """Return space-joined content words from a natural-language question."""
+    words = re.split(r"[^a-z0-9']+", text.lower())
+    kept = [w for w in words if len(w) > 2 and w not in _NOISE_WORDS]
+    return " ".join(kept)
+
 _rds = None
 _CORPUS_PATH = Path(__file__).resolve().parents[2] / "src" / "lib" / "ai" / "knowledgeCorpus.json"
 _LOCAL_CORPUS_PATH = Path(__file__).with_name("knowledge_corpus.json")
@@ -68,7 +93,7 @@ def _search_postgres(question: str, sector: str | None, limit: int) -> list[dict
         database=DATABASE,
         sql=sql,
         parameters=[
-            {"name": "q", "value": {"stringValue": question[:240]}},
+            {"name": "q", "value": {"stringValue": (_content_words(question) or question)[:240]}},
             {"name": "sector", "value": {"stringValue": sector or ""}},
             {"name": "limit", "value": {"longValue": limit}},
         ],
@@ -173,7 +198,8 @@ def load_corpus() -> list[dict[str, Any]]:
 
 
 def _search_corpus(question: str, sector: str | None, limit: int) -> list[dict[str, Any]]:
-    terms = [term for term in re.split(r"[^a-z0-9']+", question.lower()) if len(term) > 2]
+    content = _content_words(question) or question
+    terms = [term for term in re.split(r"[^a-z0-9']+", content.lower()) if len(term) > 2]
     hits: list[dict[str, Any]] = []
     for doc in load_corpus():
         hay = " ".join([
