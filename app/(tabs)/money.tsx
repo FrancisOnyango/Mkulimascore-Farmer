@@ -231,7 +231,7 @@ export default function Money() {
         <FarmerSection
           title={sw ? 'Fursa za Fedha' : 'Financing Opportunities'}
           action={sw ? 'Zote' : 'All'}
-          onAction={() => router.push('/financing')}
+          onAction={() => router.push('/financing-start' as never)}
         >
           {financialProducts.slice(0, 3).map((product, index) => (
             <FarmerRow
@@ -239,13 +239,13 @@ export default function Money() {
               value={product.productName}
               label={product.institution}
               detail={product.description}
-              onPress={() => router.push('/financing' as never)}
+              onPress={() => router.push('/financing-start' as never)}
               last={index === Math.min(financialProducts.length, 3) - 1}
             />
           ))}
         </FarmerSection>
       ) : (
-        <Pressable style={styles.financingCard} onPress={() => router.push('/financing')} accessibilityRole="button">
+        <Pressable style={styles.financingCard} onPress={() => router.push('/financing-start' as never)} accessibilityRole="button">
           <View style={styles.financingIcon}>
             <Ionicons name="cash-outline" size={22} color={colors.brandDark} />
           </View>

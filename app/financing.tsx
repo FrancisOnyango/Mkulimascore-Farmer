@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
 import { AskBar } from '@/components/AskBar';
@@ -43,8 +43,22 @@ const productTypeLabel: Record<FinancialProduct['productType'], string> = {
   input_credit: 'Inputs on credit'
 };
 
+type FinancingIntent = 'input_credit' | 'insurance' | 'loan' | 'savings' | 'any';
+
+const INTENT_LABELS: Record<FinancingIntent, { en: string; sw: string; productType?: string }> = {
+  input_credit: { en: 'Inputs on credit',          sw: 'Pembejeo kwa mkopo',       productType: 'input_credit' },
+  insurance:    { en: 'Crop or livestock insurance', sw: 'Bima ya mazao au mifugo', productType: 'insurance' },
+  loan:         { en: 'Farm loan',                  sw: 'Mkopo wa shamba',          productType: 'loan' },
+  savings:      { en: 'Savings group or SACCO',     sw: 'Kikundi cha akiba au SACCO', productType: 'savings' },
+  any:          { en: 'All products',               sw: 'Bidhaa zote',              productType: undefined },
+};
+
 export default function Financing() {
   const { passport, farms, enterprises, records, consents, financing, financialProducts } = useAppData();
+  const params = useLocalSearchParams<{ intent?: string }>();
+  const rawIntent = Array.isArray(params.intent) ? params.intent[0] : params.intent;
+  const intent: FinancingIntent | null = (rawIntent && rawIntent in INTENT_LABELS) ? rawIntent as FinancingIntent : null;
+  const intentMeta = intent ? INTENT_LABELS[intent] : null;
 
   const checklist: ReadinessItem[] = [
     { label: 'Identity', detail: passport?.displayName ? 'Your name is on the Passport.' : 'Add your name.', state: passport?.displayName ? 'complete' : 'attention' },
@@ -55,14 +69,37 @@ export default function Financing() {
   ];
 
   const farmerSectors = new Set(enterprises.map((e) => e.sector));
-  const matchedProducts = financialProducts.filter(
+  const sectorMatched = financialProducts.filter(
     (p) => !p.targetSectors?.length || p.targetSectors.some((s) => farmerSectors.has(s as never))
   );
+  const matchedProducts = intent && intentMeta?.productType
+    ? sectorMatched.filter((p) => p.productType === intentMeta.productType)
+    : sectorMatched;
+
+  const sw = false; // financing screen doesn't have settings in scope yet — use context if needed
 
   return (
     <AppShell>
       <H2>Financing & input credit</H2>
       <Body style={styles.lead}>{strings.disclaimer}</Body>
+
+      {/* Intent banner */}
+      {intentMeta ? (
+        <View style={styles.intentBanner}>
+          <View style={{ flex: 1 }}>
+            <Caption style={{ color: colors.brand }}>Filtered for</Caption>
+            <Text style={styles.intentLabel}>{intentMeta.en}</Text>
+          </View>
+          <Pressable
+            onPress={() => router.push('/financing-start' as never)}
+            style={styles.changeBtn}
+            accessibilityRole="button"
+            accessibilityLabel="Change"
+          >
+            <Text style={styles.changeBtnText}>Change</Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       <View style={{ marginTop: spacing.lg }}>
         <AskBar hint="Can I get inputs on credit for the next season?" onPress={() => router.push({ pathname: '/ask', params: { screen: 'financing' } })} />
@@ -189,6 +226,25 @@ function ProductCard({ product }: { product: FinancialProduct }) {
 
 const styles = StyleSheet.create({
   lead: { color: colors.muted, marginTop: spacing.sm },
+  intentBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.brandSoft,
+    borderRadius: radius.lg,
+    padding: spacing.md,
+    marginTop: spacing.lg,
+    borderWidth: 1,
+    borderColor: colors.brand + '33',
+  },
+  intentLabel: { color: colors.brandDark, fontSize: 15, fontWeight: '800', marginTop: 2 },
+  changeBtn: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: colors.brand,
+  },
+  changeBtnText: { color: colors.brand, fontSize: 13, fontWeight: '800' },
   stateCard: { marginTop: spacing.xl, backgroundColor: colors.surfaceAlt },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md, alignItems: 'flex-start' },
   line: { marginTop: spacing.md, fontWeight: '700' },
