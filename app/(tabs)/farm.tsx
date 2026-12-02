@@ -22,6 +22,7 @@ import { buildFarmTwin } from '@/lib/intelligence/twin';
 import { listNearbyPlaces } from '@/lib/places/nearby';
 import { NextBestQuestion } from '@/components/NextBestQuestion';
 import { EoReadinessCard } from '@/components/EoReadinessCard';
+import { PassportCard } from '@/components/PassportCard';
 import { colors, radius, shadow, spacing } from '@/constants/theme';
 
 const EXPOSURE_OPTIONS = [
@@ -80,13 +81,6 @@ export default function Farms() {
     }),
     [farmEnterprises, farmerPlaces, markets, placeFilter, primaryFarm]
   );
-  const nextSteps = primaryFarm ? [
-    !primaryFarm.latitude ? 'Mark farm place' : null,
-    !primaryFarm.mapped ? 'Draw or walk the farm edge' : null,
-    farmEnterprises.length === 0 ? 'Add an enterprise' : null,
-    farmRecords.length === 0 ? 'Add a production record' : null
-  ].filter(Boolean) as string[] : [];
-
   async function saveExposure() {
     if (!primaryFarm) return;
     setSavingExposure(true);
@@ -168,19 +162,13 @@ export default function Farms() {
 
       {primaryFarm ? (
         <>
-          <Card style={styles.progressCard}>
-            <Caption>Your farm profile</Caption>
-            <View style={styles.row}>
-              <H3 style={{ marginTop: spacing.xs, flex: 1 }}>{twin?.health.label ?? (nextSteps.length ? 'Good progress' : 'Strong farm profile')}</H3>
-              {twin ? <StatusPill label={twin.cycle.label} tone="neutral" /> : null}
-            </View>
-            <Body style={{ marginTop: spacing.sm }}>
-              {twin?.health.line ?? (nextSteps.length
-                ? `Improve by: ${nextSteps.join(' · ')}`
-                : 'Location, enterprises and records are in place. Keep them current as the farm changes.')}
-            </Body>
-            {twin?.comparison ? <Caption style={{ marginTop: spacing.sm }}>{twin.comparison.line}</Caption> : null}
-          </Card>
+          <PassportCard
+            farm={primaryFarm}
+            enterprises={farmEnterprises}
+            records={farmRecords}
+            consents={consents}
+            passport={passport}
+          />
 
           <Card style={styles.exposureCard}>
             <Caption>Early-warning exposure</Caption>
@@ -438,7 +426,6 @@ const styles = StyleSheet.create({
   farmChipActive: { backgroundColor: colors.brandDark, borderColor: colors.brandDark },
   farmChipText: { color: colors.muted, fontWeight: '800', fontSize: 12 },
   farmChipTextActive: { color: '#fff' },
-  progressCard: { marginTop: spacing.md, backgroundColor: colors.brandSoft, borderColor: '#D8CBE1' },
   exposureCard: { marginTop: spacing.md, backgroundColor: colors.infoSoft, borderColor: '#C7DDFC' },
   exposureList: { marginTop: spacing.lg, marginBottom: spacing.md, gap: spacing.sm },
   exposureRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 48, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surfaceGlass, paddingHorizontal: spacing.md },
