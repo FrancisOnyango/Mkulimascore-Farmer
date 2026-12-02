@@ -1,6 +1,7 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { Body, Caption } from '@/components/Typography';
 import { BrandMark } from '@/components/BrandMark';
 import { colors, radius, shadow, spacing } from '@/constants/theme';
 import { useAppData } from '@/context/AppDataContext';
@@ -25,8 +26,8 @@ export function AskBar({
     >
       <BrandMark size={32} />
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={styles.title} numberOfLines={1}>{title}</Text>
-        <Text style={styles.detail} numberOfLines={2}>{detail}</Text>
+        <Body style={styles.title} numberOfLines={1}>{title}</Body>
+        <Caption style={styles.detail} numberOfLines={2}>{detail}</Caption>
       </View>
       <View style={styles.send}>
         <Ionicons name="sparkles" size={15} color="#fff" />

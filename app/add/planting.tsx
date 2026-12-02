@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { AppShell } from '@/components/AppShell';
 import { Body, Caption, H2, H3 } from '@/components/Typography';
@@ -106,7 +106,7 @@ export default function AddPlanting() {
                 accessibilityRole="button"
                 accessibilityState={{ selected: draft.areaUnit === u }}
               >
-                <Text style={[styles.unitBtnText, draft.areaUnit === u && styles.unitBtnTextOn]}>{u}</Text>
+                <Caption style={[styles.unitBtnText, draft.areaUnit === u && styles.unitBtnTextOn]}>{u}</Caption>
               </Pressable>
             ))}
           </View>
@@ -128,7 +128,7 @@ export default function AddPlanting() {
           onCustom={(customDate) => setDraft((d) => ({ ...d, customDate }))}
         />
 
-        {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+        {error ? <Caption accessibilityRole="alert" style={styles.error}>{error}</Caption> : null}
       </Card>
 
       <View style={{ marginTop: spacing.xl }}>

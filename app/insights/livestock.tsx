@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
@@ -65,11 +65,11 @@ export default function LivestockIntelligence() {
 
       <View style={styles.sourceTag}>
         <Ionicons name="paw-outline" size={14} color={colors.muted} />
-        <Text style={styles.sourceTagMeta}>{indicator.species}</Text>
-        <Text style={styles.sourceTagSep}>·</Text>
-        <Text style={styles.sourceTagMeta}>{capitalize(indicator.measurementType)}</Text>
-        <Text style={styles.sourceTagSep}>·</Text>
-        <Text style={styles.sourceTagMeta}>{freshnessLabel(indicator.updatedAt)}</Text>
+        <Caption style={styles.sourceTagMeta}>{indicator.species}</Caption>
+        <Caption style={styles.sourceTagSep}>·</Caption>
+        <Caption style={styles.sourceTagMeta}>{capitalize(indicator.measurementType)}</Caption>
+        <Caption style={styles.sourceTagSep}>·</Caption>
+        <Caption style={styles.sourceTagMeta}>{freshnessLabel(indicator.updatedAt)}</Caption>
       </View>
 
       <Card style={[styles.healthCard, { backgroundColor: indicator.healthClass === 'concern' ? colors.warm : indicator.healthClass === 'good' ? colors.brandSoft : colors.surfaceAlt }]}>
@@ -92,7 +92,7 @@ export default function LivestockIntelligence() {
         {indicator.dailyYieldL != null ? (
           <Card style={styles.metricCard}>
             <Caption>Daily milk yield</Caption>
-            <Text style={styles.metricValue}>{indicator.dailyYieldL} L</Text>
+            <H2 style={styles.metricValue}>{indicator.dailyYieldL} L</H2>
             {indicator.yieldTrend ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                 <Ionicons
@@ -110,7 +110,7 @@ export default function LivestockIntelligence() {
         {indicator.diseaseRiskClass ? (
           <Card style={styles.metricCard}>
             <Caption>Disease risk</Caption>
-            <Text style={[styles.metricValue, { fontSize: 18 }]}>{capitalize(indicator.diseaseRiskClass)}</Text>
+            <H2 style={[styles.metricValue, { fontSize: 18 }]}>{capitalize(indicator.diseaseRiskClass)}</H2>
             <StatusPill label={`${capitalize(indicator.diseaseRiskClass)} risk`} tone={diseaseTone} />
           </Card>
         ) : null}
@@ -120,14 +120,14 @@ export default function LivestockIntelligence() {
         {indicator.bodyConditionScore != null ? (
           <Card style={styles.metricCard}>
             <Caption>Body condition</Caption>
-            <Text style={styles.metricValue}>{indicator.bodyConditionScore.toFixed(1)}<Text style={{ fontSize: 14 }}>/5</Text></Text>
+            <H2 style={styles.metricValue}>{indicator.bodyConditionScore.toFixed(1)}<Caption style={{ fontSize: 14 }}>/5</Caption></H2>
             <Caption style={{ marginTop: 4 }}>{indicator.bodyConditionClass ? capitalize(indicator.bodyConditionClass) : ''}</Caption>
           </Card>
         ) : null}
         {indicator.feedAdequacy ? (
           <Card style={styles.metricCard}>
             <Caption>Feed adequacy</Caption>
-            <Text style={[styles.metricValue, { fontSize: 18 }]}>{capitalize(indicator.feedAdequacy)}</Text>
+            <H2 style={[styles.metricValue, { fontSize: 18 }]}>{capitalize(indicator.feedAdequacy)}</H2>
             <StatusPill label={capitalize(indicator.feedAdequacy)} tone={indicator.feedAdequacy === 'adequate' ? 'good' : indicator.feedAdequacy === 'insufficient' ? 'attention' : 'neutral'} />
           </Card>
         ) : null}
@@ -167,7 +167,7 @@ export default function LivestockIntelligence() {
       </Card>
 
       <Pressable onPress={() => setShowDetails((v) => !v)} style={styles.detailsToggle} accessibilityRole="button">
-        <Text style={styles.detailsToggleText}>{showDetails ? 'Hide provenance' : 'About this estimate'}</Text>
+        <Body style={styles.detailsToggleText}>{showDetails ? 'Hide provenance' : 'About this estimate'}</Body>
         <Ionicons name={showDetails ? 'chevron-up' : 'chevron-down'} size={16} color={colors.brand} />
       </Pressable>
 
@@ -203,7 +203,7 @@ export default function LivestockIntelligence() {
           style={styles.addButton}
           accessibilityRole="button"
         >
-          <Text style={styles.addButtonText}>Upload veterinary record</Text>
+          <Body style={styles.addButtonText}>Upload veterinary record</Body>
         </Pressable>
       </Card>
     </AppShell>

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { AppShell } from '@/components/AppShell';
 import { Body, Caption, H2, H3 } from '@/components/Typography';
@@ -91,7 +91,7 @@ export default function AddProduction() {
             <View style={{ flex: 1 }}>
               <Input label="How much?" value={draft.quantity} onChangeText={(quantity) => setDraft((current) => ({ ...current, quantity }))} keyboardType="decimal-pad" placeholder="64" hint={`Use ${unit} if you can.`} />
             </View>
-            <View style={styles.unit}><Text style={styles.unitText}>{unit}</Text></View>
+            <View style={styles.unit}><Caption style={styles.unitText}>{unit}</Caption></View>
           </View>
         )}
         <SuggestInput
@@ -109,7 +109,7 @@ export default function AddProduction() {
           onChoice={(day) => setDraft((current) => ({ ...current, day }))}
           onCustom={(customDate) => setDraft((current) => ({ ...current, customDate }))}
         />
-        {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+        {error ? <Caption accessibilityRole="alert" style={styles.error}>{error}</Caption> : null}
       </Card>
       <View style={{ marginTop: spacing.xl }}>
         <PrimaryButton label={saving ? 'Saving...' : dairy ? 'Save milk' : 'Save production'} disabled={saving || !enterprise} onPress={save} />

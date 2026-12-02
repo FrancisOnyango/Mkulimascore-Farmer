@@ -5,7 +5,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from 'react-native';
@@ -132,7 +131,7 @@ export default function RecordMilk() {
               : 'No dairy enterprise found. Add a dairy enterprise first.'}
           </Body>
           <Pressable onPress={() => router.back()} style={styles.emptyBack}>
-            <Text style={styles.emptyBackText}>{sw ? 'Rudi' : 'Go back'}</Text>
+            <Caption style={styles.emptyBackText}>{sw ? 'Rudi' : 'Go back'}</Caption>
           </Pressable>
         </View>
       </AppShell>
@@ -173,9 +172,9 @@ export default function RecordMilk() {
             {/* Total produced */}
             <View style={styles.fieldRow}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.fieldLabel}>
+                <Caption style={styles.fieldLabel}>
                   {sw ? 'Maziwa yaliyokamwa leo (Lita)' : 'Milk produced today (Litres)'}
-                </Text>
+                </Caption>
               </View>
             </View>
             <View style={styles.inputRow}>
@@ -189,7 +188,7 @@ export default function RecordMilk() {
                 accessibilityLabel={sw ? 'Lita zilizokamwa' : 'Litres produced'}
                 returnKeyType="next"
               />
-              <Text style={styles.inputUnit}>L</Text>
+              <Caption style={styles.inputUnit}>L</Caption>
             </View>
 
             <View style={styles.divider} />
@@ -197,9 +196,9 @@ export default function RecordMilk() {
             {/* Sold */}
             <View style={styles.fieldRow}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.fieldLabel}>
+                <Caption style={styles.fieldLabel}>
                   {sw ? 'Kilichouzwa (Lita)' : 'Sold from today\'s production (Litres)'}
-                </Text>
+                </Caption>
                 <Caption style={{ marginTop: 2 }}>
                   {sw ? 'Acha wazi kama hukukuza leo' : 'Leave blank if nothing sold today'}
                 </Caption>
@@ -216,7 +215,7 @@ export default function RecordMilk() {
                 accessibilityLabel={sw ? 'Lita zilizouz wa' : 'Litres sold'}
                 returnKeyType="next"
               />
-              <Text style={styles.inputUnit}>L</Text>
+              <Caption style={styles.inputUnit}>L</Caption>
             </View>
 
             {/* Price — only shown when sold > 0 */}
@@ -224,12 +223,12 @@ export default function RecordMilk() {
               <>
                 <View style={styles.divider} />
                 <View style={styles.fieldRow}>
-                  <Text style={styles.fieldLabel}>
+                  <Caption style={styles.fieldLabel}>
                     {sw ? 'Bei kwa lita (KSh)' : 'Selling price per litre (KSh)'}
-                  </Text>
+                  </Caption>
                 </View>
                 <View style={styles.inputRow}>
-                  <Text style={styles.inputPrefix}>KSh</Text>
+                  <Caption style={styles.inputPrefix}>KSh</Caption>
                   <TextInput
                     style={[styles.input, styles.inputWithPrefix]}
                     value={priceText}
@@ -244,9 +243,9 @@ export default function RecordMilk() {
 
                 {/* Payment status */}
                 <View style={styles.divider} />
-                <Text style={styles.fieldLabel}>
+                <Caption style={styles.fieldLabel}>
                   {sw ? 'Je, umelipwa?' : 'Have you received payment?'}
-                </Text>
+                </Caption>
                 <View style={styles.paymentRow}>
                   {PAYMENT_OPTIONS.map((opt) => (
                     <Pressable
@@ -257,9 +256,9 @@ export default function RecordMilk() {
                       accessibilityState={{ checked: payment === opt.key }}
                       accessibilityLabel={sw ? opt.labelSw : opt.label}
                     >
-                      <Text style={[styles.paymentChipText, payment === opt.key && styles.paymentChipTextActive]}>
+                      <Caption style={[styles.paymentChipText, payment === opt.key && styles.paymentChipTextActive]}>
                         {sw ? opt.labelSw : opt.label}
-                      </Text>
+                      </Caption>
                     </Pressable>
                   ))}
                 </View>
@@ -270,34 +269,34 @@ export default function RecordMilk() {
           {/* Live KPI summary */}
           {produced > 0 ? (
             <Card style={styles.kpiCard}>
-              <Text style={styles.kpiTitle}>
+              <Caption style={styles.kpiTitle}>
                 {sw ? 'Muhtasari wa leo' : 'Today\'s summary'}
-              </Text>
+              </Caption>
               <View style={styles.kpiGrid}>
                 {hasSale ? (
                   <View style={styles.kpiItem}>
-                    <Text style={styles.kpiValue}>{formatKes(salesValue)}</Text>
+                    <H2 style={styles.kpiValue}>{formatKes(salesValue)}</H2>
                     <Caption style={styles.kpiLabel}>{sw ? 'Mauzo' : 'Sales value'}</Caption>
                   </View>
                 ) : null}
                 <View style={styles.kpiItem}>
-                  <Text style={styles.kpiValue}>{unsold.toLocaleString('en-KE')} L</Text>
+                  <H2 style={styles.kpiValue}>{unsold.toLocaleString('en-KE')} L</H2>
                   <Caption style={styles.kpiLabel}>{sw ? 'Haikuuzwa' : 'Not sold'}</Caption>
                 </View>
                 {hasSale && payment === 'received' ? (
                   <View style={styles.kpiItem}>
-                    <Text style={[styles.kpiValue, { color: colors.success }]}>{formatKes(salesValue)}</Text>
+                    <H2 style={[styles.kpiValue, { color: colors.success }]}>{formatKes(salesValue)}</H2>
                     <Caption style={styles.kpiLabel}>{sw ? 'Pesa iliyopokelewa' : 'Payment received'}</Caption>
                   </View>
                 ) : hasSale ? (
                   <View style={styles.kpiItem}>
-                    <Text style={[styles.kpiValue, { color: colors.muted }]}>{formatKes(0)}</Text>
+                    <H2 style={[styles.kpiValue, { color: colors.muted }]}>{formatKes(0)}</H2>
                     <Caption style={styles.kpiLabel}>{sw ? 'Pesa iliyopokelewa' : 'Payment received'}</Caption>
                   </View>
                 ) : null}
                 {perCow !== null ? (
                   <View style={styles.kpiItem}>
-                    <Text style={styles.kpiValue}>{perCow.toFixed(1)} L</Text>
+                    <H2 style={styles.kpiValue}>{perCow.toFixed(1)} L</H2>
                     <Caption style={styles.kpiLabel}>{sw ? 'Kwa ng\'ombe' : 'Per cow'}</Caption>
                   </View>
                 ) : null}
@@ -311,15 +310,15 @@ export default function RecordMilk() {
           ) : null}
 
           {error ? (
-            <Text style={styles.errorText} accessibilityRole="alert">{error}</Text>
+            <Caption style={styles.errorText} accessibilityRole="alert">{error}</Caption>
           ) : null}
 
           {saved ? (
             <View style={styles.savedRow}>
               <Ionicons name="checkmark-circle" size={18} color={colors.success} />
-              <Text style={styles.savedText}>
+              <Caption style={styles.savedText}>
                 {sw ? 'Imehifadhiwa!' : 'Saved!'}
-              </Text>
+              </Caption>
             </View>
           ) : null}
 

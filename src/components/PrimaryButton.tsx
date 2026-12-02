@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
+import { Body } from '@/components/Typography';
 import { colors, radius, spacing } from '@/constants/theme';
 
 export function PrimaryButton({ label, onPress, disabled = false, variant = 'primary' }: {
@@ -37,7 +38,7 @@ export function PrimaryButton({ label, onPress, disabled = false, variant = 'pri
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
     >
-      <Text maxFontSizeMultiplier={1.2} style={[styles.label, { color: foreground }]}>{label}</Text>
+      <Body maxFontSizeMultiplier={1.2} style={[styles.label, { color: foreground }]}>{label}</Body>
     </Pressable>
   );
 }

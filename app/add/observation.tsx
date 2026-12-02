@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
@@ -145,7 +145,7 @@ export default function AddObservation() {
                 style={[styles.chip, on && styles.chipOn]}
               >
                 {on ? <Ionicons name="checkmark" size={12} color="#fff" style={{ marginRight: 4 }} /> : null}
-                <Text style={[styles.chipText, on && styles.chipTextOn]}>{sym}</Text>
+                <Caption style={[styles.chipText, on && styles.chipTextOn]}>{sym}</Caption>
               </Pressable>
             );
           })}
@@ -158,7 +158,7 @@ export default function AddObservation() {
           onCustom={(customDate) => setDraft((d) => ({ ...d, customDate }))}
         />
 
-        {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+        {error ? <Caption accessibilityRole="alert" style={styles.error}>{error}</Caption> : null}
       </Card>
 
       <View style={{ marginTop: spacing.xl }}>

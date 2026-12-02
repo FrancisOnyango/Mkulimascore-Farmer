@@ -1,6 +1,7 @@
 import React from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Body, Caption } from '@/components/Typography';
 import { AskFab } from '@/components/AskFab';
 import { colors, layout, radius, shadow, spacing } from '@/constants/theme';
 import { useAppData } from '@/context/AppDataContext';
@@ -41,21 +42,21 @@ export function AppShell({
         >
           {refreshError ? (
             <Pressable onPress={() => void refresh()} style={[styles.errorBanner, padStyle]}>
-              <Text style={styles.errorTitle}>We could not refresh your farm data</Text>
-              <Text style={styles.errorAction}>Tap to try again</Text>
+              <Body style={styles.errorTitle}>We could not refresh your farm data</Body>
+              <Body style={styles.errorAction}>Tap to try again</Body>
             </Pressable>
           ) : null}
           {offline ? (
             <Pressable onPress={() => void refresh()} style={[styles.offlineBanner, padStyle]} accessibilityRole="button">
-              <Text style={styles.offlineTitle}>You are offline</Text>
-              <Text style={styles.offlineText}>Showing what is saved on this phone. Tap to try again when you have a signal.</Text>
+              <Body style={styles.offlineTitle}>You are offline</Body>
+              <Caption style={styles.offlineText}>Showing what is saved on this phone. Tap to try again when you have a signal.</Caption>
             </Pressable>
           ) : null}
           {lastUpdatedAt && !refreshing ? (
-            <Text style={[styles.freshness, padStyle]}>
+            <Caption style={[styles.freshness, padStyle]}>
               Updated {lastUpdatedAt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
               {lastSyncAt ? ` · Synced` : ''}
-            </Text>
+            </Caption>
           ) : null}
           {content}
         </ScrollView>

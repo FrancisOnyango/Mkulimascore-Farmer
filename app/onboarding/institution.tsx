@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { AppShell } from '@/components/AppShell';
 import { Body, Caption, H2 } from '@/components/Typography';
@@ -56,7 +56,7 @@ export default function Institution() {
             accessibilityState={{ selected: draft.institutionChoice === choice.id }}
             style={[styles.choice, draft.institutionChoice === choice.id && styles.choiceActive]}
           >
-            <Text style={[styles.choiceText, draft.institutionChoice === choice.id && styles.choiceTextActive]}>{choice.label}</Text>
+            <Body style={[styles.choiceText, draft.institutionChoice === choice.id && styles.choiceTextActive]}>{choice.label}</Body>
           </Pressable>
         ))}
       </View>

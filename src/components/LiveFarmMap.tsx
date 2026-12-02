@@ -1,5 +1,6 @@
 import React from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Body, Caption, H3 } from '@/components/Typography';
 import { colors, radius, spacing } from '@/constants/theme';
 import type { Farm } from '@/domain/types';
 
@@ -22,24 +23,24 @@ export function LiveFarmMap({ farm }: { farm: Farm }) {
     <View style={styles.container} accessibilityLabel={`Farm location for ${farm.name}`}>
       <View style={styles.status}>
         <View style={styles.dot} />
-        <Text style={styles.statusText}>
+        <Caption style={styles.statusText}>
           {hasFarmCoordinate ? (farm.mapped ? 'Saved farm location' : 'Approximate location') : 'Location unavailable'}
-        </Text>
+        </Caption>
       </View>
-      <Text style={styles.title}>{farm.name}</Text>
-      <Text style={styles.detail}>
+      <H3 style={styles.title}>{farm.name}</H3>
+      <Caption style={styles.detail}>
         {hasFarmCoordinate
           ? `${Number(latitude).toFixed(5)}, ${Number(longitude).toFixed(5)}`
           : 'This farm has no saved coordinates yet.'}
-      </Text>
-      <Text style={styles.detail}>
+      </Caption>
+      <Caption style={styles.detail}>
         {hasBoundary
           ? `${farm.measuredArea ?? 'Measured area pending'} ${farm.measuredArea ? farm.areaUnit : ''} measured / ${farm.reportedArea} ${farm.areaUnit} reported`
           : 'No boundary yet. A point or place name is enough for now.'}
-      </Text>
+      </Caption>
       {hasFarmCoordinate ? (
         <Pressable onPress={() => void openInMaps()} style={styles.button} accessibilityRole="button" accessibilityLabel="Open farm location in maps">
-          <Text style={styles.buttonText}>Open in Maps</Text>
+          <Caption style={styles.buttonText}>Open in Maps</Caption>
         </Pressable>
       ) : null}
     </View>

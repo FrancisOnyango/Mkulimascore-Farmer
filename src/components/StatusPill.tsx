@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Caption } from '@/components/Typography';
 import { colors, radius } from '@/constants/theme';
 
 type Tone = 'good' | 'attention' | 'neutral' | 'verified' | 'danger';
@@ -19,7 +20,7 @@ export function StatusPill({ label, tone = 'neutral' }: { label: string; tone?: 
       accessibilityLabel={label}
       style={[styles.pill, { backgroundColor: palette.bg, borderColor: palette.border }]}
     >
-      <Text style={[styles.text, { color: palette.fg }]}>{label}</Text>
+      <Caption style={[styles.text, { color: palette.fg }]}>{label}</Caption>
     </View>
   );
 }

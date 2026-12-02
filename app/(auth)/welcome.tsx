@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { AuthShell } from '@/components/AuthShell';
-import { Body, Caption } from '@/components/Typography';
+import { Body, Caption, H2 } from '@/components/Typography';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { FarmerAppService } from '@/application/FarmerAppService';
 import { useAppData } from '@/context/AppDataContext';
@@ -53,15 +53,15 @@ export default function Welcome() {
         <Image source={wordmark} resizeMode="contain" style={styles.wordmark} accessibilityLabel="MkulimaScore" />
         <View style={styles.taglineRow}>
           <View style={styles.taglineDot} />
-          <Text style={styles.tagline}>Agricultural intelligence · Kenya</Text>
+          <Caption style={styles.tagline}>Agricultural intelligence · Kenya</Caption>
           <View style={styles.taglineDot} />
         </View>
       </View>
 
       {/* Value proposition */}
-      <Text style={styles.headline}>{strings.welcome.line1}</Text>
-      <Text style={styles.headline}>{strings.welcome.line2}</Text>
-      <Text style={styles.headline}>{strings.welcome.line3}</Text>
+      <H2 style={styles.headline}>{strings.welcome.line1}</H2>
+      <H2 style={styles.headline}>{strings.welcome.line2}</H2>
+      <H2 style={styles.headline}>{strings.welcome.line3}</H2>
       <Body style={styles.support}>{strings.welcome.support}</Body>
 
       <View style={styles.benefits}>
@@ -80,15 +80,15 @@ export default function Welcome() {
       {showTrial ? (
         <View style={styles.trial}>
           <Caption style={styles.trialEyebrow}>{strings.welcome.trialTitle}</Caption>
-          <Text style={styles.trialBody}>{strings.welcome.trialBody}</Text>
+          <Body style={styles.trialBody}>{strings.welcome.trialBody}</Body>
           <View style={styles.creds}>
             <View style={styles.cred}>
-              <Text style={styles.credLabel}>{strings.welcome.trialPhone}</Text>
-              <Text style={styles.credValue}>{TRIAL_PHONE_DISPLAY}</Text>
+              <Caption style={styles.credLabel}>{strings.welcome.trialPhone}</Caption>
+              <Body style={styles.credValue}>{TRIAL_PHONE_DISPLAY}</Body>
             </View>
             <View style={styles.cred}>
-              <Text style={styles.credLabel}>{strings.welcome.trialCode}</Text>
-              <Text style={styles.credValue}>{TRIAL_OTP}</Text>
+              <Caption style={styles.credLabel}>{strings.welcome.trialCode}</Caption>
+              <Body style={styles.credValue}>{TRIAL_OTP}</Body>
             </View>
           </View>
           <Pressable
@@ -98,9 +98,9 @@ export default function Welcome() {
             accessibilityLabel={strings.welcome.trialAction}
             style={({ pressed }) => [styles.trialButton, pressed && { opacity: 0.85 }, openingTrial && { opacity: 0.5 }]}
           >
-            <Text style={styles.trialButtonText}>{openingTrial ? 'Opening sample farm...' : strings.welcome.trialAction}</Text>
+            <Body style={styles.trialButtonText}>{openingTrial ? 'Opening sample farm...' : strings.welcome.trialAction}</Body>
           </Pressable>
-          {trialError ? <Text style={styles.trialError}>{trialError}</Text> : null}
+          {trialError ? <Caption style={styles.trialError}>{trialError}</Caption> : null}
         </View>
       ) : null}
     </AuthShell>
@@ -111,7 +111,7 @@ function Benefit({ label }: { label: string }) {
   return (
     <View style={styles.benefit}>
       <View style={styles.benefitDot} />
-      <Text style={styles.benefitText}>{label}</Text>
+      <Body style={styles.benefitText}>{label}</Body>
     </View>
   );
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
@@ -658,7 +658,7 @@ function HudCell({ label, value, sub, color }: { label: string; value: string; s
   return (
     <View style={styles.hudBox}>
       <Caption style={{ marginBottom: 2 }}>{label}</Caption>
-      <Text style={[styles.hudValue, { color }]}>{value}</Text>
+      <Body style={[styles.hudValue, { color }]}>{value}</Body>
       <Caption style={{ marginTop: 2, color: colors.muted }}>{sub}</Caption>
     </View>
   );
@@ -671,7 +671,7 @@ function MapToggle({ label, active, onPress }: { label: string; active: boolean;
       style={[styles.mapToggle, active && styles.mapToggleOn]}
       accessibilityRole="button"
     >
-      <Text style={[styles.mapToggleText, active && styles.mapToggleTextOn]}>{label}</Text>
+      <Caption style={[styles.mapToggleText, active && styles.mapToggleTextOn]}>{label}</Caption>
     </Pressable>
   );
 }
@@ -684,7 +684,7 @@ function SmallButton({ label, disabled, onPress, fullWidth }: { label: string; d
       accessibilityRole="button"
       accessibilityLabel={label}
     >
-      <Text style={styles.smallText}>{label}</Text>
+      <Caption style={styles.smallText}>{label}</Caption>
     </Pressable>
   );
 }

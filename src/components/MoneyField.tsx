@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
+import { Body, Caption } from '@/components/Typography';
 import { colors, radius, spacing } from '@/constants/theme';
 
 export function MoneyField({
@@ -19,9 +20,9 @@ export function MoneyField({
 }) {
   return (
     <View style={styles.wrap}>
-      <Text style={styles.label}>{label}</Text>
+      <Body style={styles.label}>{label}</Body>
       <View style={styles.row}>
-        <View style={styles.unit}><Text style={styles.unitText}>KES</Text></View>
+        <View style={styles.unit}><Body style={styles.unitText}>KES</Body></View>
         <TextInput
           value={value}
           onChangeText={onChangeText}
@@ -32,7 +33,7 @@ export function MoneyField({
           accessibilityLabel={label}
         />
       </View>
-      {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : hint ? <Text style={styles.hint}>{hint}</Text> : null}
+      {error ? <Caption accessibilityRole="alert" style={styles.error}>{error}</Caption> : hint ? <Caption style={styles.hint}>{hint}</Caption> : null}
     </View>
   );
 }

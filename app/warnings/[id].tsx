@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { AppShell } from '@/components/AppShell';
 import { Body, Caption, H2, H3 } from '@/components/Typography';
@@ -115,8 +115,8 @@ export default function EarlyWarningDetail() {
           <View key={action.id} style={styles.actionRow}>
             <View style={styles.dot} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.actionTitle}>{action.label}</Text>
-              <Text style={styles.actionDetail}>{action.detail}</Text>
+              <Body style={styles.actionTitle}>{action.label}</Body>
+              <Caption style={styles.actionDetail}>{action.detail}</Caption>
             </View>
           </View>
         ))}
@@ -145,7 +145,7 @@ export default function EarlyWarningDetail() {
               accessibilityRole="button"
               accessibilityState={{ selected: impactType === id }}
             >
-              <Text style={[styles.chipText, impactType === id && styles.chipTextOn]}>{label}</Text>
+              <Caption style={[styles.chipText, impactType === id && styles.chipTextOn]}>{label}</Caption>
             </Pressable>
           ))}
         </View>

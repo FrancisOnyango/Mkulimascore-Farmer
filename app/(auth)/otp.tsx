@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { AuthShell } from '@/components/AuthShell';
 import { Body, Caption, H2 } from '@/components/Typography';
@@ -101,7 +101,7 @@ export default function Otp() {
           accessibilityLabel={`Use trial code ${TRIAL_OTP}`}
           style={styles.fill}
         >
-          <Text style={styles.fillText}>Use trial code {TRIAL_OTP}</Text>
+          <Body style={styles.fillText}>Use trial code {TRIAL_OTP}</Body>
         </Pressable>
       ) : null}
     </AuthShell>

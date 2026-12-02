@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { AppShell } from '@/components/AppShell';
 import { Body, Caption, H2 } from '@/components/Typography';
@@ -46,7 +46,7 @@ export default function Consent() {
         onPress={() => Alert.alert('Mkulima Passport terms', `${strings.help.passportAnswer}\n\n${strings.help.whoAnswer}\n\n${strings.disclaimer}\n\n${strings.consent.versionLabel}: ${FARMER_CONSENT_VERSION}`)}
         style={styles.learn}
       >
-        <Text style={styles.learnText}>{strings.consent.learnMore}</Text>
+        <Body style={styles.learnText}>{strings.consent.learnMore}</Body>
       </Pressable>
       <PrimaryButton label={strings.consent.accept} onPress={() => void accept()} />
     </AppShell>

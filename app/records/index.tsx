@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
-import { Body, Caption, H1 } from '@/components/Typography';
+import { Body, Caption, H1, H2 } from '@/components/Typography';
 import { EmptyState } from '@/components/EmptyState';
 import { FarmerRow, FarmerSection, FarmerStatusPanel } from '@/components/FarmerUX';
 import { useAppData } from '@/context/AppDataContext';
@@ -38,7 +39,7 @@ export default function Records() {
           <Body style={styles.lead}>The evidence you are building for your farm history.</Body>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel="Add record" onPress={() => router.push({ pathname: '/add', params: { context: 'records' } })} style={styles.addButton}>
-          <Text style={styles.addText}>+</Text>
+          <Ionicons name="add" size={24} color="#fff" />
         </Pressable>
       </View>
 
@@ -101,7 +102,7 @@ export default function Records() {
 function Filter({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected: active }} onPress={onPress} style={[styles.filter, active && styles.filterActive]}>
-      <Text style={[styles.filterText, active && styles.filterTextActive]}>{label}</Text>
+      <Caption style={[styles.filterText, active && styles.filterTextActive]}>{label}</Caption>
     </Pressable>
   );
 }
@@ -144,7 +145,6 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: spacing.md, marginBottom: spacing.xl },
   lead: { color: colors.muted, marginTop: spacing.sm },
   addButton: { width: 46, height: 46, borderRadius: radius.md, backgroundColor: colors.brandDark, alignItems: 'center', justifyContent: 'center' },
-  addText: { color: '#fff', fontSize: 24, lineHeight: 28, fontWeight: '900' },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.xxl },
   filter: { minHeight: 40, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, justifyContent: 'center', paddingHorizontal: spacing.md },
   filterActive: { backgroundColor: colors.brandDark, borderColor: colors.brandDark },

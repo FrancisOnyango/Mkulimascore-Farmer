@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
@@ -71,9 +71,9 @@ export default function CropIntelligence() {
               style={[styles.cropTab, crop.id === active?.id && styles.cropTabActive]}
               accessibilityRole="button"
             >
-              <Text style={[styles.cropTabText, crop.id === active?.id && styles.cropTabTextActive]}>
+              <Caption style={[styles.cropTabText, crop.id === active?.id && styles.cropTabTextActive]}>
                 {crop.cropName ?? crop.stageLabel}
-              </Text>
+              </Caption>
             </Pressable>
           ))}
         </ScrollView>
@@ -139,7 +139,7 @@ function CropCard({ crop, farmId }: { crop: CropIndicator; farmId: string }) {
           <View style={styles.healthBarTrack}>
             <View style={[styles.healthBarFill, { width: `${healthScore}%`, backgroundColor: healthColor }]} />
           </View>
-          <Text style={[styles.healthBarLabel, { color: healthColor }]}>{healthScore}%</Text>
+          <Caption style={[styles.healthBarLabel, { color: healthColor }]}>{healthScore}%</Caption>
         </View>
         <Caption style={{ marginTop: 2 }}>Crop health signal strength</Caption>
 
@@ -191,14 +191,14 @@ function CropCard({ crop, farmId }: { crop: CropIndicator; farmId: string }) {
           style={styles.askLink}
           accessibilityRole="button"
         >
-          <Text style={styles.askLinkText}>Ask Mkulima about this crop</Text>
+          <Caption style={styles.askLinkText}>Ask Mkulima about this crop</Caption>
           <Ionicons name="chatbubble-outline" size={14} color={colors.brand} />
         </Pressable>
       </Card>
 
       <Pressable onPress={() => setShowProvenance((v) => !v)} style={styles.provenanceToggle} accessibilityRole="button">
         <Ionicons name="shield-checkmark-outline" size={14} color={colors.muted} />
-        <Text style={styles.provenanceToggleText}>{showProvenance ? 'Hide source details' : 'About this observation'}</Text>
+        <Caption style={styles.provenanceToggleText}>{showProvenance ? 'Hide source details' : 'About this observation'}</Caption>
         <Ionicons name={showProvenance ? 'chevron-up' : 'chevron-down'} size={14} color={colors.muted} />
       </Pressable>
 
@@ -237,7 +237,7 @@ function CropCard({ crop, farmId }: { crop: CropIndicator; farmId: string }) {
           accessibilityLabel="Tell us what you see on your field"
         >
           <Ionicons name="eye-outline" size={18} color={colors.warning} />
-          <Text style={[styles.recordLinkText, { color: colors.warning }]}>Tell us what you see on your field</Text>
+          <Body style={[styles.recordLinkText, { color: colors.warning }]}>Tell us what you see on your field</Body>
         </Pressable>
       ) : null}
 
@@ -247,7 +247,7 @@ function CropCard({ crop, farmId }: { crop: CropIndicator; farmId: string }) {
         accessibilityRole="button"
       >
         <Ionicons name="add-circle-outline" size={18} color={colors.brandDark} />
-        <Text style={styles.recordLinkText}>Record production or activity</Text>
+        <Body style={styles.recordLinkText}>Record production or activity</Body>
       </Pressable>
     </>
   );

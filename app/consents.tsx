@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 import { AppShell } from '@/components/AppShell';
 import { Body, Caption, H2, H3 } from '@/components/Typography';
 import { Card } from '@/components/Card';
@@ -41,7 +41,7 @@ export default function Consents() {
     <AppShell>
       <H2>Shared With</H2>
       <Body style={styles.lead}>See who can use parts of your Mkulima Passport, what they can access, and why.</Body>
-      {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+      {error ? <Caption accessibilityRole="alert" style={styles.error}>{error}</Caption> : null}
       <View style={{ gap: spacing.md, marginTop: spacing.xl }}>
         {consents.length ? consents.map((consent) => (
           <Card key={consent.id} accessibilityLabel={`${consent.institution} permission, ${consent.status}`}>
@@ -56,7 +56,7 @@ export default function Consents() {
             <View style={{ marginTop: spacing.lg, gap: spacing.sm }}>
               {consent.scopes.map((scope) => (
                 <View key={scope} style={styles.scopeRow}>
-                  <Text accessibilityLabel="Permission granted" style={styles.check}>OK</Text>
+                  <Caption accessibilityLabel="Permission granted" style={styles.check}>OK</Caption>
                   <Body style={{ flex: 1 }}>{scope}</Body>
                 </View>
               ))}

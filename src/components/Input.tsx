@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text, TextInput, View, type KeyboardTypeOptions, type TextInputProps } from 'react-native';
+import { StyleSheet, TextInput, View, type KeyboardTypeOptions, type TextInputProps } from 'react-native';
+import { Body, Caption } from '@/components/Typography';
 import { colors, radius, spacing } from '@/constants/theme';
 
 export function Input({
@@ -14,7 +15,7 @@ export function Input({
 }) {
   return (
     <View style={styles.wrap}>
-      {label ? <Text style={styles.label}>{label}</Text> : null}
+      {label ? <Body style={styles.label}>{label}</Body> : null}
       <TextInput
         placeholderTextColor={colors.faint}
         autoCorrect={props.autoCorrect ?? false}
@@ -24,7 +25,7 @@ export function Input({
         accessibilityLabel={props.accessibilityLabel ?? label}
         maxFontSizeMultiplier={props.maxFontSizeMultiplier ?? 1.35}
       />
-      {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : hint ? <Text style={styles.hint}>{hint}</Text> : null}
+      {error ? <Caption accessibilityRole="alert" style={styles.error}>{error}</Caption> : hint ? <Caption style={styles.hint}>{hint}</Caption> : null}
     </View>
   );
 }

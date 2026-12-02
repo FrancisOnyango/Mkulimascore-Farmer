@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { AppShell } from '@/components/AppShell';
 import { Body, Caption, H2, H3 } from '@/components/Typography';
@@ -101,7 +101,7 @@ export default function FarmOnboarding() {
 
       {manual || !placed ? (
         <Pressable onPress={() => setManual(true)} accessibilityRole="button" style={styles.later}>
-          <Text style={styles.laterText}>{manual ? 'Type the place below' : 'Enter location manually'}</Text>
+          <Body style={styles.laterText}>{manual ? 'Type the place below' : 'Enter location manually'}</Body>
         </Pressable>
       ) : null}
 
@@ -138,9 +138,9 @@ export default function FarmOnboarding() {
                 accessibilityRole="button"
                 accessibilityState={{ selected: (draft.areaUnit ?? 'acres') === unit }}
               >
-                <Text style={[styles.unitText, (draft.areaUnit ?? 'acres') === unit && styles.unitTextOn]}>
+                <Body style={[styles.unitText, (draft.areaUnit ?? 'acres') === unit && styles.unitTextOn]}>
                   {unit === 'acres' ? 'Acres' : 'Hectares'}
-                </Text>
+                </Body>
               </Pressable>
             ))}
           </View>
@@ -148,7 +148,7 @@ export default function FarmOnboarding() {
           <View style={styles.chips}>
             {tenures.map((item) => (
               <Pressable key={item.id} onPress={() => setDraft((current) => ({ ...current, tenure: item.id }))} style={[styles.chip, draft.tenure === item.id && styles.chipActive]} accessibilityRole="button" accessibilityState={{ selected: draft.tenure === item.id }}>
-                <Text style={[styles.chipText, draft.tenure === item.id && styles.chipTextActive]}>{item.label}</Text>
+                <Body style={[styles.chipText, draft.tenure === item.id && styles.chipTextActive]}>{item.label}</Body>
               </Pressable>
             ))}
           </View>
@@ -158,7 +158,7 @@ export default function FarmOnboarding() {
       {error ? <Caption style={styles.error}>{error}</Caption> : null}
       <PrimaryButton label={placed ? 'Confirm farm location' : 'Continue'} onPress={() => void continueNext(false)} />
       <Pressable accessibilityRole="button" onPress={() => void continueNext(true)} style={styles.later}>
-        <Text style={styles.laterText}>{strings.farmOnboarding.later}</Text>
+        <Body style={styles.laterText}>{strings.farmOnboarding.later}</Body>
       </Pressable>
     </AppShell>
   );

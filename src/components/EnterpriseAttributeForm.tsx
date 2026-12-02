@@ -1,7 +1,7 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Input } from '@/components/Input';
-import { Caption } from '@/components/Typography';
+import { Body, Caption } from '@/components/Typography';
 import { colors, radius, spacing } from '@/constants/theme';
 import type { AttributeField } from '@/lib/enterprises/attributeSchema';
 
@@ -43,10 +43,10 @@ function FieldRow({
         accessibilityState={{ checked: on }}
       >
         <View style={[styles.check, on && styles.checkOn]}>
-          {on ? <Text style={styles.checkMark}>✓</Text> : null}
+          {on ? <Caption style={styles.checkMark}>✓</Caption> : null}
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.boolLabel, on && styles.boolLabelOn]}>{field.label}</Text>
+          <Body style={[styles.boolLabel, on && styles.boolLabelOn]}>{field.label}</Body>
           {field.hint ? <Caption style={styles.boolHint}>{field.hint}</Caption> : null}
         </View>
       </Pressable>
@@ -68,7 +68,7 @@ function FieldRow({
                 accessibilityRole="radio"
                 accessibilityState={{ selected: active }}
               >
-                <Text style={[styles.optionText, active && styles.optionTextActive]}>{opt}</Text>
+                <Caption style={[styles.optionText, active && styles.optionTextActive]}>{opt}</Caption>
               </Pressable>
             );
           })}

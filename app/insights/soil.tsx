@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
@@ -70,19 +70,19 @@ export default function SoilIntelligence() {
 
       <View style={styles.sourceTag}>
         <Ionicons name={isLabTested ? 'checkmark-circle' : 'information-circle-outline'} size={14} color={isLabTested ? colors.success : colors.info} />
-        <Text style={[styles.sourceTagText, { color: isLabTested ? colors.success : colors.info }]}>
+        <Caption style={[styles.sourceTagText, { color: isLabTested ? colors.success : colors.info }]}>
           {isLabTested ? 'Laboratory measurement' : 'Modelled estimate'}
-        </Text>
-        <Text style={styles.sourceTagSep}>·</Text>
-        <Text style={styles.sourceTagMeta}>{profile.source === 'SOILGRIDS' ? 'SoilGrids' : profile.source}</Text>
+        </Caption>
+        <Caption style={styles.sourceTagSep}>·</Caption>
+        <Caption style={styles.sourceTagMeta}>{profile.source === 'SOILGRIDS' ? 'SoilGrids' : profile.source}</Caption>
         {profile.spatialResolutionM ? (
           <>
-            <Text style={styles.sourceTagSep}>·</Text>
-            <Text style={styles.sourceTagMeta}>{profile.spatialResolutionM} m</Text>
+            <Caption style={styles.sourceTagSep}>·</Caption>
+            <Caption style={styles.sourceTagMeta}>{profile.spatialResolutionM} m</Caption>
           </>
         ) : null}
-        <Text style={styles.sourceTagSep}>·</Text>
-        <Text style={styles.sourceTagMeta}>{freshnessLabel(profile.generatedAt)}</Text>
+        <Caption style={styles.sourceTagSep}>·</Caption>
+        <Caption style={styles.sourceTagMeta}>{freshnessLabel(profile.generatedAt)}</Caption>
       </View>
 
       {profile.advisorySummary ? (
@@ -112,13 +112,13 @@ export default function SoilIntelligence() {
         {profile.estimatedPh != null ? (
           <Card style={styles.metricCard}>
             <Caption>pH</Caption>
-            <Text style={styles.metricValue}>{profile.estimatedPh.toFixed(1)}</Text>
+            <H2 style={styles.metricValue}>{profile.estimatedPh.toFixed(1)}</H2>
           </Card>
         ) : null}
         {profile.estimatedTexture ? (
           <Card style={styles.metricCard}>
             <Caption>Estimated texture</Caption>
-            <Text style={styles.metricValue}>{profile.estimatedTexture}</Text>
+            <H2 style={styles.metricValue}>{profile.estimatedTexture}</H2>
             <Caption style={{ marginTop: 4 }}>{textureNote(profile.textureClass)}</Caption>
           </Card>
         ) : null}
@@ -128,21 +128,21 @@ export default function SoilIntelligence() {
         {profile.estimatedOrganicCarbonPct != null ? (
           <Card style={styles.metricCard}>
             <Caption>Organic carbon</Caption>
-            <Text style={styles.metricValue}>{profile.estimatedOrganicCarbonPct.toFixed(1)}%</Text>
+            <H2 style={styles.metricValue}>{profile.estimatedOrganicCarbonPct.toFixed(1)}%</H2>
             <Caption style={{ marginTop: 4 }}>{carbonNote(profile.estimatedOrganicCarbonPct)}</Caption>
           </Card>
         ) : null}
         {profile.drainageClass ? (
           <Card style={styles.metricCard}>
             <Caption>Drainage</Caption>
-            <Text style={styles.metricValue}>{capitalize(profile.drainageClass)}</Text>
+            <H2 style={styles.metricValue}>{capitalize(profile.drainageClass)}</H2>
             <Caption style={{ marginTop: 4 }}>{drainageNote(profile.drainageClass)}</Caption>
           </Card>
         ) : null}
       </View>
 
       <Pressable onPress={() => setShowDetails((v) => !v)} style={styles.detailsToggle} accessibilityRole="button">
-        <Text style={styles.detailsToggleText}>{showDetails ? 'Hide full profile' : 'View full profile'}</Text>
+        <Body style={styles.detailsToggleText}>{showDetails ? 'Hide full profile' : 'View full profile'}</Body>
         <Ionicons name={showDetails ? 'chevron-up' : 'chevron-down'} size={16} color={colors.brand} />
       </Pressable>
 
@@ -199,7 +199,7 @@ export default function SoilIntelligence() {
             style={styles.labButton}
             accessibilityRole="button"
           >
-            <Text style={styles.labButtonText}>Upload soil test result</Text>
+            <Body style={styles.labButtonText}>Upload soil test result</Body>
           </Pressable>
         </Card>
       ) : null}
@@ -222,7 +222,7 @@ function PhGauge({ ph }: { ph: number }) {
 
   return (
     <View style={gaugeStyles.wrap}>
-      <Text style={gaugeStyles.phReadout}>{ph.toFixed(1)}</Text>
+      <H2 style={gaugeStyles.phReadout}>{ph.toFixed(1)}</H2>
       <View style={gaugeStyles.track}>
         {PH_SEGMENTS.map((seg, i) => {
           const active = i === effectiveIdx;
@@ -241,11 +241,11 @@ function PhGauge({ ph }: { ph: number }) {
         })}
       </View>
       <View style={gaugeStyles.scaleRow}>
-        <Text style={gaugeStyles.scaleLabel}>4 Acidic</Text>
+        <Caption style={gaugeStyles.scaleLabel}>4 Acidic</Caption>
         <View style={{ flex: 1 }} />
-        <Text style={gaugeStyles.scaleLabel}>7 Neutral</Text>
+        <Caption style={gaugeStyles.scaleLabel}>7 Neutral</Caption>
         <View style={{ flex: 1 }} />
-        <Text style={gaugeStyles.scaleLabel}>9 Alkaline</Text>
+        <Caption style={gaugeStyles.scaleLabel}>9 Alkaline</Caption>
       </View>
     </View>
   );

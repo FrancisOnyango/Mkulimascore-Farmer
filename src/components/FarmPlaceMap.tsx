@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
 import type { Farm } from '@/domain/types';
+import { Caption } from '@/components/Typography';
 import { LiveFarmMap } from '@/components/LiveFarmMap';
 import { colors, radius, spacing } from '@/constants/theme';
 
@@ -202,9 +203,9 @@ export function FarmPlaceMap({
               accessibilityRole="button"
               accessibilityState={{ selected: activeLayer === kind }}
             >
-              <Text style={[styles.layerBtnText, activeLayer === kind && styles.layerBtnTextActive]}>
+              <Caption style={[styles.layerBtnText, activeLayer === kind && styles.layerBtnTextActive]}>
                 {kind === 'map' ? 'Map' : kind === 'satellite' ? 'Sat' : 'Hybrid'}
-              </Text>
+              </Caption>
             </Pressable>
           ))}
         </View>
@@ -258,7 +259,7 @@ export function FarmPlaceMap({
       {/* Live area badge */}
       {areaHa > 0 && (mode === 'draw' || mode === 'view') ? (
         <View style={styles.areaBadge} pointerEvents="none">
-          <Text style={styles.areaBadgeText}>{formatArea(areaHa)}</Text>
+          <Caption style={styles.areaBadgeText}>{formatArea(areaHa)}</Caption>
         </View>
       ) : null}
     </View>

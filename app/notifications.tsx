@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { AppShell } from '@/components/AppShell';
 import { Body, Caption, H2, H3 } from '@/components/Typography';
@@ -45,9 +45,9 @@ export default function Notifications() {
       <Body style={styles.lead}>Important updates only: farm alerts, evidence results, permissions, financing status and profile freshness.</Body>
       <Pressable accessibilityRole="button" onPress={() => router.push('/request')} style={styles.requestsLink}>
         <Body style={styles.requestsLinkText}>Requests from lenders and cooperatives</Body>
-        <Text style={styles.requestsLinkArrow}>›</Text>
+        <Caption style={styles.requestsLinkArrow}>›</Caption>
       </Pressable>
-      {unreadCount ? <Pressable accessibilityRole="button" onPress={() => void markAllRead()} style={styles.markAll}><Text style={styles.markAllText}>Mark all {unreadCount} as read</Text></Pressable> : null}
+      {unreadCount ? <Pressable accessibilityRole="button" onPress={() => void markAllRead()} style={styles.markAll}><Caption style={styles.markAllText}>Mark all {unreadCount} as read</Caption></Pressable> : null}
 
       <View style={{ gap: spacing.md, marginTop: spacing.xl }}>
         {alerts.length ? alerts.map((item) => (
@@ -63,7 +63,7 @@ export default function Notifications() {
             </View>
             {item.deepLink ? (
               <Pressable accessibilityRole="button" accessibilityLabel={`Open ${item.title}`} onPress={() => void openAlert(item.deepLink)} style={styles.linkButton}>
-                <Text style={styles.linkText}>Open</Text>
+                <Caption style={styles.linkText}>Open</Caption>
               </Pressable>
             ) : null}
           </Card>
@@ -83,7 +83,7 @@ export default function Notifications() {
             </View>
             {item.deepLink ? (
               <Pressable accessibilityRole="button" accessibilityLabel={`Open ${item.title}`} onPress={() => void openNotification(item.id, item.deepLink)} style={styles.linkButton}>
-                <Text style={styles.linkText}>Open</Text>
+                <Caption style={styles.linkText}>Open</Caption>
               </Pressable>
             ) : null}
           </Card>

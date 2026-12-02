@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
@@ -68,17 +68,17 @@ export default function WaterIntelligence() {
 
       <View style={styles.sourceTag}>
         <Ionicons name="information-circle-outline" size={14} color={colors.info} />
-        <Text style={[styles.sourceTagText, { color: colors.info }]}>Modelled estimate</Text>
-        <Text style={styles.sourceTagSep}>·</Text>
-        <Text style={styles.sourceTagMeta}>{indicator.source}</Text>
+        <Caption style={[styles.sourceTagText, { color: colors.info }]}>Modelled estimate</Caption>
+        <Caption style={styles.sourceTagSep}>·</Caption>
+        <Caption style={styles.sourceTagMeta}>{indicator.source}</Caption>
         {indicator.spatialResolutionM ? (
           <>
-            <Text style={styles.sourceTagSep}>·</Text>
-            <Text style={styles.sourceTagMeta}>{(indicator.spatialResolutionM / 1000).toFixed(0)} km</Text>
+            <Caption style={styles.sourceTagSep}>·</Caption>
+            <Caption style={styles.sourceTagMeta}>{(indicator.spatialResolutionM / 1000).toFixed(0)} km</Caption>
           </>
         ) : null}
-        <Text style={styles.sourceTagSep}>·</Text>
-        <Text style={styles.sourceTagMeta}>{freshnessLabel(indicator.updatedAt)}</Text>
+        <Caption style={styles.sourceTagSep}>·</Caption>
+        <Caption style={styles.sourceTagMeta}>{freshnessLabel(indicator.updatedAt)}</Caption>
       </View>
 
       <Card style={[styles.statusCard, { backgroundColor: indicator.availabilityClass === 'scarce' ? colors.warm : indicator.availabilityClass === 'adequate' ? colors.brandSoft : colors.surfaceAlt }]}>
@@ -97,14 +97,14 @@ export default function WaterIntelligence() {
         {indicator.soilMoisturePct != null ? (
           <Card style={styles.metricCard}>
             <Caption>Soil moisture</Caption>
-            <Text style={styles.metricValue}>{indicator.soilMoisturePct}%</Text>
+            <H2 style={styles.metricValue}>{indicator.soilMoisturePct}%</H2>
             <Caption style={{ marginTop: 4 }}>{indicator.soilMoistureClass ? capitalize(indicator.soilMoistureClass) : ''}</Caption>
           </Card>
         ) : null}
         {indicator.rainfallDeficitMm != null ? (
           <Card style={styles.metricCard}>
             <Caption>Rainfall deficit</Caption>
-            <Text style={styles.metricValue}>{indicator.rainfallDeficitMm}<Text style={{ fontSize: 14 }}>mm</Text></Text>
+            <H2 style={styles.metricValue}>{indicator.rainfallDeficitMm}<Caption style={{ fontSize: 14 }}>mm</Caption></H2>
             <Caption style={{ marginTop: 4 }}>Last {indicator.rainfallDeficitPeriodDays ?? 30} days</Caption>
           </Card>
         ) : null}
@@ -146,7 +146,7 @@ export default function WaterIntelligence() {
       </Card>
 
       <Pressable onPress={() => setShowProvenance((v) => !v)} style={styles.provenanceToggle} accessibilityRole="button">
-        <Text style={styles.provenanceToggleText}>{showProvenance ? 'Hide provenance' : 'About this estimate'}</Text>
+        <Body style={styles.provenanceToggleText}>{showProvenance ? 'Hide provenance' : 'About this estimate'}</Body>
         <Ionicons name={showProvenance ? 'chevron-up' : 'chevron-down'} size={16} color={colors.brand} />
       </Pressable>
 

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { AppShell } from '@/components/AppShell';
 import { Body, Caption, H2 } from '@/components/Typography';
@@ -82,7 +82,7 @@ export default function AddPlace() {
               accessibilityState={{ selected: kind === item.id }}
               accessibilityLabel={item.label}
             >
-              <Text style={[styles.chipText, kind === item.id && styles.chipTextOn]}>{item.label}</Text>
+              <Caption style={[styles.chipText, kind === item.id && styles.chipTextOn]}>{item.label}</Caption>
             </Pressable>
           ))}
         </View>

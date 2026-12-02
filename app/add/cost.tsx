@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { AppShell } from '@/components/AppShell';
 import { Body, Caption, H2, H3 } from '@/components/Typography';
@@ -83,7 +83,7 @@ export default function AddCost() {
               accessibilityState={{ selected: draft.category === item }}
               style={[styles.chip, draft.category === item && styles.chipOn]}
             >
-              <Text style={[styles.chipText, draft.category === item && styles.chipTextOn]}>{item}</Text>
+              <Caption style={[styles.chipText, draft.category === item && styles.chipTextOn]}>{item}</Caption>
             </Pressable>
           ))}
         </View>
@@ -108,7 +108,7 @@ export default function AddCost() {
           onChoice={(day) => setDraft((current) => ({ ...current, day }))}
           onCustom={(customDate) => setDraft((current) => ({ ...current, customDate }))}
         />
-        {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+        {error ? <Caption accessibilityRole="alert" style={styles.error}>{error}</Caption> : null}
       </Card>
       <View style={{ marginTop: spacing.xl }}>
         <PrimaryButton label={saving ? 'Saving...' : 'Save cost'} disabled={saving || !enterprise} onPress={save} />

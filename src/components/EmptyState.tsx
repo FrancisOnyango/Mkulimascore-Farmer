@@ -1,6 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Body, H3 } from './Typography';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Body, Caption, H3 } from './Typography';
 import { colors, radius, shadow, spacing } from '@/constants/theme';
 
 export function EmptyState({ title, body, action, onAction }: { title: string; body: string; action?: string; onAction?: () => void }) {
@@ -10,7 +10,7 @@ export function EmptyState({ title, body, action, onAction }: { title: string; b
       <Body style={styles.body}>{body}</Body>
       {action && onAction ? (
         <Pressable onPress={onAction} style={styles.action}>
-          <Text style={styles.actionText}>{action}</Text>
+          <Caption style={styles.actionText}>{action}</Caption>
         </Pressable>
       ) : null}
     </View>

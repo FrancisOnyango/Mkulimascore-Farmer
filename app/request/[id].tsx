@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useLocalSearchParams, router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
 import { Body, Caption, Eyebrow, H2, H3 } from '@/components/Typography';
@@ -58,7 +58,7 @@ export default function RequestDetail() {
                 style={styles.uploadBtn}
                 accessibilityRole="button"
               >
-                <Text style={styles.uploadBtnText}>Upload</Text>
+                <Caption style={styles.uploadBtnText}>Upload</Caption>
               </Pressable>
             </View>
           ))}

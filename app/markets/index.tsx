@@ -3,12 +3,12 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View
 } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
+import { H2, Body, Caption } from '@/components/Typography';
 import { useAppData } from '@/context/AppDataContext';
 import { colors, layout, radius, shadow, spacing } from '@/constants/theme';
 import { farmOrigin } from '@/lib/markets/linkage';

@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Body, Caption, H3 } from '@/components/Typography';
 import { colors, radius, shadow, spacing } from '@/constants/theme';
 import { levelLabel } from '@/lib/warnings/engine';
 import type { FarmerAlert } from '@/domain/warnings';
@@ -30,32 +31,32 @@ export function AlertCard({
     >
       <View style={styles.top}>
         <View style={[styles.badge, { backgroundColor: accent }]}>
-          <Text style={styles.badgeText}>{levelLabel(alert.level, alert.language)}</Text>
+          <Caption style={styles.badgeText}>{levelLabel(alert.level, alert.language)}</Caption>
         </View>
         {!alert.officialWarning ? (
-          <Text style={styles.prep}>Preparedness</Text>
+          <Caption style={styles.prep}>Preparedness</Caption>
         ) : (
-          <Text style={[styles.prep, { color: colors.danger }]}>Official</Text>
+          <Caption style={[styles.prep, { color: colors.danger }]}>Official</Caption>
         )}
       </View>
-      <Text style={styles.title}>{alert.title}</Text>
-      <Text style={styles.body}>{alert.plainLanguageMessage}</Text>
-      <Text style={styles.source}>{alert.sourceLabel}</Text>
+      <H3 style={styles.title}>{alert.title}</H3>
+      <Body style={styles.body}>{alert.plainLanguageMessage}</Body>
+      <Caption style={styles.source}>{alert.sourceLabel}</Caption>
       {alert.alertOrigin === 'model_derived_watch' || !alert.officialWarning ? (
-        <Text style={styles.origin}>Model forecast lane · preparedness only</Text>
+        <Caption style={styles.origin}>Model forecast lane · preparedness only</Caption>
       ) : (
-        <Text style={[styles.origin, { color: colors.danger }]}>Official warning lane</Text>
+        <Caption style={[styles.origin, { color: colors.danger }]}>Official warning lane</Caption>
       )}
-      {alert.actions[0] ? <Text style={styles.action}>Do now: {alert.actions[0].label}</Text> : null}
+      {alert.actions[0] ? <Body style={styles.action}>Do now: {alert.actions[0].label}</Body> : null}
       <View style={styles.row}>
         {onOpen ? (
           <Pressable onPress={onOpen} style={styles.btnSecondary} accessibilityRole="button">
-            <Text style={[styles.btnSecondaryText, { color: accent }]}>View plan</Text>
+            <Caption style={[styles.btnSecondaryText, { color: accent }]}>View plan</Caption>
           </Pressable>
         ) : null}
         {onAck && alert.status === 'active' ? (
           <Pressable onPress={onAck} style={[styles.btnPrimary, { backgroundColor: colors.brandDark }]} accessibilityRole="button">
-            <Text style={styles.btnPrimaryText}>I understand</Text>
+            <Caption style={styles.btnPrimaryText}>I understand</Caption>
           </Pressable>
         ) : null}
       </View>

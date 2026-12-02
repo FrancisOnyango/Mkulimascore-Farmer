@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { AuthShell } from '@/components/AuthShell';
 import { Body, Caption, H2 } from '@/components/Typography';
@@ -60,8 +60,8 @@ export default function Phone() {
       </Body>
       <View style={styles.phoneRow}>
         <View style={styles.country}>
-          <Text style={styles.countryHint}>Kenya</Text>
-          <Text style={styles.countryText}>+254</Text>
+          <Caption style={styles.countryHint}>Kenya</Caption>
+          <Body style={styles.countryText}>+254</Body>
         </View>
         <View style={{ flex: 1 }}>
           <Input
@@ -90,8 +90,8 @@ export default function Phone() {
           accessibilityLabel={`Use trial number ${TRIAL_PHONE_DISPLAY}`}
           style={styles.trial}
         >
-          <Text style={styles.trialLabel}>Use trial number</Text>
-          <Text style={styles.trialValue}>{TRIAL_PHONE_DISPLAY}</Text>
+          <Caption style={styles.trialLabel}>Use trial number</Caption>
+          <Body style={styles.trialValue}>{TRIAL_PHONE_DISPLAY}</Body>
         </Pressable>
       ) : null}
     </AuthShell>

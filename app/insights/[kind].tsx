@@ -17,7 +17,7 @@ import { AlertCard } from '@/components/AlertCard';
 import type { FarmerMarketNote } from '@/domain/types';
 import type { FarmerAlert } from '@/domain/warnings';
 import { colors, radius, spacing } from '@/constants/theme';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { freshnessLabel, getFreshness } from '@/lib/utils/format';
 import { weatherFreshnessLabel } from '@/lib/weather/liveWeather';
 
@@ -242,7 +242,7 @@ export default function InsightCategory() {
               <Caption style={{ marginTop: spacing.md }}>{item.sourceLabel} · {freshnessLabel(item.updatedAt)}</Caption>
               {item.limitation ? <Caption style={{ marginTop: spacing.xs }}>{item.limitation}</Caption> : null}
               <Pressable accessibilityRole="button" onPress={() => router.push(actionRoute(item.kind) as never)} style={styles.actionButton}>
-                <Text style={styles.actionText}>{item.action ?? 'Review'}</Text>
+                <Caption style={styles.actionText}>{item.action ?? 'Review'}</Caption>
               </Pressable>
             </Card>
           )) : <EmptyState title="Nothing to show yet" body="This view appears when we have records or a farm location to work from." action="Go to My Farm" onAction={() => router.push('/(tabs)/farm')} />}

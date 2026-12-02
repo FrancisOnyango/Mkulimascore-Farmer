@@ -1,6 +1,7 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
+import { Body, Caption, Eyebrow, H3 } from '@/components/Typography';
 import { FarmPlaceMap } from '@/components/FarmPlaceMap';
 import { colors, radius, shadow, spacing } from '@/constants/theme';
 import { verificationShort } from '@/lib/copy/status';
@@ -34,29 +35,29 @@ export function FarmCard({
         <FarmPlaceMap farm={farm} height={176} interactive={false} showZoom={false} basemap="satellite" />
       ) : (
         <View style={styles.emptyMap}>
-          <Text style={styles.emptyTitle}>Farm place not marked yet</Text>
-          <Text style={styles.emptyBody}>Use your location or drop a pin when you are there.</Text>
+          <Body style={styles.emptyTitle}>Farm place not marked yet</Body>
+          <Body style={styles.emptyBody}>Use your location or drop a pin when you are there.</Body>
         </View>
       )}
       <View style={styles.body}>
         <View style={styles.titleRow}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.name}>{farm.name}</Text>
-            <Text style={styles.place}>{farm.location || 'Location to be added'}</Text>
+            <H3 style={styles.name}>{farm.name}</H3>
+            <Body style={styles.place}>{farm.location || 'Location to be added'}</Body>
           </View>
-          <Text style={styles.status}>{verificationShort(farm.verification)}</Text>
+          <Caption style={styles.status}>{verificationShort(farm.verification)}</Caption>
         </View>
-        <Text style={styles.area}>{area}</Text>
-        {badges.length ? <Text style={styles.badges}>{badges.join(' · ')}</Text> : null}
+        <H3 style={styles.area}>{area}</H3>
+        {badges.length ? <Body style={styles.badges}>{badges.join(' · ')}</Body> : null}
         {seasonLabel ? (
           <View style={styles.season}>
-            <Text style={styles.seasonKicker}>Current season</Text>
-            <Text style={styles.seasonText}>{seasonLabel}</Text>
+            <Eyebrow style={styles.seasonKicker}>Current season</Eyebrow>
+            <Body style={styles.seasonText}>{seasonLabel}</Body>
           </View>
         ) : null}
-        <Text style={styles.cta}>
+        <Body style={styles.cta}>
           {mapped ? 'Farmer mapped · View farm' : placed ? 'Map farm boundary' : 'Mark this farm place'}
-        </Text>
+        </Body>
       </View>
     </Pressable>
   );

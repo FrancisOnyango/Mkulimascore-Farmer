@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Body, Caption } from '@/components/Typography';
 import { useLocalSearchParams, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { FarmerAppService } from '@/application/FarmerAppService';
@@ -87,7 +88,7 @@ export default function VerifyScreen() {
   if (!farm) {
     return (
       <View style={styles.root}>
-        <Text style={styles.empty}>{sw ? 'Hakuna shamba lililochaguliwa' : 'No farm selected'}</Text>
+        <Caption style={styles.empty}>{sw ? 'Hakuna shamba lililochaguliwa' : 'No farm selected'}</Caption>
       </View>
     );
   }
@@ -163,18 +164,18 @@ export default function VerifyScreen() {
         <Pressable onPress={() => router.back()} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Go back">
           <Ionicons name="chevron-back" size={22} color={colors.brandDark} />
         </Pressable>
-        <Text style={styles.topBarTitle}>{sw ? 'Uthibitisho wa Shamba' : 'My farm verification'}</Text>
+        <Body style={styles.topBarTitle}>{sw ? 'Uthibitisho wa Shamba' : 'My farm verification'}</Body>
         <View style={{ width: 44 }} />
       </View>
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {/* Status badge */}
         <View style={[styles.badge, { backgroundColor: bs.bg }]}>
-          <Text style={[styles.badgeText, { color: bs.color }]}>{badgeLabel}</Text>
+          <Caption style={[styles.badgeText, { color: bs.color }]}>{badgeLabel}</Caption>
         </View>
 
         {/* Body text */}
-        <Text style={styles.bodyText}>{bodyText}</Text>
+        <Body style={styles.bodyText}>{bodyText}</Body>
 
         {/* Farm identity */}
         <View style={styles.farmIdRow}>
@@ -182,10 +183,10 @@ export default function VerifyScreen() {
             <Ionicons name="leaf" size={18} color={colors.brandDark} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.farmName}>{farm.name}</Text>
-            <Text style={styles.farmMeta}>
+            <Body style={styles.farmName}>{farm.name}</Body>
+            <Caption style={styles.farmMeta}>
               {[farm.location, sw ? farmAreaSw : farmArea].filter(Boolean).join(' · ')}
-            </Text>
+            </Caption>
           </View>
         </View>
 
@@ -198,14 +199,14 @@ export default function VerifyScreen() {
             return (
               <View key={attr.label} style={[styles.attrRow, i < attributes.length - 1 && styles.attrRowBorder]}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.attrLabel}>{label}</Text>
-                  {detail ? <Text style={styles.attrDetail} numberOfLines={1}>{detail}</Text> : null}
+                  <Body style={styles.attrLabel}>{label}</Body>
+                  {detail ? <Caption style={styles.attrDetail} numberOfLines={1}>{detail}</Caption> : null}
                 </View>
                 <View style={styles.attrStatus}>
                   <Ionicons name={meta.icon} size={15} color={meta.color} />
-                  <Text style={[styles.attrStatusText, { color: meta.color }]}>
+                  <Caption style={[styles.attrStatusText, { color: meta.color }]}>
                     {sw ? meta.labelSw : meta.label}
-                  </Text>
+                  </Caption>
                 </View>
               </View>
             );
@@ -227,26 +228,26 @@ export default function VerifyScreen() {
           <View style={[styles.visitSection, { marginBottom: spacing.lg }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
               <Ionicons name="ribbon-outline" size={22} color={colors.success} />
-              <Text style={[styles.visitTitle, { flex: 1 }]}>
+              <Body style={[styles.visitTitle, { flex: 1 }]}>
                 {sw ? 'Shamba lako limethibitishwa' : 'Your farm is verified'}
-              </Text>
+              </Body>
             </View>
-            <Text style={styles.visitBody}>
+            <Body style={styles.visitBody}>
               {sw
                 ? 'Maelezo ya shamba lako yamekaguliwa na ofisa aliyeidhinishwa. Hakuna hatua zaidi zinazohitajika sasa hivi.'
                 : 'Your farm details have been confirmed by an authorized officer. No further steps are needed right now.'}
-            </Text>
+            </Body>
           </View>
         ) : null}
 
         {/* What gets verified info */}
         <View style={styles.infoCard}>
           <Ionicons name="information-circle-outline" size={16} color={colors.muted} style={{ marginTop: 1 }} />
-          <Text style={styles.infoText}>
+          <Caption style={styles.infoText}>
             {sw
               ? 'Kila sifa ina hali yake ya uthibitisho. Uthibitisho wa shamba mzima unafuata taratibu nyingi — ziara ya kimwili inapoombwa, hatua nyingine za kukagua zinaendelea kwanza.'
               : 'Each attribute carries its own evidence status. Full farm verification follows multiple steps — when a physical visit is requested, other corroboration steps continue in the background.'}
-          </Text>
+          </Caption>
         </View>
       </ScrollView>
     </View>

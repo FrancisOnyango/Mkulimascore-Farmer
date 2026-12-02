@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Body, Caption, H2, H3, Eyebrow } from '@/components/Typography';
 import { StatusPill } from '@/components/StatusPill';
 import { colors, radius, shadow, spacing } from '@/constants/theme';
@@ -65,7 +65,7 @@ export function FarmerSection({
         </View>
         {action && onAction ? (
           <Pressable onPress={onAction} accessibilityRole="button" style={styles.sectionAction}>
-            <Text style={styles.sectionActionText}>{action}</Text>
+            <Caption style={styles.sectionActionText}>{action}</Caption>
           </Pressable>
         ) : null}
       </View>
@@ -98,7 +98,7 @@ export function FarmerRow({
         <Caption style={styles.rowLabel}>{label}</Caption>
         {detail ? <Caption style={styles.rowDetail}>{detail}</Caption> : null}
       </View>
-      {status ? <StatusPill label={status} tone={tone} /> : onPress ? <Text style={styles.chevron}>{'>'}</Text> : null}
+      {status ? <StatusPill label={status} tone={tone} /> : onPress ? <Caption style={styles.chevron}>{'>'}</Caption> : null}
     </>
   );
 
@@ -116,7 +116,7 @@ export function FarmerRow({
 export function PlainAction({ label, onPress, primary = false }: { label: string; onPress: () => void; primary?: boolean }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={[styles.plainAction, primary && styles.plainActionPrimary]}>
-      <Text style={[styles.plainActionText, primary && styles.plainActionTextPrimary]}>{label}</Text>
+      <Caption style={[styles.plainActionText, primary && styles.plainActionTextPrimary]}>{label}</Caption>
     </Pressable>
   );
 }

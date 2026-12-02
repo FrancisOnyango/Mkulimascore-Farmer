@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, Image, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, StyleSheet, View } from 'react-native';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { Caption } from '@/components/Typography';
 import { chooseFile, chooseFromGallery, isImageUri, takePhoto, type CapturedFile } from '@/lib/media/capture';
@@ -46,7 +46,7 @@ export function EvidenceAttach({
           {isImageUri(uri) ? <Image source={{ uri }} style={styles.image} accessibilityLabel="Selected farm photo" /> : null}
           <Caption>{name || uri.split('/').pop()}</Caption>
           {onClear ? (
-            <Text onPress={onClear} style={styles.clear} accessibilityRole="button">Remove</Text>
+            <Caption onPress={onClear} style={styles.clear} accessibilityRole="button">Remove</Caption>
           ) : null}
         </View>
       ) : (

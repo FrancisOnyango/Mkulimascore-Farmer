@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
@@ -200,7 +200,7 @@ export default function EnterpriseDetail() {
             onPress={() => router.push({ pathname: action.route as never, params: { enterpriseId: enterprise.id, farmId: enterprise.farmId } })}
             style={styles.quickAction}
           >
-            <Text style={styles.quickActionText}>{action.label}</Text>
+            <Body style={styles.quickActionText}>{action.label}</Body>
           </Pressable>
         ))}
       </View>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
@@ -81,8 +81,8 @@ export default function FarmDetail() {
       </View>
 
       <View style={styles.modes}>
-        <Pressable onPress={() => setBasemap('satellite')} style={[styles.mode, basemap === 'satellite' && styles.modeOn]}><Text style={[styles.modeText, basemap === 'satellite' && styles.modeTextOn]}>Satellite</Text></Pressable>
-        <Pressable onPress={() => setBasemap('map')} style={[styles.mode, basemap === 'map' && styles.modeOn]}><Text style={[styles.modeText, basemap === 'map' && styles.modeTextOn]}>Map</Text></Pressable>
+        <Pressable onPress={() => setBasemap('satellite')} style={[styles.mode, basemap === 'satellite' && styles.modeOn]}><Caption style={[styles.modeText, basemap === 'satellite' && styles.modeTextOn]}>Satellite</Caption></Pressable>
+        <Pressable onPress={() => setBasemap('map')} style={[styles.mode, basemap === 'map' && styles.modeOn]}><Caption style={[styles.modeText, basemap === 'map' && styles.modeTextOn]}>Map</Caption></Pressable>
       </View>
       <FarmPlaceMap
         farm={farm}
@@ -177,7 +177,7 @@ export default function FarmDetail() {
               ['bare', 'Bare']
             ] as const).map(([value, label]) => (
               <Pressable key={value} onPress={() => void saveLook(value)} style={styles.look} accessibilityRole="button" accessibilityLabel={label}>
-                <Text style={styles.lookText}>{label}</Text>
+                <Body style={styles.lookText}>{label}</Body>
               </Pressable>
             ))}
           </View>

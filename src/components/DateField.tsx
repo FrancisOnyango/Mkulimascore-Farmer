@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Body, Caption } from '@/components/Typography';
 import { Input } from '@/components/Input';
 import { isoFromChoice, todayKey, yesterdayKey, type DayChoice } from '@/lib/forms/dates';
 import { colors, radius, spacing } from '@/constants/theme';
@@ -19,7 +20,7 @@ export function DateField({
 }) {
   return (
     <View style={styles.wrap}>
-      <Text style={styles.label}>{label}</Text>
+      <Body style={styles.label}>{label}</Body>
       <View style={styles.row}>
         {([
           ['today', 'Today'],
@@ -36,7 +37,7 @@ export function DateField({
             accessibilityState={{ selected: choice === id }}
             style={[styles.chip, choice === id && styles.chipOn]}
           >
-            <Text style={[styles.chipText, choice === id && styles.chipTextOn]}>{title}</Text>
+            <Caption style={[styles.chipText, choice === id && styles.chipTextOn]}>{title}</Caption>
           </Pressable>
         ))}
       </View>

@@ -1,6 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { H3 } from './Typography';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Caption, H3 } from './Typography';
 import { colors, spacing } from '@/constants/theme';
 
 export function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
@@ -9,7 +9,7 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
       <H3>{title}</H3>
       {action ? (
         <Pressable onPress={onAction} hitSlop={10} accessibilityRole="button" accessibilityLabel={`${action} ${title}`}>
-          <Text style={styles.action}>{action}</Text>
+          <Caption style={styles.action}>{action}</Caption>
         </Pressable>
       ) : null}
     </View>

@@ -1,6 +1,7 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { Body } from '@/components/Typography';
 import { colors, radius, spacing } from '@/constants/theme';
 
 export function ActionTile({
@@ -31,7 +32,7 @@ export function ActionTile({
       <View style={[styles.iconWrap, dark && styles.iconWrapDark]}>
         <Ionicons name={icon} size={22} color={dark ? '#fff' : colors.brandDark} />
       </View>
-      <Text maxFontSizeMultiplier={1.25} style={[styles.label, dark && styles.labelDark]}>{label}</Text>
+      <Body maxFontSizeMultiplier={1.25} style={[styles.label, dark && styles.labelDark]}>{label}</Body>
     </Pressable>
   );
 }

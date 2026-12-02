@@ -7,7 +7,6 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  Text,
   TextInput,
   View
 } from 'react-native';
@@ -16,6 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import * as Speech from 'expo-speech';
 import { AppShell } from '@/components/AppShell';
+import { H2, Body, Caption } from '@/components/Typography';
 import { BrandMark } from '@/components/BrandMark';
 import { InsightCard } from '@/components/InsightCard';
 import { useAppData } from '@/context/AppDataContext';

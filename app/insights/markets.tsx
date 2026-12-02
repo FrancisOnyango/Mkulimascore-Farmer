@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
@@ -125,7 +125,7 @@ export default function MarketIntelligence() {
                 style={styles.viewButton}
                 accessibilityRole="button"
               >
-                <Text style={styles.viewButtonText}>View details</Text>
+                <Body style={styles.viewButtonText}>View details</Body>
               </Pressable>
             </Card>
           ))}
@@ -138,7 +138,7 @@ export default function MarketIntelligence() {
             <H3>Mark a farm place first</H3>
             <Body style={{ marginTop: spacing.sm }}>Nearest markets appear after you save a GPS point for this farm.</Body>
             <Pressable onPress={() => router.push({ pathname: '/farm/map', params: { farmId: farm.id } })} style={styles.viewButton} accessibilityRole="button">
-              <Text style={styles.viewButtonText}>Mark farm place</Text>
+              <Body style={styles.viewButtonText}>Mark farm place</Body>
             </Pressable>
           </Card>
         )
@@ -167,7 +167,7 @@ export default function MarketIntelligence() {
             style={[styles.viewButton, { marginTop: spacing.md }]}
             accessibilityRole="button"
           >
-            <Text style={styles.viewButtonText}>Record a market price</Text>
+            <Body style={styles.viewButtonText}>Record a market price</Body>
           </Pressable>
         </Card>
       </View>

@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View, type TextInputProps } from 'react-native';
+import { Pressable, StyleSheet, View, type TextInputProps } from 'react-native';
+import { Caption } from '@/components/Typography';
 import { Input } from '@/components/Input';
 import { colors, radius, spacing } from '@/constants/theme';
 
@@ -34,7 +35,7 @@ export function SuggestInput({
               accessibilityLabel={`Use ${item}`}
               style={styles.chip}
             >
-              <Text style={styles.chipText}>{item}</Text>
+              <Caption style={styles.chipText}>{item}</Caption>
             </Pressable>
           ))}
         </View>

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { AppShell } from '@/components/AppShell';
 import { Body, Caption, H2, H3 } from '@/components/Typography';
@@ -97,7 +97,7 @@ export default function Correction() {
           onCaptured={(file) => setDraft((current) => ({ ...current, evidenceUri: file.uri }))}
           onClear={() => setDraft((current) => ({ ...current, evidenceUri: null }))}
         />
-        {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+        {error ? <Caption accessibilityRole="alert" style={styles.error}>{error}</Caption> : null}
       </Card>
       <View style={{ marginTop: spacing.xl }}>
         <PrimaryButton label={saving ? 'Submitting...' : 'Submit correction'} disabled={saving || !passport} onPress={save} />

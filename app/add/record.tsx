@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { AppShell } from '@/components/AppShell';
 import { Body, Caption, H2 } from '@/components/Typography';
@@ -80,7 +80,7 @@ export default function AddRecord() {
         <View style={styles.categories}>
           {categories.map((item) => (
             <Pressable key={item} accessibilityRole="radio" accessibilityState={{ selected: item === draft.category }} accessibilityLabel={`Category ${item}`} onPress={() => setDraft((current) => ({ ...current, category: item }))} style={[styles.category, item === draft.category && styles.categoryActive]}>
-              <Text style={[styles.categoryText, item === draft.category && styles.categoryTextActive]}>{item}</Text>
+              <Caption style={[styles.categoryText, item === draft.category && styles.categoryTextActive]}>{item}</Caption>
             </Pressable>
           ))}
         </View>
@@ -106,7 +106,7 @@ export default function AddRecord() {
           onCaptured={(file) => setDraft((current) => ({ ...current, uri: file.uri, fileName: file.name }))}
           onClear={() => setDraft((current) => ({ ...current, uri: null, fileName: null }))}
         />
-        {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+        {error ? <Caption accessibilityRole="alert" style={styles.error}>{error}</Caption> : null}
       </Card>
       <View style={{ marginTop: spacing.xl }}>
         <PrimaryButton label={saving ? 'Saving...' : 'Save record'} disabled={saving} onPress={save} />

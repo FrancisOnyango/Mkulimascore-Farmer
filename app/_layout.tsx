@@ -1,6 +1,7 @@
 import '@/lib/debug/bootstrap';
 import React, { useEffect } from 'react';
-import { Alert, Linking, Text, View } from 'react-native';
+import { Alert, Linking, View } from 'react-native';
+import { Body, H2 } from '@/components/Typography';
 import { Stack, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as Updates from 'expo-updates';
@@ -20,8 +21,8 @@ class StartupBoundary extends React.Component<React.PropsWithChildren, StartupBo
     if (this.state.error) {
       return (
         <View style={{ flex: 1, justifyContent: 'center', padding: 24, backgroundColor: colors.canvas }}>
-          <Text style={{ color: colors.ink, fontSize: 22, fontWeight: '800', marginBottom: 12 }}>Mkulima could not start</Text>
-          <Text style={{ color: colors.muted }}>{this.state.error.message || 'Please restart the app.'}</Text>
+          <H2 style={{ color: colors.ink, fontSize: 22, fontWeight: '800', marginBottom: 12 }}>Mkulima could not start</H2>
+          <Body style={{ color: colors.muted }}>{this.state.error.message || 'Please restart the app.'}</Body>
         </View>
       );
     }

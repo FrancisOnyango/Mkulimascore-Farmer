@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { AppShell } from '@/components/AppShell';
 import { Body, Caption, Eyebrow, H2, H3 } from '@/components/Typography';
@@ -123,10 +123,10 @@ export default function RecordDetail() {
         </View>
         <View style={styles.secondaryActions}>
           <Pressable accessibilityRole="button" onPress={markNeedsReview} disabled={busy || record.status === 'verified'} style={[styles.secondaryAction, (busy || record.status === 'verified') && styles.disabled]}>
-            <Text style={styles.secondaryText}>Mark needs review</Text>
+            <Caption style={styles.secondaryText}>Mark needs review</Caption>
           </Pressable>
           <Pressable accessibilityRole="button" onPress={remove} disabled={busy || record.status === 'verified'} style={[styles.deleteAction, (busy || record.status === 'verified') && styles.disabled]}>
-            <Text style={styles.deleteText}>Remove local record</Text>
+            <Caption style={styles.deleteText}>Remove local record</Caption>
           </Pressable>
         </View>
       </Card>

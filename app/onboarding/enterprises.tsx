@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
@@ -75,7 +75,7 @@ export default function Enterprises() {
             accessibilityRole="button"
             accessibilityState={{ selected: group === item.id }}
           >
-            <Text style={[styles.groupText, group === item.id && styles.groupTextOn]}>{item.label}</Text>
+            <Caption style={[styles.groupText, group === item.id && styles.groupTextOn]}>{item.label}</Caption>
           </Pressable>
         ))}
       </View>
@@ -92,8 +92,8 @@ export default function Enterprises() {
               style={[styles.tile, active && styles.tileActive]}
             >
               <Ionicons name={item.icon} size={22} color={active ? '#fff' : colors.brandDark} />
-              <Text style={[styles.tileTitle, active && styles.tileTitleActive]}>{item.label}</Text>
-              <Text style={[styles.tileHint, active && styles.tileHintActive]}>{item.hint}</Text>
+              <Body style={[styles.tileTitle, active && styles.tileTitleActive]}>{item.label}</Body>
+              <Caption style={[styles.tileHint, active && styles.tileHintActive]}>{item.hint}</Caption>
             </Pressable>
           );
         })}

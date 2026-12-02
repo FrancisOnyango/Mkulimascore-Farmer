@@ -5,7 +5,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from 'react-native';
@@ -121,7 +120,7 @@ export default function RecordPlanting() {
               : 'No crop enterprise found. Add a crop enterprise first.'}
           </Body>
           <Pressable onPress={() => router.back()} style={styles.emptyBack}>
-            <Text style={styles.emptyBackText}>{sw ? 'Rudi' : 'Go back'}</Text>
+            <Caption style={styles.emptyBackText}>{sw ? 'Rudi' : 'Go back'}</Caption>
           </Pressable>
         </View>
       </AppShell>
@@ -157,9 +156,9 @@ export default function RecordPlanting() {
 
           <Card style={styles.card}>
             {/* Planting date */}
-            <Text style={styles.fieldLabel}>
+            <Caption style={styles.fieldLabel}>
               {sw ? 'Tarehe ya kupanda' : 'Planting date'}
-            </Text>
+            </Caption>
             <View style={styles.inputRow}>
               <TextInput
                 style={[styles.input, styles.inputMain]}
@@ -176,9 +175,9 @@ export default function RecordPlanting() {
             <View style={styles.divider} />
 
             {/* Area planted */}
-            <Text style={styles.fieldLabel}>
+            <Caption style={styles.fieldLabel}>
               {sw ? 'Eneo lililopandwa' : 'Area planted'}
-            </Text>
+            </Caption>
             <Caption style={{ marginBottom: spacing.sm }}>
               {sw ? 'Acha wazi kama hujui' : 'Leave blank if unknown'}
             </Caption>
@@ -202,7 +201,7 @@ export default function RecordPlanting() {
                     accessibilityRole="radio"
                     accessibilityState={{ checked: areaUnit === u }}
                   >
-                    <Text style={[styles.unitBtnText, areaUnit === u && styles.unitBtnTextActive]}>{u}</Text>
+                    <Caption style={[styles.unitBtnText, areaUnit === u && styles.unitBtnTextActive]}>{u}</Caption>
                   </Pressable>
                 ))}
               </View>
@@ -211,9 +210,9 @@ export default function RecordPlanting() {
             <View style={styles.divider} />
 
             {/* Seed variety */}
-            <Text style={styles.fieldLabel}>
+            <Caption style={styles.fieldLabel}>
               {sw ? 'Aina ya mbegu' : 'Seed variety'}
-            </Text>
+            </Caption>
             <Caption style={{ marginBottom: spacing.sm }}>
               {sw ? 'Mfano: H614D, DK8031, DUMA43' : 'e.g. H614D, DK8031, DUMA43'}
             </Caption>
@@ -232,25 +231,25 @@ export default function RecordPlanting() {
           {/* Live context card — expected harvest window */}
           {(area !== null || expectedHarvest) ? (
             <Card style={styles.kpiCard}>
-              <Text style={styles.kpiTitle}>
+              <Caption style={styles.kpiTitle}>
                 {sw ? 'Muhtasari wa upandaji' : 'Planting summary'}
-              </Text>
+              </Caption>
               <View style={styles.kpiGrid}>
                 {area !== null ? (
                   <View style={styles.kpiItem}>
-                    <Text style={styles.kpiValue}>{area.toLocaleString('en-KE')}</Text>
+                    <H2 style={styles.kpiValue}>{area.toLocaleString('en-KE')}</H2>
                     <Caption style={styles.kpiLabel}>{sw ? `${areaUnit} zilizopandwa` : `${areaUnit} planted`}</Caption>
                   </View>
                 ) : null}
                 {expectedHarvest ? (
                   <View style={styles.kpiItem}>
-                    <Text style={styles.kpiValue}>{expectedHarvest}</Text>
+                    <H2 style={styles.kpiValue}>{expectedHarvest}</H2>
                     <Caption style={styles.kpiLabel}>{sw ? 'Mavuno yanatarajiwa' : 'Est. harvest date'}</Caption>
                   </View>
                 ) : null}
                 {windowMonths ? (
                   <View style={styles.kpiItem}>
-                    <Text style={styles.kpiValue}>{windowMonths}</Text>
+                    <H2 style={styles.kpiValue}>{windowMonths}</H2>
                     <Caption style={styles.kpiLabel}>{sw ? 'Miezi hadi mavuno' : 'Months to harvest'}</Caption>
                   </View>
                 ) : null}
@@ -264,15 +263,15 @@ export default function RecordPlanting() {
           ) : null}
 
           {error ? (
-            <Text style={styles.errorText} accessibilityRole="alert">{error}</Text>
+            <Caption style={styles.errorText} accessibilityRole="alert">{error}</Caption>
           ) : null}
 
           {saved ? (
             <View style={styles.savedRow}>
               <Ionicons name="checkmark-circle" size={18} color={colors.success} />
-              <Text style={styles.savedText}>
+              <Caption style={styles.savedText}>
                 {sw ? 'Imehifadhiwa!' : 'Saved!'}
-              </Text>
+              </Caption>
             </View>
           ) : null}
 

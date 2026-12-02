@@ -1,6 +1,7 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
+import { Caption } from '@/components/Typography';
 import { BrandMark } from '@/components/BrandMark';
 import { colors, layout, shadow } from '@/constants/theme';
 import { ASK_UI } from '@/lib/i18n/askLanguage';
@@ -30,7 +31,7 @@ export function AskFab({
       ]}
     >
       <BrandMark size={24} />
-      <Text style={styles.label} numberOfLines={1}>{label}</Text>
+      <Caption style={styles.label} numberOfLines={1}>{label}</Caption>
     </Pressable>
   );
 }

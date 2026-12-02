@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Card } from '@/components/Card';
 import { Body, Caption, H3 } from '@/components/Typography';
@@ -78,7 +78,7 @@ export function NearbyPlaces({
           accessibilityLabel="View all nearby places"
           style={styles.more}
         >
-          <Text style={styles.moreText}>View all on list</Text>
+          <Caption style={styles.moreText}>View all on list</Caption>
         </Pressable>
       ) : null}
 
@@ -96,7 +96,7 @@ function FilterChip({ label, active, onPress }: { label: string; active: boolean
       accessibilityLabel={label}
       style={[styles.chip, active && styles.chipOn]}
     >
-      <Text style={[styles.chipText, active && styles.chipTextOn]}>{label}</Text>
+      <Caption style={[styles.chipText, active && styles.chipTextOn]}>{label}</Caption>
     </Pressable>
   );
 }

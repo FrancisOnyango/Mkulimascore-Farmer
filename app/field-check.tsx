@@ -9,7 +9,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -212,22 +211,22 @@ export default function FieldCheckScreen() {
             </View>
             <View style={{ flex: 1 }}>
               <Caption>{sw ? 'Uchunguzi wa setilaiti' : 'Satellite observation'}</Caption>
-              <Text style={[
+              <H3 style={[
                 styles.anomalyTitle,
                 { color: isUrgent ? colors.danger : colors.warning },
               ]}>
                 {anomalyTitle}
-              </Text>
+              </H3>
             </View>
           </View>
           <Body style={styles.anomalyBody}>{anomalyBody}</Body>
           {farm ? (
             <View style={styles.contextChip}>
               <Ionicons name="leaf-outline" size={13} color={colors.brandDark} />
-              <Text style={styles.contextChipText}>
+              <Caption style={styles.contextChipText}>
                 {farm.name}{crop?.cropName ? ` · ${crop.cropName}` : ''}
                 {crop?.observationDate ? ` · ${formatShortDate(crop.observationDate)}` : ''}
-              </Text>
+              </Caption>
             </View>
           ) : null}
         </Card>
@@ -263,7 +262,7 @@ export default function FieldCheckScreen() {
                 accessibilityLabel={sym}
               >
                 {on ? <Ionicons name="checkmark" size={13} color="#fff" /> : null}
-                <Text style={[styles.chipText, on && styles.chipTextActive]}>{sym}</Text>
+                <Caption style={[styles.chipText, on && styles.chipTextActive]}>{sym}</Caption>
               </Pressable>
             );
           })}
@@ -289,9 +288,9 @@ export default function FieldCheckScreen() {
                   accessibilityState={{ checked: scope === opt.key }}
                   accessibilityLabel={sw ? opt.sw : opt.en}
                 >
-                  <Text style={[styles.scopeText, scope === opt.key && styles.scopeTextActive]}>
+                  <Body style={[styles.scopeText, scope === opt.key && styles.scopeTextActive]}>
                     {sw ? opt.sw : opt.en}
-                  </Text>
+                  </Body>
                   {scope === opt.key ? (
                     <Ionicons name="checkmark-circle" size={20} color={colors.brand} />
                   ) : (
@@ -316,14 +315,14 @@ export default function FieldCheckScreen() {
 
         {/* Error */}
         {error ? (
-          <Text style={styles.errorText} accessibilityRole="alert">{error}</Text>
+          <Caption style={styles.errorText} accessibilityRole="alert">{error}</Caption>
         ) : null}
 
         {/* Saved confirmation */}
         {saved ? (
           <View style={styles.savedRow}>
             <Ionicons name="checkmark-circle" size={18} color={colors.success} />
-            <Text style={styles.savedText}>{sw ? 'Imehifadhiwa!' : 'Saved!'}</Text>
+            <Caption style={styles.savedText}>{sw ? 'Imehifadhiwa!' : 'Saved!'}</Caption>
           </View>
         ) : null}
 
@@ -360,9 +359,9 @@ export default function FieldCheckScreen() {
           accessibilityLabel={sw ? 'Uliza Mkulima' : 'Ask Mkulima for guidance'}
         >
           <Ionicons name="chatbubble-ellipses-outline" size={15} color={colors.brand} />
-          <Text style={styles.askLinkText}>
+          <Caption style={styles.askLinkText}>
             {sw ? 'Uliza Mkulima kuhusu hili' : 'Ask Mkulima for more guidance'}
-          </Text>
+          </Caption>
           <Ionicons name="chevron-forward" size={14} color={colors.brand} />
         </Pressable>
       </ScrollView>

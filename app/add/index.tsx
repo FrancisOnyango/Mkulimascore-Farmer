@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Caption, H2 } from '@/components/Typography';
@@ -61,9 +61,9 @@ export default function AddHub() {
               <View style={[styles.iconWrap, { backgroundColor: ac.bg }]}>
                 <Ionicons name={activity.icon} size={22} color={ac.icon} />
               </View>
-              <Text style={styles.tileLabel} numberOfLines={2}>
+              <Caption style={styles.tileLabel} numberOfLines={2}>
                 {sw ? activity.labelSw : activity.label}
-              </Text>
+              </Caption>
             </Pressable>
           );
         })}

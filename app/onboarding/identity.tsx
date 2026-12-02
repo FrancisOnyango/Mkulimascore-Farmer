@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { AppShell } from '@/components/AppShell';
 import { Body, Caption, H2 } from '@/components/Typography';
@@ -71,7 +71,7 @@ export default function Identity() {
               }}
               style={styles.option}
             >
-              <Text style={styles.optionText}>{county}</Text>
+              <Body style={styles.optionText}>{county}</Body>
             </Pressable>
           ))}
         </ScrollView>
@@ -100,13 +100,13 @@ export default function Identity() {
           onPress={() => setDraft((current) => ({ ...current, language: 'en' }))}
           style={[styles.lang, (draft.language ?? 'en') === 'en' && styles.langOn]}
         >
-          <Text style={styles.langText}>English</Text>
+          <Body style={styles.langText}>English</Body>
         </Pressable>
         <Pressable
           onPress={() => setDraft((current) => ({ ...current, language: 'sw' }))}
           style={[styles.lang, draft.language === 'sw' && styles.langOn]}
         >
-          <Text style={styles.langText}>Kiswahili</Text>
+          <Body style={styles.langText}>Kiswahili</Body>
         </Pressable>
       </View>
       {error ? <Caption style={styles.error}>{error}</Caption> : null}

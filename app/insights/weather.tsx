@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
@@ -84,7 +84,7 @@ export default function WeatherIntelligence() {
             <Body style={{ marginTop: spacing.xs }}>{farmWeather.temperatureLowC}–{farmWeather.temperatureHighC}°C · {farmWeather.rainProbabilityPct}% rain</Body>
           </View>
           <View style={styles.rainBadge}>
-            <Text style={styles.rainPct}>{farmWeather.rainProbabilityPct}%</Text>
+            <H2 style={styles.rainPct}>{farmWeather.rainProbabilityPct}%</H2>
             <Caption style={{ color: colors.info }}>rain</Caption>
           </View>
         </View>
@@ -151,7 +151,7 @@ export default function WeatherIntelligence() {
         style={styles.updatePlaceButton}
         accessibilityRole="button"
       >
-        <Text style={styles.updatePlaceText}>Update farm place</Text>
+        <Caption style={styles.updatePlaceText}>Update farm place</Caption>
       </Pressable>
     </AppShell>
   );
