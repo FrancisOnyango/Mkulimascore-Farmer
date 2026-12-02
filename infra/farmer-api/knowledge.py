@@ -23,17 +23,32 @@ DATABASE = os.environ.get("KNOWLEDGE_DB") or "mkulima_knowledge"
 # match an entry about mastitis because "my/has/what/should/i" aren't in its tsvector.
 # Strip them before passing to the query so only content terms remain.
 _NOISE_WORDS = frozenset({
+    # Articles, prepositions, conjunctions
     "a","an","the","is","it","in","on","at","to","do","does","did","am","are","was","were",
     "has","have","had","be","been","being","and","or","but","if","of","for","with","by",
+    # Pronouns
     "my","your","our","their","his","her","i","you","we","they","what","which","who",
-    "how","why","when","where","this","that","these","those","can","will","would","should",
-    "could","may","might","shall","from","about","like","than","then","so","not","no",
-    "one","just","also","up","out","get","got","go","going","give","take","make","let",
-    "happening","feeling","feels","feel","seems","seem","looks","want","need","help","tell",
-    "please","me","us","him","her","them","its","very","really","quite","too","much","more",
-    "some","any","all","both","each","few","many","most","other","same","such","own","say",
-    "said","see","know","think","come","look","use","find","give","work","call","try","ask",
-    "seem","turn","keep","put","set","run","move","live","believe","hold","bring","happen",
+    "how","why","when","where","this","that","these","those","me","us","him","them","its",
+    # Modals and auxiliaries
+    "can","will","would","should","could","may","might","shall","not","no",
+    # Common conversational verbs (not domain-specific)
+    "happening","feeling","feels","feel","seems","seem","looks","look","want","need","help",
+    "tell","please","say","said","see","know","think","come","use","find","give","work",
+    "call","try","ask","turn","keep","put","set","run","move","live","believe","hold",
+    "bring","happen","go","going","going","get","got","let","make","take","gave","came",
+    "changed","changing","causing","caused","dropped","dropping","giving","getting","doing",
+    # Quantity and degree adverbs
+    "very","really","quite","too","much","more","less","some","any","all","both","each",
+    "few","many","most","other","same","such","own","just","also","up","out","even","only",
+    # Time words — too generic to discriminate knowledge entries
+    "day","days","week","weeks","month","months","year","years","season","seasons",
+    "last","next","first","second","third","ago","now","today","yesterday","recently",
+    "always","never","often","sometimes","usually","every","time","times","period",
+    # Numbers written out
+    "one","two","three","four","five","six","seven","eight","nine","ten",
+    # Misc common filler
+    "right","wrong","good","bad","big","small","new","old","long","short","high","low",
+    "still","already","again","back","after","before","about","over","under","around",
 })
 
 
