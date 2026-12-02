@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import type { VerificationState } from '@/domain/types';
@@ -130,7 +130,7 @@ export default function Farms() {
       <View style={styles.titleRow}>
         <Body style={styles.lead}>Your farms, enterprises and land — kept as your record.</Body>
         <Pressable accessibilityRole="button" accessibilityLabel="Add a farm update" onPress={() => router.push({ pathname: '/add', params: { context: 'farm', farmId: primaryFarm?.id } })} style={styles.addButton}>
-          <Text style={styles.addText}>+</Text>
+          <Ionicons name="add" size={24} color="#fff" />
         </Pressable>
       </View>
       <View style={{ marginTop: spacing.lg }}>
@@ -155,9 +155,9 @@ export default function Farms() {
               accessibilityRole="button"
               accessibilityLabel={`${m.commodity} ${m.observedPrice}`}
             >
-              <Text style={farmStyles.priceCommodity} numberOfLines={1}>{m.commodity}</Text>
-              <Text style={farmStyles.priceValue}>{m.observedPrice}</Text>
-              <Text style={farmStyles.priceMovement}>{m.movementLabel}</Text>
+              <Caption style={farmStyles.priceCommodity} numberOfLines={1}>{m.commodity}</Caption>
+              <Body style={farmStyles.priceValue}>{m.observedPrice}</Body>
+              <Caption style={farmStyles.priceMovement}>{m.movementLabel}</Caption>
             </Pressable>
           ))}
         </ScrollView>
@@ -194,7 +194,7 @@ export default function Farms() {
             onPress={() => setSelectedFarmId(farm.id)}
             style={[styles.farmChip, farm.id === primaryFarm?.id && styles.farmChipActive]}
           >
-            <Text style={[styles.farmChipText, farm.id === primaryFarm?.id && styles.farmChipTextActive]}>{farm.name}</Text>
+            <Caption style={[styles.farmChipText, farm.id === primaryFarm?.id && styles.farmChipTextActive]}>{farm.name}</Caption>
           </Pressable>
         ))}
       </View>
@@ -246,8 +246,8 @@ export default function Farms() {
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked: on }}
                   >
-                    <Text style={[styles.exposureCheck, on && styles.exposureCheckOn]}>{on ? '✓' : ''}</Text>
-                    <Text style={[styles.exposureLabel, on && styles.exposureLabelOn]}>{option.label}</Text>
+                    <Caption style={[styles.exposureCheck, on && styles.exposureCheckOn]}>{on ? '✓' : ''}</Caption>
+                    <Body style={[styles.exposureLabel, on && styles.exposureLabelOn]}>{option.label}</Body>
                   </Pressable>
                 );
               })}
@@ -414,10 +414,10 @@ function VerificationCard({
           <Caption>{sw ? 'Uthibitisho wa shamba' : 'Farm verification'}</Caption>
           <View style={verifyStyles.badgeRow}>
             <View style={[verifyStyles.badge, { backgroundColor: tc.bg }]}>
-              <Text style={[verifyStyles.badgeText, { color: tc.text }]}>{badge}</Text>
+              <Caption style={[verifyStyles.badgeText, { color: tc.text }]}>{badge}</Caption>
             </View>
           </View>
-          <Text style={verifyStyles.note}>{note}</Text>
+          <Caption style={verifyStyles.note}>{note}</Caption>
         </View>
         <View style={verifyStyles.dots}>
           {attrDots.map((dot) => (
@@ -479,7 +479,6 @@ const styles = StyleSheet.create({
   lead: { color: colors.muted, marginTop: spacing.sm },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: spacing.md },
   addButton: { width: 44, height: 44, borderRadius: radius.lg, backgroundColor: colors.midnight, alignItems: 'center', justifyContent: 'center', ...shadow.card },
-  addText: { color: '#fff', fontSize: 24, lineHeight: 28, fontWeight: '900' },
   switcher: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.lg },
   farmChip: { minHeight: 38, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surfaceGlass, justifyContent: 'center', paddingHorizontal: spacing.md },
   farmChipActive: { backgroundColor: colors.brandDark, borderColor: colors.brandDark },
