@@ -5,13 +5,18 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { FarmerAppService, type FarmVisitReason, type FarmVisitTimePreference } from '@/application/FarmerAppService';
 import { useAppData } from '@/context/AppDataContext';
+import { AppShell } from '@/components/AppShell';
+import { Card } from '@/components/Card';
+import { EmptyState } from '@/components/EmptyState';
+import { PrimaryButton } from '@/components/PrimaryButton';
+import { StatusPill } from '@/components/StatusPill';
+import { Body, Caption, Eyebrow, H2, H3 } from '@/components/Typography';
 import { colors, radius, shadow, spacing } from '@/constants/theme';
 
 type Step = 'form' | 'confirmed';
@@ -21,10 +26,33 @@ const REASONS: Array<{
   label: string;
   labelSw: string;
   icon: React.ComponentProps<typeof Ionicons>['name'];
+  detail: string;
+  detailSw: string;
 }> = [
-  { key: 'confirm_info', label: 'Confirm my farm information', labelSw: 'Thibitisha maelezo ya shamba', icon: 'checkmark-circle-outline' },
-  { key: 'help_mapping', label: 'Help mapping my farm', labelSw: 'Nisaidie kupanga ramani ya shamba', icon: 'map-outline' },
-  { key: 'correct_info', label: 'Correct existing information', labelSw: 'Sahihisha maelezo yaliyopo', icon: 'create-outline' },
+  {
+    key: 'confirm_info',
+    label: 'Confirm my farm information',
+    labelSw: 'Thibitisha maelezo ya shamba',
+    icon: 'checkmark-circle-outline',
+    detail: 'An officer visits to verify what you have recorded',
+    detailSw: 'Afisa anakuja kuthibitisha ulichoandika',
+  },
+  {
+    key: 'help_mapping',
+    label: 'Help mapping my farm',
+    labelSw: 'Nisaidie kupanga ramani ya shamba',
+    icon: 'map-outline',
+    detail: 'Get GPS boundary and area measurements done on-site',
+    detailSw: 'Pima mipaka na ukubwa wa shamba kwa GPS',
+  },
+  {
+    key: 'correct_info',
+    label: 'Correct existing information',
+    labelSw: 'Sahihisha maelezo yaliyopo',
+    icon: 'create-outline',
+    detail: 'Fix incorrect details already on your profile',
+    detailSw: 'Rekebisha maelezo yasiyo sahihi kwenye wasifu wako',
+  },
 ];
 
 const TIME_PREFS: Array<{
@@ -45,7 +73,7 @@ function addDays(date: Date, n: number): Date {
 
 function formatDisplay(date: Date, sw: boolean): string {
   return date.toLocaleDateString(sw ? 'sw-KE' : 'en-KE', {
-    weekday: 'short',
+    weekday: 'long',
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -66,18 +94,16 @@ export default function RequestVisitScreen() {
     return farms[0];
   }, [farms, farmId]);
 
-  // Min date = tomorrow
   const tomorrow = addDays(new Date(), 1);
+  const minDate = tomorrow;
+  const maxDate = addDays(new Date(), 60);
+
   const [selectedReason, setSelectedReason] = useState<FarmVisitReason>('confirm_info');
   const [selectedDate, setSelectedDate] = useState<Date>(addDays(new Date(), 7));
   const [timePreference, setTimePreference] = useState<FarmVisitTimePreference>('morning');
-
   const [submitting, setSubmitting] = useState(false);
   const [step, setStep] = useState<Step>('form');
   const [error, setError] = useState<string | null>(null);
-
-  const minDate = tomorrow;
-  const maxDate = addDays(new Date(), 60);
 
   function shiftDate(n: number) {
     const next = addDays(selectedDate, n);
@@ -90,12 +116,7 @@ export default function RequestVisitScreen() {
     setSubmitting(true);
     setError(null);
     try {
-      await FarmerAppService.requestFarmVisit(
-        farm.id,
-        selectedReason,
-        toIsoDate(selectedDate),
-        timePreference
-      );
+      await FarmerAppService.requestFarmVisit(farm.id, selectedReason, toIsoDate(selectedDate), timePreference);
       await refresh();
       setStep('confirmed');
     } catch {
@@ -107,157 +128,140 @@ export default function RequestVisitScreen() {
 
   if (!farm) {
     return (
-      <View style={styles.root}>
-        <View style={styles.topBar}>
-          <Pressable onPress={() => router.back()} style={styles.backBtn} accessibilityRole="button">
-            <Ionicons name="chevron-back" size={22} color={colors.brandDark} />
-          </Pressable>
-          <Text style={styles.topBarTitle}>{sw ? 'Omba ziara ya shamba' : 'Request a farm visit'}</Text>
-          <View style={{ width: 44 }} />
-        </View>
-        <View style={styles.empty}>
-          <Text style={styles.emptyText}>
-            {sw ? 'Hakuna shamba lililochaguliwa.' : 'No farm found. Add a farm first.'}
-          </Text>
-        </View>
-      </View>
+      <AppShell>
+        <EmptyState
+          title={sw ? 'Hakuna shamba' : 'No farm found'}
+          body={sw ? 'Ongeza shamba kwanza kabla ya kuomba ziara.' : 'Add a farm first before requesting a visit.'}
+          action={sw ? 'Nenda Mashambani' : 'Go to Farms'}
+          onAction={() => router.push('/(tabs)/farm')}
+        />
+      </AppShell>
     );
   }
 
   if (step === 'confirmed') {
     const reasonObj = REASONS.find((r) => r.key === selectedReason);
-    const timeObj = TIME_PREFS.find((t) => t.key === timePreference);
+    const timeObj   = TIME_PREFS.find((t) => t.key === timePreference);
     return (
-      <View style={styles.root}>
-        <View style={styles.topBar}>
-          <View style={{ width: 44 }} />
-          <Text style={styles.topBarTitle}>{sw ? 'Omba ziara ya shamba' : 'Request a farm visit'}</Text>
-          <View style={{ width: 44 }} />
-        </View>
-        <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <View style={styles.successIcon}>
-            <Ionicons name="checkmark-circle" size={56} color={colors.success} />
+      <AppShell>
+        <View style={styles.successTop}>
+          <View style={styles.successIconWrap}>
+            <Ionicons name="checkmark-circle" size={48} color={colors.success} />
           </View>
-          <Text style={styles.successTitle}>
+          <H2 style={styles.successTitle}>
             {sw ? 'Ombi limewasilishwa' : 'Visit request sent'}
-          </Text>
-          <Text style={styles.successBody}>
+          </H2>
+          <Body style={styles.successBody}>
             {sw
-              ? 'Kituo cha Uthibitisho kitaangalia upatikanaji wa afisa kabla ya kuthibitisha ziara. Tutakujulisha ukweli.'
+              ? 'Kituo cha Uthibitisho kitaangalia upatikanaji wa afisa kabla ya kuthibitisha ziara.'
               : 'The Verification Centre checks officer availability before confirming a visit. We will let you know.'}
-          </Text>
+          </Body>
+        </View>
 
-          <View style={styles.confirmCard}>
-            <View style={styles.confirmRow}>
-              <Ionicons name="location-outline" size={16} color={colors.muted} />
-              <Text style={styles.confirmLabel}>{sw ? 'Shamba' : 'Farm'}</Text>
-              <Text style={styles.confirmValue}>{farm.name}</Text>
-            </View>
-            <View style={[styles.confirmRow, styles.confirmBorder]}>
-              <Ionicons name="help-circle-outline" size={16} color={colors.muted} />
-              <Text style={styles.confirmLabel}>{sw ? 'Sababu' : 'Reason'}</Text>
-              <Text style={styles.confirmValue}>{reasonObj ? (sw ? reasonObj.labelSw : reasonObj.label) : ''}</Text>
-            </View>
-            <View style={[styles.confirmRow, styles.confirmBorder]}>
-              <Ionicons name="calendar-outline" size={16} color={colors.muted} />
-              <Text style={styles.confirmLabel}>{sw ? 'Tarehe' : 'Preferred date'}</Text>
-              <Text style={styles.confirmValue}>{formatDisplay(selectedDate, sw)}</Text>
-            </View>
-            <View style={[styles.confirmRow, styles.confirmBorder]}>
-              <Ionicons name="time-outline" size={16} color={colors.muted} />
-              <Text style={styles.confirmLabel}>{sw ? 'Wakati' : 'Time'}</Text>
-              <Text style={styles.confirmValue}>{timeObj ? (sw ? timeObj.labelSw : timeObj.label) : ''}</Text>
-            </View>
-          </View>
+        <Card style={{ marginTop: spacing.xl }}>
+          <H3 style={{ marginBottom: spacing.md }}>{sw ? 'Muhtasari' : 'Request summary'}</H3>
+          <ConfirmRow icon="location-outline" label={sw ? 'Shamba' : 'Farm'} value={farm.name} />
+          <ConfirmRow icon="help-circle-outline" label={sw ? 'Sababu' : 'Reason'} value={reasonObj ? (sw ? reasonObj.labelSw : reasonObj.label) : ''} />
+          <ConfirmRow icon="calendar-outline" label={sw ? 'Tarehe' : 'Preferred date'} value={formatDisplay(selectedDate, sw)} />
+          <ConfirmRow icon="time-outline" label={sw ? 'Wakati' : 'Time'} value={timeObj ? (sw ? timeObj.labelSw : timeObj.label) : ''} last />
+        </Card>
 
-          <Pressable style={styles.doneBtn} onPress={() => router.back()} accessibilityRole="button">
-            <Text style={styles.doneBtnText}>{sw ? 'Rudi' : 'Done'}</Text>
-          </Pressable>
-        </ScrollView>
-      </View>
+        <View style={{ marginTop: spacing.xl }}>
+          <PrimaryButton label={sw ? 'Rudi' : 'Done'} onPress={() => router.back()} />
+        </View>
+      </AppShell>
     );
   }
 
   return (
-    <View style={styles.root}>
-      <View style={styles.topBar}>
-        <Pressable onPress={() => router.back()} style={styles.backBtn} accessibilityRole="button" accessibilityLabel={sw ? 'Rudi' : 'Go back'}>
-          <Ionicons name="chevron-back" size={22} color={colors.brandDark} />
-        </Pressable>
-        <Text style={styles.topBarTitle}>{sw ? 'Omba ziara ya shamba' : 'Request a farm visit'}</Text>
-        <View style={{ width: 44 }} />
-      </View>
-
+    <AppShell scroll={false}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
-        <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          {/* Farm chip */}
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+          <Eyebrow>{sw ? 'MkulimaCollect' : 'MkulimaCollect'}</Eyebrow>
+          <H2 style={{ marginTop: spacing.sm }}>
+            {sw ? 'Omba ziara ya shamba' : 'Request a farm visit'}
+          </H2>
+          <Body style={styles.lead}>
+            {sw
+              ? 'Afisa wa uthibitisho atakuja shambani kwako kufanya kazi unayoihitaji.'
+              : 'A verification officer will come to your farm to do the work you need.'}
+          </Body>
+
+          {/* Farm context chip */}
           <View style={styles.farmChip}>
-            <Ionicons name="leaf-outline" size={15} color={colors.brandDark} />
-            <Text style={styles.farmChipText}>{farm.name}</Text>
-            {farm.location ? <Text style={styles.farmChipSub}>· {farm.location}</Text> : null}
+            <Ionicons name="leaf-outline" size={14} color={colors.brandDark} />
+            <Caption style={styles.farmChipText}>{farm.name}</Caption>
+            {farm.location ? <Caption style={styles.farmChipSub}>· {farm.location}</Caption> : null}
           </View>
 
-          {/* Reason */}
-          <Text style={styles.sectionTitle}>
+          {/* ── Reason ───────────────────────────────────────────────── */}
+          <Caption style={styles.sectionLabel}>
             {sw ? 'Sababu ya ziara' : 'Reason for visit'}
-          </Text>
-          <View style={styles.reasonList}>
-            {REASONS.map((r) => (
+          </Caption>
+          <Card style={styles.reasonCard}>
+            {REASONS.map((r, index) => (
               <Pressable
                 key={r.key}
-                style={[styles.reasonRow, selectedReason === r.key && styles.reasonRowActive]}
+                style={[
+                  styles.reasonRow,
+                  index < REASONS.length - 1 && styles.reasonBorder,
+                  selectedReason === r.key && styles.reasonRowActive,
+                ]}
                 onPress={() => setSelectedReason(r.key)}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: selectedReason === r.key }}
-                accessibilityLabel={sw ? r.labelSw : r.label}
               >
                 <View style={[styles.reasonIconWrap, selectedReason === r.key && styles.reasonIconActive]}>
                   <Ionicons name={r.icon} size={18} color={selectedReason === r.key ? colors.brand : colors.muted} />
                 </View>
-                <Text style={[styles.reasonLabel, selectedReason === r.key && styles.reasonLabelActive]}>
-                  {sw ? r.labelSw : r.label}
-                </Text>
-                {selectedReason === r.key ? (
-                  <Ionicons name="checkmark-circle" size={20} color={colors.brand} />
-                ) : (
-                  <View style={styles.radioCircle} />
-                )}
+                <View style={{ flex: 1 }}>
+                  <Body style={[styles.reasonLabel, selectedReason === r.key && styles.reasonLabelActive]}>
+                    {sw ? r.labelSw : r.label}
+                  </Body>
+                  <Caption style={{ color: selectedReason === r.key ? colors.brand : colors.muted }}>
+                    {sw ? r.detailSw : r.detail}
+                  </Caption>
+                </View>
+                {selectedReason === r.key
+                  ? <Ionicons name="checkmark-circle" size={20} color={colors.brand} />
+                  : <View style={styles.radioCircle} />}
               </Pressable>
             ))}
-          </View>
+          </Card>
 
-          {/* Date */}
-          <Text style={styles.sectionTitle}>
+          {/* ── Date ─────────────────────────────────────────────────── */}
+          <Caption style={styles.sectionLabel}>
             {sw ? 'Tarehe unayopendelea' : 'Preferred date'}
-          </Text>
-          <View style={styles.datePicker}>
+          </Caption>
+          <Card style={styles.dateCard}>
             <Pressable
               style={[styles.dateArrow, selectedDate <= minDate && styles.dateArrowDisabled]}
               onPress={() => shiftDate(-1)}
               disabled={selectedDate <= minDate}
               accessibilityRole="button"
-              accessibilityLabel={sw ? 'Siku iliyopita' : 'Previous day'}
             >
               <Ionicons name="chevron-back" size={22} color={selectedDate <= minDate ? colors.line : colors.brandDark} />
             </Pressable>
             <View style={styles.dateDisplay}>
-              <Text style={styles.dateText}>{formatDisplay(selectedDate, sw)}</Text>
+              <Body style={styles.dateText}>{formatDisplay(selectedDate, sw)}</Body>
             </View>
             <Pressable
               style={[styles.dateArrow, selectedDate >= maxDate && styles.dateArrowDisabled]}
               onPress={() => shiftDate(1)}
               disabled={selectedDate >= maxDate}
               accessibilityRole="button"
-              accessibilityLabel={sw ? 'Siku inayofuata' : 'Next day'}
             >
               <Ionicons name="chevron-forward" size={22} color={selectedDate >= maxDate ? colors.line : colors.brandDark} />
             </Pressable>
-          </View>
+          </Card>
+          <Caption style={styles.dateHint}>
+            {sw ? 'Chagua siku 1–60 zinazokuja' : 'Choose any day 1–60 days from today'}
+          </Caption>
 
-          {/* Time preference */}
-          <Text style={styles.sectionTitle}>
-            {sw ? 'Wakati unaofaa' : 'Preferred time'}
-          </Text>
+          {/* ── Time preference ──────────────────────────────────────── */}
+          <Caption style={styles.sectionLabel}>
+            {sw ? 'Wakati unaofaa' : 'Preferred time of day'}
+          </Caption>
           <View style={styles.chipRow}>
             {TIME_PREFS.map((t) => (
               <Pressable
@@ -266,76 +270,71 @@ export default function RequestVisitScreen() {
                 onPress={() => setTimePreference(t.key)}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: timePreference === t.key }}
-                accessibilityLabel={sw ? t.labelSw : t.label}
               >
-                <Text style={[styles.chipText, timePreference === t.key && styles.chipTextActive]}>
+                <Body style={[styles.chipText, timePreference === t.key && styles.chipTextActive]}>
                   {sw ? t.labelSw : t.label}
-                </Text>
+                </Body>
               </Pressable>
             ))}
           </View>
 
-          {/* Info note */}
-          <View style={styles.infoRow}>
-            <Ionicons name="information-circle-outline" size={15} color={colors.muted} style={{ marginTop: 1 }} />
-            <Text style={styles.infoText}>
-              {sw
-                ? 'Kituo cha Uthibitisho kitaangalia upatikanaji wa afisa kabla ya kuthibitisha tarehe yoyote ya ziara.'
-                : 'The Verification Centre checks officer availability before confirming any visit date.'}
-            </Text>
-          </View>
+          {/* ── Info note ────────────────────────────────────────────── */}
+          <Card style={styles.infoCard}>
+            <View style={styles.infoRow}>
+              <Ionicons name="information-circle-outline" size={16} color={colors.muted} style={{ marginTop: 1 }} />
+              <Caption style={styles.infoText}>
+                {sw
+                  ? 'Kituo cha Uthibitisho kitaangalia upatikanaji wa afisa kabla ya kuthibitisha tarehe yoyote ya ziara.'
+                  : 'The Verification Centre checks officer availability before confirming any visit date. Expect confirmation within 2–3 days.'}
+              </Caption>
+            </View>
+          </Card>
 
           {error ? (
-            <Text style={styles.errorText} accessibilityRole="alert">{error}</Text>
+            <Card style={styles.errorCard}>
+              <View style={styles.infoRow}>
+                <Ionicons name="alert-circle-outline" size={16} color={colors.danger} style={{ marginTop: 1 }} />
+                <Body style={styles.errorText}>{error}</Body>
+              </View>
+            </Card>
           ) : null}
 
-          <Pressable
-            style={[styles.submitBtn, submitting && styles.submitBtnDisabled]}
-            onPress={() => { void handleSubmit(); }}
-            disabled={submitting}
-            accessibilityRole="button"
-            accessibilityLabel={sw ? 'Wasilisha ombi' : 'Send request'}
-          >
-            <Text style={styles.submitBtnText}>
-              {submitting
-                ? (sw ? 'Inawasilisha...' : 'Sending...')
-                : (sw ? 'Wasilisha ombi' : 'Send request')}
-            </Text>
-          </Pressable>
+          <View style={{ marginTop: spacing.xl }}>
+            <PrimaryButton
+              label={submitting ? (sw ? 'Inawasilisha...' : 'Sending...') : (sw ? 'Wasilisha ombi' : 'Send request')}
+              disabled={submitting}
+              onPress={() => { void handleSubmit(); }}
+            />
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
+    </AppShell>
+  );
+}
+
+function ConfirmRow({
+  icon,
+  label,
+  value,
+  last,
+}: {
+  icon: React.ComponentProps<typeof Ionicons>['name'];
+  label: string;
+  value: string;
+  last?: boolean;
+}) {
+  return (
+    <View style={[styles.confirmRow, !last && styles.confirmBorder]}>
+      <Ionicons name={icon} size={16} color={colors.muted} />
+      <Caption style={styles.confirmLabel}>{label}</Caption>
+      <Body style={styles.confirmValue}>{value}</Body>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.surface },
-
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.md,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.line,
-    backgroundColor: colors.surface,
-  },
-  backBtn: {
-    width: 44, height: 44, borderRadius: 22,
-    backgroundColor: colors.surfaceAlt,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  topBarTitle: {
-    flex: 1, textAlign: 'center',
-    color: colors.ink, fontSize: 16, fontWeight: '800',
-  },
-
-  scroll: { flex: 1 },
-  content: { padding: spacing.lg, paddingBottom: spacing.xl * 3 },
-
-  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
-  emptyText: { color: colors.muted, textAlign: 'center', fontSize: 15 },
+  scroll: { paddingBottom: spacing.xl * 3 },
+  lead: { color: colors.muted, marginTop: spacing.sm },
 
   farmChip: {
     flexDirection: 'row',
@@ -346,97 +345,70 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     alignSelf: 'flex-start',
-    marginBottom: spacing.xl,
-  },
-  farmChipText: { color: colors.brandDark, fontSize: 14, fontWeight: '700' },
-  farmChipSub: { color: colors.muted, fontSize: 13 },
-
-  sectionTitle: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: colors.muted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginBottom: spacing.md,
     marginTop: spacing.lg,
   },
+  farmChipText: { color: colors.brandDark, fontWeight: '800' },
+  farmChipSub: { color: colors.muted },
 
-  reasonList: {
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    borderColor: colors.line,
-    overflow: 'hidden',
-    ...shadow.card,
+  sectionLabel: {
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+    fontSize: 10,
+    fontWeight: '800',
+    color: colors.muted,
+    marginTop: spacing.xl,
+    marginBottom: spacing.sm,
   },
+
+  reasonCard: { padding: 0, overflow: 'hidden' },
   reasonRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     padding: spacing.md,
     backgroundColor: colors.surface,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.line,
   },
-  reasonRowActive: {
-    backgroundColor: colors.brandSoft,
-    borderBottomColor: colors.line,
-  },
+  reasonBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
+  reasonRowActive: { backgroundColor: colors.brandSoft },
   reasonIconWrap: {
-    width: 36, height: 36, borderRadius: radius.md,
+    width: 36,
+    height: 36,
+    borderRadius: radius.md,
     backgroundColor: colors.surfaceAlt,
-    alignItems: 'center', justifyContent: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
   },
-  reasonIconActive: {
-    backgroundColor: '#fff',
-  },
-  reasonLabel: {
-    flex: 1,
-    fontSize: 15,
-    fontWeight: '600',
-    color: colors.text,
-  },
-  reasonLabelActive: {
-    color: colors.brand,
-    fontWeight: '800',
-  },
+  reasonIconActive: { backgroundColor: '#fff' },
+  reasonLabel: { fontWeight: '600' },
+  reasonLabelActive: { color: colors.brand, fontWeight: '800' },
   radioCircle: {
-    width: 20, height: 20, borderRadius: 10,
-    borderWidth: 2, borderColor: colors.line,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: colors.line,
   },
 
-  datePicker: {
+  dateCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    borderColor: colors.line,
+    padding: 0,
     overflow: 'hidden',
-    ...shadow.card,
   },
   dateArrow: {
     padding: spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
     minWidth: 52,
+    minHeight: 56,
   },
   dateArrowDisabled: { opacity: 0.3 },
-  dateDisplay: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: spacing.md,
-  },
-  dateText: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: colors.ink,
-  },
+  dateDisplay: { flex: 1, alignItems: 'center', paddingVertical: spacing.md },
+  dateText: { fontWeight: '800', color: colors.ink },
+  dateHint: { color: colors.faint, marginTop: spacing.xs },
 
-  chipRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    flexWrap: 'wrap',
-  },
+  chipRow: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
   chip: {
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
@@ -444,101 +416,40 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.line,
     backgroundColor: colors.surface,
+    minHeight: 44,
+    justifyContent: 'center',
   },
-  chipActive: {
-    borderColor: colors.brand,
-    backgroundColor: colors.brandSoft,
-  },
-  chipText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: colors.muted,
-  },
-  chipTextActive: {
-    color: colors.brand,
-    fontWeight: '800',
-  },
+  chipActive: { borderColor: colors.brand, backgroundColor: colors.brandSoft },
+  chipText: { fontWeight: '600', color: colors.muted },
+  chipTextActive: { color: colors.brand, fontWeight: '800' },
 
-  infoRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginTop: spacing.xl,
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.line,
-  },
-  infoText: { color: colors.muted, fontSize: 12, lineHeight: 18, flex: 1 },
+  infoCard: { marginTop: spacing.xl, backgroundColor: colors.surfaceAlt },
+  infoRow: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
+  infoText: { flex: 1, color: colors.muted },
 
-  errorText: {
-    color: colors.danger,
-    fontSize: 13,
-    textAlign: 'center',
-    marginTop: spacing.md,
-  },
+  errorCard: { marginTop: spacing.md, backgroundColor: colors.dangerSoft },
+  errorText: { flex: 1, color: colors.danger },
 
-  submitBtn: {
-    marginTop: spacing.xl,
-    backgroundColor: colors.brand,
-    borderRadius: radius.pill,
-    paddingVertical: 16,
+  successTop: { alignItems: 'center', paddingTop: spacing.xl },
+  successIconWrap: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: colors.successSoft,
     alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.lg,
   },
-  submitBtnDisabled: { opacity: 0.6 },
-  submitBtnText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '800',
-  },
+  successTitle: { textAlign: 'center' },
+  successBody: { textAlign: 'center', color: colors.muted, marginTop: spacing.sm, paddingHorizontal: spacing.sm },
 
-  // Confirmation
-  successIcon: { alignItems: 'center', marginBottom: spacing.lg, marginTop: spacing.xl },
-  successTitle: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: colors.ink,
-    textAlign: 'center',
-    marginBottom: spacing.md,
-  },
-  successBody: {
-    fontSize: 15,
-    lineHeight: 23,
-    color: colors.text,
-    textAlign: 'center',
-    marginBottom: spacing.xl,
-    paddingHorizontal: spacing.sm,
-  },
-  confirmCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    borderColor: colors.line,
-    marginBottom: spacing.xl,
-    overflow: 'hidden',
-    ...shadow.card,
-  },
   confirmRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    padding: spacing.md,
+    paddingVertical: spacing.sm,
   },
-  confirmBorder: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.line,
-  },
-  confirmLabel: { color: colors.muted, fontSize: 13, fontWeight: '600', minWidth: 90 },
-  confirmValue: { flex: 1, color: colors.ink, fontSize: 14, fontWeight: '700' },
-  doneBtn: {
-    backgroundColor: colors.brandDark,
-    borderRadius: radius.pill,
-    paddingVertical: 16,
-    alignItems: 'center',
-  },
-  doneBtnText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '800',
-  },
+  confirmBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
+  confirmLabel: { color: colors.muted, minWidth: 100 },
+  confirmValue: { flex: 1, fontWeight: '700', color: colors.ink },
 });
