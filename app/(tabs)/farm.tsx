@@ -21,6 +21,7 @@ import type { AgriculturalPlace, PlaceFilter } from '@/domain/places';
 import { buildFarmTwin } from '@/lib/intelligence/twin';
 import { listNearbyPlaces } from '@/lib/places/nearby';
 import { NextBestQuestion } from '@/components/NextBestQuestion';
+import { EoReadinessCard } from '@/components/EoReadinessCard';
 import { colors, radius, shadow, spacing } from '@/constants/theme';
 
 const EXPOSURE_OPTIONS = [
@@ -157,6 +158,11 @@ export default function Farms() {
                 : ({ pathname: '/farm/map', params: { farmId: primaryFarm.id } } as never)
             )}
           />
+          {primaryFarm.boundary && primaryFarm.boundary.length >= 3 ? (
+            <View style={{ marginTop: spacing.md }}>
+              <EoReadinessCard farm={primaryFarm} compact />
+            </View>
+          ) : null}
         </View>
       ) : null}
 

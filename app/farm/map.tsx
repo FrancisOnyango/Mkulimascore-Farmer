@@ -12,6 +12,8 @@ import { useAppData } from '@/context/AppDataContext';
 import { getDeviceFix, watchDeviceFixes } from '@/lib/geo/deviceLocation';
 import { GPS_AREA_ACCURACY_M } from '@/lib/geo/geo';
 import { closeWalkRing, shouldKeepWalkFix, walkStats, type WalkFix } from '@/lib/geo/walk';
+import { computeEoReadiness } from '@/lib/geo/eoReadiness';
+import { EoReadinessCard } from '@/components/EoReadinessCard';
 import type { Farm } from '@/domain/types';
 import { colors, radius, spacing } from '@/constants/theme';
 
@@ -361,10 +363,23 @@ export default function FarmMapStudio() {
               <Body style={styles.qualityVal}>{savedQuality.pointCount}</Body>
             </View>
           )}
-          <Caption style={[styles.eoNote, { borderTopColor: colors.line }]}>
-            {savedQuality.eoNote}
-          </Caption>
         </Card>
+
+        {/* EO readiness matrix — computed from the boundary we just saved */}
+        <EoReadinessCard
+          farm={{
+            ...farm,
+            boundary: savedQuality.tier !== 'POINT_ONLY' ? (livePath as any) : undefined,
+            lastAccuracyM: savedQuality.medianAccuracyM,
+            boundarySource: savedQuality.tier === 'APPROXIMATE' ? 'DRAWN' : savedQuality.tier !== 'POINT_ONLY' ? 'GPS_WALK' : undefined,
+          }}
+          matrix={computeEoReadiness(
+            savedQuality.tier !== 'POINT_ONLY' ? livePath : null,
+            savedQuality.medianAccuracyM,
+            savedQuality.tier === 'APPROXIMATE' ? 'DRAWN' : savedQuality.tier !== 'POINT_ONLY' ? 'GPS_WALK' : null,
+          )}
+        />
+
         {savedQuality.tier === 'POINT_ONLY' && (
           <Caption style={{ marginTop: spacing.md, color: colors.muted }}>
             Walk the boundary or mark corners to unlock crop monitoring for this farm.

@@ -37,6 +37,12 @@ try:
     _HAS_EVIDENCE_EXTRACTOR = True
 except ImportError:
     _HAS_EVIDENCE_EXTRACTOR = False
+try:
+    from geometry_versioning import submit_geometry as _submit_geometry
+    from eo_readiness import compute_eo_readiness as _compute_eo_readiness
+    _HAS_GEO_VERSIONING = True
+except ImportError:
+    _HAS_GEO_VERSIONING = False
 from market_intelligence import nearby_intelligence, market_registry
 from pipeline_bridge import (
     ConflictError,
@@ -217,6 +223,25 @@ def route(method: str, path: str, event: dict[str, Any]):
         return respond(200, farmer["profile"])
     if path == "/api/v1/farmer/farms" and method == "GET":
         return respond(200, {"farms": items(farmer["msid"], "FARM#")})
+    # Geometry versioning endpoints
+    if path.startswith("/api/v1/farmer/farms/") and path.endswith("/geometry/versions") and method == "GET":
+        farm_id = path.split("/")[5]
+        versions = items(farmer["msid"], f"GEO_VERSION#{farm_id}#")
+        versions.sort(key=lambda v: v.get("submittedAt") or "", reverse=True)
+        return respond(200, {"farmId": farm_id, "versions": versions})
+    if path.startswith("/api/v1/farmer/farms/") and path.endswith("/eo-readiness") and method == "GET":
+        farm_id = path.split("/")[5]
+        # Return EO readiness from the most recent geometry version, or compute from farm record
+        versions = items(farmer["msid"], f"GEO_VERSION#{farm_id}#")
+        if versions:
+            versions.sort(key=lambda v: v.get("submittedAt") or "", reverse=True)
+            eo = versions[0].get("eoReadiness") or {}
+            return respond(200, {"farmId": farm_id, "eoReadiness": eo, "source": "geometry_version"})
+        # Fall back to farm record eoReadiness field
+        farm_items = items(farmer["msid"], f"FARM#{farm_id}")
+        farm_rec = farm_items[0] if farm_items else None
+        eo = (farm_rec or {}).get("eoReadiness") or {}
+        return respond(200, {"farmId": farm_id, "eoReadiness": eo, "source": "farm_record"})
     if path == "/api/v1/farmer/enterprises" and method == "GET":
         return respond(200, {"enterprises": items(farmer["msid"], "ENTERPRISE#")})
     if path == "/api/v1/farmer/insights" and method == "GET":
@@ -1101,8 +1126,34 @@ def submit(
 def apply_side_effects(farmer: dict[str, Any], operation_type: str, payload: dict[str, Any], now: str):
     profile = dict(farmer["profile"])
     if "FARM" in operation_type and payload.get("id"):
+        farm_id = str(payload["id"])
+        boundary = payload.get("boundary") if isinstance(payload.get("boundary"), list) else None
+        source = str(payload.get("boundarySource") or "")
+        accuracy_m = payload.get("accuracyM")
+        # Compute and attach EO readiness when a boundary exists
+        eo_readiness = None
+        if _HAS_GEO_VERSIONING:
+            try:
+                if boundary and len(boundary) >= 3:
+                    eo_readiness = _compute_eo_readiness(boundary, accuracy_m, source or None)
+                    _submit_geometry(
+                        put_child_fn=put_child,
+                        get_child_fn=lambda msid, sk: None,
+                        msid=farmer["msid"],
+                        farm_id=farm_id,
+                        kind="polygon",
+                        boundary=boundary,
+                        source=source or None,
+                        accuracy_m=float(accuracy_m) if accuracy_m is not None else None,
+                    )
+                elif payload.get("latitude") is not None:
+                    eo_readiness = _compute_eo_readiness(None, accuracy_m, None)
+            except Exception as _ge:
+                print(f"GEO_VERSION_ERR {_ge}")
         farm = {**payload, "verification": "reported"}
-        put_child(farmer["msid"], f"FARM#{payload['id']}", farm)
+        if eo_readiness:
+            farm["eoReadiness"] = eo_readiness
+        put_child(farmer["msid"], f"FARM#{farm_id}", farm)
         profile["location"] = payload.get("location") or profile.get("location") or ""
         profile["lastUpdated"] = now
         profile["readiness"] = "attention"
