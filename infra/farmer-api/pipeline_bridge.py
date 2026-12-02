@@ -631,18 +631,42 @@ def _ensure_core_farmer(
 
     # Farmer not found — create it
     p = farmer_profile or {}
-    farmer_body = {
+    # Profile keys are camelCase from DynamoDB (displayName, phoneMasked, etc.)
+    name = (p.get("displayName") or p.get("display_name") or p.get("name") or "").strip()
+    phone_masked = p.get("phoneMasked") or p.get("phone_masked") or ""
+    farmer_body: dict[str, Any] = {
         "farmer_id": msid,
         "msid": msid,
         "onboarding_channel": "FARMER_APP",
         "source_institution_id": None,
+        "identifiers": [
+            {
+                "identifier_type": "MSID",
+                "value": msid,
+                "issuer": "MKULIMA_FARMER_API",
+                "country": "KE",
+                "verification_status": "provisional",
+            }
+        ],
     }
-    if p.get("display_name") or p.get("name"):
-        farmer_body["name"] = p.get("display_name") or p.get("name")
-    if p.get("county"):
-        farmer_body["county"] = p["county"]
+    if name:
+        farmer_body["name"] = name
+    if phone_masked:
+        farmer_body["phone_masked"] = phone_masked
+    county = p.get("county") or p.get("location") or ""
+    if county:
+        farmer_body["county"] = county
     if p.get("sub_county") or p.get("subcounty"):
         farmer_body["subcounty"] = p.get("sub_county") or p.get("subcounty")
+    # Add national ID as an identifier if already on the profile (hashed only)
+    if p.get("hasNationalId") and p.get("nationalIdMasked"):
+        farmer_body["identifiers"].append({  # type: ignore[attr-defined]
+            "identifier_type": "NATIONAL_ID_MASKED",
+            "value": p["nationalIdMasked"],
+            "issuer": "KE_NRB",
+            "country": "KE",
+            "verification_status": "self_reported",
+        })
     post_req = urllib.request.Request(
         f"{base_url}/api/v1/farmers/",
         data=json.dumps(farmer_body, default=str).encode("utf-8"),
