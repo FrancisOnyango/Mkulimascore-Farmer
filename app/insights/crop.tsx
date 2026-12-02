@@ -225,6 +225,22 @@ function CropCard({ crop, farmId }: { crop: CropIndicator; farmId: string }) {
         </Card>
       ) : null}
 
+      {/* EO → ground truth CTA for stressed crops */}
+      {(crop.conditionClass === 'stress_possible' || crop.conditionClass === 'stress_likely') ? (
+        <Pressable
+          onPress={() => router.push({
+            pathname: '/field-check',
+            params: { farmId, cropId: crop.id, anomaly: crop.conditionClass }
+          })}
+          style={[styles.recordLink, styles.fieldCheckLink]}
+          accessibilityRole="button"
+          accessibilityLabel="Tell us what you see on your field"
+        >
+          <Ionicons name="eye-outline" size={18} color={colors.warning} />
+          <Text style={[styles.recordLinkText, { color: colors.warning }]}>Tell us what you see on your field</Text>
+        </Pressable>
+      ) : null}
+
       <Pressable
         onPress={() => router.push('/add/production')}
         style={styles.recordLink}
@@ -323,5 +339,6 @@ const styles = StyleSheet.create({
   limitationDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.faint, marginTop: 7, flexShrink: 0 },
   limitationText: { flex: 1, color: colors.muted },
   recordLink: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.lg, minHeight: 48, borderRadius: radius.md, borderWidth: 1, borderColor: colors.brandDark, paddingHorizontal: spacing.lg, alignSelf: 'flex-start' },
+  fieldCheckLink: { borderColor: colors.warning },
   recordLinkText: { color: colors.brandDark, fontWeight: '800', fontSize: 14 }
 });

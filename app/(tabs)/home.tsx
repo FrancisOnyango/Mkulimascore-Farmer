@@ -403,25 +403,39 @@ export default function Home() {
         <View style={[styles.advisoryFooter, { borderTopColor: pm.border + '33' }]}>
           <Ionicons name="git-network-outline" size={12} color={colors.muted} />
           <Text style={styles.advisorySource}>{advisory.source}</Text>
-          {advisory.action ? (
-            <>
-              <View style={{ flex: 1 }} />
-              <Pressable
-                onPress={handleListen}
-                style={styles.listenBtn}
-                accessibilityRole="button"
-                accessibilityLabel={speaking ? (sw ? 'Simama' : 'Stop') : (sw ? 'Sikiliza' : 'Listen')}
-              >
-                <Ionicons
-                  name={speaking ? 'stop-circle-outline' : 'volume-high-outline'}
-                  size={14}
-                  color={pm.text}
-                />
-                <Text style={[styles.advisoryAction, { color: pm.text }]}>
-                  {speaking ? (sw ? 'Simama' : 'Stop') : (sw ? 'Sikiliza' : 'Listen')}
-                </Text>
-              </Pressable>
-            </>
+          <View style={{ flex: 1 }} />
+          {/* Field check CTA for crop stress anomalies */}
+          {(crop?.conditionClass === 'stress_possible' || crop?.conditionClass === 'stress_likely') && farm ? (
+            <Pressable
+              onPress={() => router.push({
+                pathname: '/field-check',
+                params: { farmId: farm.id, cropId: crop.id, anomaly: crop.conditionClass }
+              })}
+              style={styles.listenBtn}
+              accessibilityRole="button"
+              accessibilityLabel={sw ? 'Niambie unachokiona' : 'Tell us what you see'}
+            >
+              <Ionicons name="eye-outline" size={14} color={pm.text} />
+              <Text style={[styles.advisoryAction, { color: pm.text }]}>
+                {sw ? 'Niambie' : 'Tell us'}
+              </Text>
+            </Pressable>
+          ) : advisory.action ? (
+            <Pressable
+              onPress={handleListen}
+              style={styles.listenBtn}
+              accessibilityRole="button"
+              accessibilityLabel={speaking ? (sw ? 'Simama' : 'Stop') : (sw ? 'Sikiliza' : 'Listen')}
+            >
+              <Ionicons
+                name={speaking ? 'stop-circle-outline' : 'volume-high-outline'}
+                size={14}
+                color={pm.text}
+              />
+              <Text style={[styles.advisoryAction, { color: pm.text }]}>
+                {speaking ? (sw ? 'Simama' : 'Stop') : (sw ? 'Sikiliza' : 'Listen')}
+              </Text>
+            </Pressable>
           ) : null}
         </View>
       </View>
