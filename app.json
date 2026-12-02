@@ -54,6 +54,7 @@
     },
     "plugins": [
       "expo-router",
+      "@react-native-google-signin/google-signin",
       "expo-secure-store",
       "expo-sqlite",
       [
@@ -94,7 +95,8 @@
           "url": "https://sentry.io/",
           "disableAutoUpload": true
         }
-      ]
+      ],
+      "@react-native-google-signin/google-signin"
     ],
     "extra": {
       "appRole": "farmer",

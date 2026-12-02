@@ -32,6 +32,7 @@
   "dependencies": {
     "@expo/metro-runtime": "~57.0.16",
     "@expo/vector-icons": "^15.1.1",
+    "@react-native-google-signin/google-signin": "^17.0.0",
     "@sentry/react-native": "^8.37.0",
     "expo": "~57.0.24",
     "expo-constants": "~57.0.16",

@@ -17,11 +17,13 @@ export interface AuthSession {
   msid: string;
   userId?: number;
   email?: string;
+  isNewFarmer?: boolean;
 }
 
 export interface AuthService {
   requestOtp(phone: string): Promise<{ challengeId: string }>;
   verifyOtp(challengeId: string, code: string): Promise<AuthSession>;
+  signInWithGoogle(): Promise<AuthSession>;
   signOut(): Promise<void>;
 }
 
@@ -41,6 +43,17 @@ class DemoAuthService implements AuthService {
     const session: AuthSession = {
       accessToken: 'demo-local-session-token',
       msid: 'MS-KE-DEMO-004829'
+    };
+    await setAccessToken(session.accessToken);
+    await setStoredMsid(session.msid);
+    return session;
+  }
+
+  async signInWithGoogle(): Promise<AuthSession> {
+    const session: AuthSession = {
+      accessToken: 'demo-google-session-token',
+      msid: 'MS-KE-DEMO-004829',
+      isNewFarmer: false
     };
     await setAccessToken(session.accessToken);
     await setStoredMsid(session.msid);
@@ -126,8 +139,38 @@ class ProductionAuthService implements AuthService {
     return session;
   }
 
+  async signInWithGoogle(): Promise<AuthSession> {
+    const { googleSignInGetToken } = await import('@/lib/auth/googleAuth');
+    const idToken = await googleSignInGetToken();
+    const response = await fetch(`${this.baseUrl}/api/v1/farmer/auth/google`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Request-ID': Crypto.randomUUID() },
+      body: JSON.stringify({ id_token: idToken })
+    });
+    if (!response.ok) throw new Error(`GOOGLE_AUTH_FAILED_${response.status}`);
+    const result = (await response.json()) as {
+      access_token?: string;
+      refresh_token?: string;
+      expires_in?: number;
+      msid?: string;
+      farmer_msid?: string;
+      is_new_farmer?: boolean;
+    };
+    if (!result.access_token) throw new Error('GOOGLE_AUTH_FAILED');
+    const msid = result.msid || result.farmer_msid || '';
+    await setAccessToken(result.access_token, result.expires_in);
+    if (result.refresh_token) await setRefreshToken(result.refresh_token);
+    await setStoredMsid(msid);
+    return {
+      accessToken: result.access_token,
+      msid,
+      isNewFarmer: result.is_new_farmer ?? false
+    };
+  }
+
   async signOut() {
     const token = await getAccessToken();
+    const { googleSignOut } = await import('@/lib/auth/googleAuth');
     try {
       if (token) {
         await fetch(`${this.baseUrl}/api/v1/auth/logout`, {
@@ -135,6 +178,7 @@ class ProductionAuthService implements AuthService {
           headers: { Authorization: `Bearer ${token}` }
         });
       }
+      await googleSignOut();
     } finally {
       await clearAccessToken();
       await clearStoredMsid();

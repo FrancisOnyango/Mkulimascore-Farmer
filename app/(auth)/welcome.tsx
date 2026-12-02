@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
+import { AntDesign } from '@expo/vector-icons';
 import { AuthShell } from '@/components/AuthShell';
 import { Body, Caption, H2 } from '@/components/Typography';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { FarmerAppService } from '@/application/FarmerAppService';
 import { useAppData } from '@/context/AppDataContext';
 import { createAuthService } from '@/lib/auth/AuthService';
+import { routeForStep } from '@/lib/onboarding/routes';
 import { strings } from '@/constants/strings';
 import { colors, radius, spacing } from '@/constants/theme';
 import {
@@ -23,7 +25,40 @@ export default function Welcome() {
   const { refresh } = useAppData();
   const [openingTrial, setOpeningTrial] = useState(false);
   const [trialError, setTrialError] = useState<string | null>(null);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [googleError, setGoogleError] = useState<string | null>(null);
   const showTrial = trialAccessEnabled();
+
+  async function signInWithGoogle() {
+    setGoogleLoading(true);
+    setGoogleError(null);
+    try {
+      const session = await createAuthService().signInWithGoogle();
+      if (session.isNewFarmer) {
+        const draft = await FarmerAppService.beginSelfOnboarding('');
+        await refresh();
+        router.replace(routeForStep(draft.step));
+      } else {
+        await FarmerAppService.markReturningSession();
+        await refresh();
+        router.replace('/(tabs)/home');
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      if (msg === 'GOOGLE_SIGN_IN_CANCELLED') return;
+      if (msg === 'GOOGLE_NOT_AVAILABLE') {
+        setGoogleError('Google Sign-In needs a development build, not Expo Go.');
+        return;
+      }
+      if (msg === 'EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID is not set') {
+        setGoogleError('Google Sign-In is not configured yet.');
+        return;
+      }
+      setGoogleError('Google Sign-In failed. Try again or use your phone number.');
+    } finally {
+      setGoogleLoading(false);
+    }
+  }
 
   async function start(intent: 'new' | 'returning') {
     await FarmerAppService.setOnboardingIntent(intent);
@@ -74,6 +109,27 @@ export default function Welcome() {
       <View style={styles.actions}>
         <PrimaryButton label={strings.welcome.start} onPress={() => void start('new')} />
         <PrimaryButton label={strings.welcome.signIn} variant="secondary" onPress={() => void start('returning')} />
+
+        <View style={styles.orRow}>
+          <View style={styles.orLine} />
+          <Caption style={styles.orText}>or</Caption>
+          <View style={styles.orLine} />
+        </View>
+
+        <Pressable
+          onPress={() => void signInWithGoogle()}
+          disabled={googleLoading}
+          accessibilityRole="button"
+          accessibilityLabel="Continue with Google"
+          style={({ pressed }) => [styles.googleBtn, pressed && { opacity: 0.85 }, googleLoading && { opacity: 0.6 }]}
+        >
+          <AntDesign name="google" size={18} color="#4285F4" />
+          <Body style={styles.googleBtnText}>
+            {googleLoading ? 'Signing in...' : 'Continue with Google'}
+          </Body>
+        </Pressable>
+
+        {googleError ? <Caption style={styles.googleError}>{googleError}</Caption> : null}
       </View>
 
       {/* Trial access (staging/demo only) */}
@@ -129,6 +185,22 @@ const styles = StyleSheet.create({
   benefitDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.brand },
   benefitText: { color: colors.text, fontSize: 15, fontWeight: '700', flex: 1 },
   actions: { marginTop: spacing.xxl, gap: spacing.sm },
+  orRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginVertical: spacing.xs },
+  orLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.line },
+  orText: { color: colors.faint },
+  googleBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    minHeight: 52,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.surface,
+  },
+  googleBtnText: { color: colors.ink, fontWeight: '700' },
+  googleError: { color: colors.danger, fontWeight: '600', textAlign: 'center' },
   trial: {
     marginTop: spacing.xl,
     padding: spacing.lg,
