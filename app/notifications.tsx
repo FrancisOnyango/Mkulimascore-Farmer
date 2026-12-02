@@ -43,6 +43,10 @@ export default function Notifications() {
     <AppShell>
       <H2>Notifications</H2>
       <Body style={styles.lead}>Important updates only: farm alerts, evidence results, permissions, financing status and profile freshness.</Body>
+      <Pressable accessibilityRole="button" onPress={() => router.push('/request')} style={styles.requestsLink}>
+        <Body style={styles.requestsLinkText}>Institution data requests</Body>
+        <Text style={styles.requestsLinkArrow}>›</Text>
+      </Pressable>
       {unreadCount ? <Pressable accessibilityRole="button" onPress={() => void markAllRead()} style={styles.markAll}><Text style={styles.markAllText}>Mark all {unreadCount} as read</Text></Pressable> : null}
 
       <View style={{ gap: spacing.md, marginTop: spacing.xl }}>
@@ -99,6 +103,9 @@ const styles = StyleSheet.create({
   linkText: { color: colors.brand, fontWeight: '800', fontSize: 15 },
   note: { textAlign: 'center', marginTop: spacing.xxl },
   markAll: { alignSelf: 'flex-start', marginTop: spacing.lg, minHeight: 40, justifyContent: 'center' },
+  requestsLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.md, paddingVertical: spacing.sm, borderTopWidth: 1, borderTopColor: colors.line },
+  requestsLinkText: { color: colors.brand, fontWeight: '700' },
+  requestsLinkArrow: { color: colors.brand, fontSize: 20, lineHeight: 24 },
   markAllText: { color: colors.info, fontWeight: '900' },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   unreadCard: { borderColor: '#B9D8C4', backgroundColor: '#FCFFFC' }

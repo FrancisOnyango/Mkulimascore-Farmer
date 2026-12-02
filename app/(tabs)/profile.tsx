@@ -179,6 +179,7 @@ export default function Profile() {
         )) : (
           <FarmerRow value={sw ? 'Hakuna ushirikiano bado' : 'No sharing yet'} label={sw ? 'SACCO au ushirika huona tu unachochagua kushiriki.' : 'A SACCO or cooperative only sees what you choose to share.'} onPress={() => router.push('/consents')} />
         )}
+        <FarmerRow value={sw ? 'Maombi ya data' : 'Data requests'} label={sw ? 'Maombi kutoka kwa taasisi' : 'Requests from lenders and cooperatives'} onPress={() => router.push('/request')} />
         <FarmerRow value={sw ? 'Unganisha ushirika' : 'Connect a cooperative'} label={sw ? 'Unda ombi la uanachama' : 'Create a membership request'} onPress={() => router.push('/connect-institution')} last />
       </FarmerSection>
 
