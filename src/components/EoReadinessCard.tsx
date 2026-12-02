@@ -76,7 +76,7 @@ export function EoReadinessCard({
   if (compact) {
     return (
       <Pressable onPress={() => setExpanded((v) => !v)} style={styles.compactRow} accessibilityRole="button">
-        <Ionicons name="satellite-outline" size={14} color={summaryColor} />
+        <Ionicons name="radio-outline" size={14} color={summaryColor} />
         <Caption style={{ color: summaryColor, fontWeight: '800', flex: 1 }}>
           EO: {tierLabel(ndviTier)}
           {matrix.pixels10m != null ? ` · ~${matrix.pixels10m} px` : ''}
@@ -90,7 +90,7 @@ export function EoReadinessCard({
     <Card style={styles.card}>
       <Pressable onPress={() => setExpanded((v) => !v)} style={styles.header} accessibilityRole="button">
         <View style={styles.headerLeft}>
-          <Ionicons name="satellite-outline" size={16} color={colors.brand} />
+          <Ionicons name="radio-outline" size={16} color={colors.brand} />
           <H3 style={styles.headerTitle}>Earth Observation readiness</H3>
         </View>
         <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={16} color={colors.muted} />

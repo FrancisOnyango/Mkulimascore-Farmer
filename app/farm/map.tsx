@@ -487,12 +487,13 @@ export default function FarmMapStudio() {
                 This saves a point. Walk the boundary or mark corners later for better accuracy.
               </Caption>
               {error ? <Caption style={styles.error}>{error}</Caption> : null}
-              <PrimaryButton
-                label={busy ? 'Saving...' : 'Confirm this location'}
-                disabled={busy}
-                style={{ marginTop: spacing.lg }}
-                onPress={() => void saveClaimPoint()}
-              />
+              <View style={{ marginTop: spacing.lg }}>
+                <PrimaryButton
+                  label={busy ? 'Saving...' : 'Confirm this location'}
+                  disabled={busy}
+                  onPress={() => void saveClaimPoint()}
+                />
+              </View>
             </>
           ) : (
             <Caption style={{ color: colors.muted }}>
