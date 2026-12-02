@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
-import { Body } from '@/components/Typography';
+import { Body, Caption, Eyebrow, H2, H3 } from '@/components/Typography';
 import { FarmerRow, FarmerSection } from '@/components/FarmerUX';
 import { AskBar } from '@/components/AskBar';
 import { useAppData } from '@/context/AppDataContext';
@@ -66,37 +66,37 @@ export default function Profile() {
         {/* Header row */}
         <View style={styles.cardHeader}>
           <BrandMark size={28} light />
-          <Text style={styles.cardKicker}>MKULIMA PASSPORT</Text>
+          <Caption style={styles.cardKicker}>MKULIMA PASSPORT</Caption>
           <View style={{ flex: 1 }} />
           <View style={[styles.verBadge, { backgroundColor: vb.bg + '33' }]}>
             <Ionicons name={vb.icon} size={12} color={vb.text === colors.success ? '#6FEEAD' : vb.text} />
-            <Text style={[styles.verBadgeText, { color: vb.text === colors.success ? '#6FEEAD' : vb.text }]}>
+            <Caption style={[styles.verBadgeText, { color: vb.text === colors.success ? '#6FEEAD' : vb.text }]}>
               {vb.label}
-            </Text>
+            </Caption>
           </View>
         </View>
 
         {/* Farmer name */}
-        <Text style={styles.cardName}>{passport.displayName || (sw ? 'Mkulima' : 'Farmer')}</Text>
-        <Text style={styles.cardSub}>
+        <H2 style={styles.cardName}>{passport.displayName || (sw ? 'Mkulima' : 'Farmer')}</H2>
+        <Caption style={styles.cardSub}>
           {[farm?.location ?? passport.location, passport.phoneMasked].filter(Boolean).join('  ·  ')}
-        </Text>
+        </Caption>
 
         {/* Metrics row */}
         <View style={styles.cardMetrics}>
           <View style={styles.cardMetric}>
-            <Text style={styles.cardMetricNum}>{farms.length}</Text>
-            <Text style={styles.cardMetricLabel}>{sw ? 'Mashamba' : 'Farms'}</Text>
+            <H2 style={styles.cardMetricNum}>{farms.length}</H2>
+            <Caption style={styles.cardMetricLabel}>{sw ? 'Mashamba' : 'Farms'}</Caption>
           </View>
           <View style={styles.cardMetricDivider} />
           <View style={styles.cardMetric}>
-            <Text style={styles.cardMetricNum}>{enterprises.length}</Text>
-            <Text style={styles.cardMetricLabel}>{sw ? 'Biashara' : 'Enterprises'}</Text>
+            <H2 style={styles.cardMetricNum}>{enterprises.length}</H2>
+            <Caption style={styles.cardMetricLabel}>{sw ? 'Biashara' : 'Enterprises'}</Caption>
           </View>
           <View style={styles.cardMetricDivider} />
           <View style={styles.cardMetric}>
-            <Text style={styles.cardMetricNum}>{consents.filter(c => c.status === 'active').length}</Text>
-            <Text style={styles.cardMetricLabel}>{sw ? 'Washirika' : 'Partners'}</Text>
+            <H2 style={styles.cardMetricNum}>{consents.filter(c => c.status === 'active').length}</H2>
+            <Caption style={styles.cardMetricLabel}>{sw ? 'Washirika' : 'Partners'}</Caption>
           </View>
         </View>
 
@@ -105,13 +105,13 @@ export default function Profile() {
           <View style={styles.completenessTrack}>
             <View style={[styles.completenessBar, { width: `${completeness}%` }]} />
           </View>
-          <Text style={styles.completenesPct}>{completeness}%</Text>
+          <Caption style={styles.completenesPct}>{completeness}%</Caption>
         </View>
-        <Text style={styles.completenessLabel}>
+        <Caption style={styles.completenessLabel}>
           {completeness === 100
             ? (sw ? 'Wasifu umekamilika' : 'Profile complete')
             : (sw ? 'Ukamilishaji wa wasifu' : 'Profile completeness')}
-        </Text>
+        </Caption>
       </View>
 
       {/* ── Verification shortcut (if not fully verified) ───────────────────── */}
@@ -126,14 +126,14 @@ export default function Profile() {
             <Ionicons name={vb.icon} size={20} color={vb.text} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.verifyTitle}>
+            <Body style={styles.verifyTitle}>
               {sw ? 'Uthibitisho wa shamba' : 'Farm verification'}
-            </Text>
-            <Text style={styles.verifySub}>
+            </Body>
+            <Caption style={styles.verifySub}>
               {verState === 'needs_review'
                 ? (sw ? 'Kuna tatizo linalohitaji ufafanuzi' : 'A discrepancy needs your attention')
                 : (sw ? 'Thibitisha maelezo ya shamba lako' : 'Confirm your farm details')}
-            </Text>
+            </Caption>
           </View>
           <Ionicons name="chevron-forward" size={16} color={colors.muted} />
         </Pressable>
@@ -147,12 +147,12 @@ export default function Profile() {
       {/* ── Enterprise tags ─────────────────────────────────────────────────── */}
       {farmEnterprises.length > 0 ? (
         <View style={styles.enterpriseSection}>
-          <Text style={styles.sectionKicker}>{sw ? 'Biashara zangu' : 'My enterprises'}</Text>
+          <Eyebrow style={styles.sectionKicker}>{sw ? 'Biashara zangu' : 'My enterprises'}</Eyebrow>
           <View style={styles.enterpriseTags}>
             {farmEnterprises.map((e) => (
               <View key={e.id} style={styles.enterpriseTag}>
                 <Ionicons name="leaf-outline" size={12} color={colors.earthMid} />
-                <Text style={styles.enterpriseTagText}>{e.name}</Text>
+                <Body style={styles.enterpriseTagText}>{e.name}</Body>
               </View>
             ))}
           </View>
@@ -213,9 +213,9 @@ export default function Profile() {
         style={({ pressed }) => [styles.logout, pressed && { opacity: 0.82 }]}
       >
         <Ionicons name="log-out-outline" size={16} color={colors.danger} />
-        <Text style={styles.logoutText}>
+        <Body style={styles.logoutText}>
           {signingOut ? (sw ? 'Inatoka...' : 'Signing out...') : (sw ? 'Ondoka' : 'Sign out')}
-        </Text>
+        </Body>
       </Pressable>
     </AppShell>
   );

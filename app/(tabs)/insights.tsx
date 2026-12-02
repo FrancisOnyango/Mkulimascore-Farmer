@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
@@ -80,12 +80,12 @@ export default function Insights() {
   return (
     <AppShell ask={{ screen: 'insights' }}>
       <View style={styles.hero}>
-        <Text style={styles.heroKicker}>Intelligence layer</Text>
+        <Caption style={styles.heroKicker}>Intelligence layer</Caption>
         <H1 style={styles.heroTitle}>Insights</H1>
         <Caption style={styles.heroCopy}>Soil, crops, livestock, water, weather, markets — from your farm, not a generic dashboard.</Caption>
       </View>
       <View style={{ marginTop: spacing.lg }}>
-        <AskBar hint="Soil acidity, crop condition or market prices" onPress={() => router.push({ pathname: '/ask', params: { screen: 'insights' } })} />
+        <AskBar hint="Why are my maize leaves turning yellow?" onPress={() => router.push({ pathname: '/ask', params: { screen: 'insights' } })} />
       </View>
 
       {insights.length > 0 ? (
@@ -105,7 +105,7 @@ export default function Insights() {
               onPress={() => setSelectedFarmId(farm.id)}
               style={[styles.farmChip, farm.id === selectedFarm?.id && styles.farmChipActive]}
             >
-              <Text style={[styles.farmChipText, farm.id === selectedFarm?.id && styles.farmChipTextActive]}>{farm.name}</Text>
+              <Caption style={[styles.farmChipText, farm.id === selectedFarm?.id && styles.farmChipTextActive]}>{farm.name}</Caption>
             </Pressable>
           ))}
         </View>
@@ -123,7 +123,7 @@ export default function Insights() {
             </View>
             {section.badge ? (
               <View style={[styles.badge, section.badgeTone === 'good' && styles.badgeGood, section.badgeTone === 'watch' && styles.badgeWatch, section.badgeTone === 'concern' && styles.badgeConcern]}>
-                <Text style={[styles.badgeText, section.badgeTone === 'good' && styles.badgeTextGood, section.badgeTone === 'watch' && styles.badgeTextWatch, section.badgeTone === 'concern' && styles.badgeTextConcern]}>{section.badge}</Text>
+                <Caption style={[styles.badgeText, section.badgeTone === 'good' && styles.badgeTextGood, section.badgeTone === 'watch' && styles.badgeTextWatch, section.badgeTone === 'concern' && styles.badgeTextConcern]}>{section.badge}</Caption>
               </View>
             ) : null}
             <Ionicons name="chevron-forward" size={16} color={colors.muted} />
