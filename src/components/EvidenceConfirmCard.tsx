@@ -15,14 +15,27 @@ type Props = {
 
 type EvidenceRow = { label: string; value: string };
 
+function formatEvidenceDate(iso: string): string {
+  try {
+    return new Date(iso).toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' });
+  } catch {
+    return iso;
+  }
+}
+
 function evidenceRows(e: ExtractedEvidence, sw: boolean): EvidenceRow[] {
   const rows: EvidenceRow[] = [];
   if (e.crop) rows.push({ label: sw ? 'Zao' : 'Crop', value: e.crop });
+  if (e.variety) rows.push({ label: sw ? 'Aina' : 'Variety', value: e.variety });
   if (e.symptom) rows.push({ label: sw ? 'Dalili' : 'Symptom', value: e.symptom });
   if (e.pest) rows.push({ label: sw ? 'Wadudu' : 'Pest', value: e.pest });
   if (e.disease) rows.push({ label: sw ? 'Ugonjwa' : 'Disease', value: e.disease });
   if (e.quantity && e.unit) rows.push({ label: sw ? 'Kiasi' : 'Quantity', value: `${e.quantity} ${e.unit}` });
   else if (e.quantity) rows.push({ label: sw ? 'Kiasi' : 'Quantity', value: e.quantity });
+  if (e.amount && e.amountCurrency) rows.push({ label: sw ? 'Kiasi (pesa)' : 'Amount', value: `${e.amountCurrency} ${Number(e.amount).toLocaleString()}` });
+  else if (e.amount) rows.push({ label: sw ? 'Kiasi (pesa)' : 'Amount', value: e.amount });
+  if (e.vendor) rows.push({ label: sw ? 'Mnunuzi' : 'Buyer/Vendor', value: e.vendor });
+  if (e.date) rows.push({ label: sw ? 'Tarehe' : 'Date', value: formatEvidenceDate(e.date) });
   if (e.season) rows.push({ label: sw ? 'Msimu' : 'Season', value: e.season });
   if (e.location) rows.push({ label: sw ? 'Mahali' : 'Location', value: e.location });
   return rows;
@@ -34,6 +47,9 @@ function categoryIcon(cat: ExtractedEvidence['category']): React.ComponentProps<
     case 'production': return 'bar-chart-outline';
     case 'cost': return 'receipt-outline';
     case 'activity': return 'calendar-outline';
+    case 'sale': return 'cash-outline';
+    case 'planting': return 'leaf-outline';
+    case 'harvest': return 'basket-outline';
     default: return 'document-text-outline';
   }
 }
@@ -44,6 +60,9 @@ function categoryLabel(cat: ExtractedEvidence['category'], sw: boolean): string 
     case 'production': return sw ? 'Uzalishaji' : 'Production';
     case 'cost': return sw ? 'Gharama' : 'Cost';
     case 'activity': return sw ? 'Shughuli' : 'Activity';
+    case 'sale': return sw ? 'Mauzo' : 'Sale';
+    case 'planting': return sw ? 'Kupanda' : 'Planting';
+    case 'harvest': return sw ? 'Mavuno' : 'Harvest';
     default: return sw ? 'Uchunguzi' : 'Observation';
   }
 }

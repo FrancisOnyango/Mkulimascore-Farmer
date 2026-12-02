@@ -348,7 +348,7 @@ export interface AskActionCard {
 }
 
 export interface ExtractedEvidence {
-  category: 'pest_disease' | 'production' | 'cost' | 'activity' | 'observation';
+  category: 'pest_disease' | 'production' | 'cost' | 'activity' | 'observation' | 'sale' | 'planting' | 'harvest';
   crop?: string;
   symptom?: string;
   pest?: string;
@@ -357,6 +357,11 @@ export interface ExtractedEvidence {
   unit?: string;
   location?: string;
   season?: string;
+  amount?: string;
+  amountCurrency?: string;
+  date?: string;
+  vendor?: string;
+  variety?: string;
   suggestedTitle: string;
   suggestedDescription: string;
   confidence: 'high' | 'medium' | 'low';

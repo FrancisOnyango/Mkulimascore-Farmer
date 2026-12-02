@@ -27,8 +27,10 @@ import { ASK_UI, localizeAskList } from '@/lib/i18n/askLanguage';
 import { getAskMkulimaIntegrationStatus, type AskMkulimaIntegrationStatus } from '@/lib/ai/AskMkulimaIntegration';
 import { useMobileLayout } from '@/hooks/useMobileLayout';
 import { EvidenceConfirmCard } from '@/components/EvidenceConfirmCard';
+import { FarmerAppService } from '@/application/FarmerAppService';
+import { extractFromFarmerMessage } from '@/lib/ai/extractionEngine';
 import type { AskScreen } from '@/domain/ask';
-import type { AskActionCard, AskMkulimaMessage } from '@/domain/types';
+import type { AskActionCard, AskMkulimaMessage, ExtractedEvidence } from '@/domain/types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const CONFIRMABLE_ACTIONS = new Set([
@@ -119,6 +121,7 @@ export default function AskMkulima() {
   const [pendingPhoto, setPendingPhoto] = useState<{ uri: string; dataUrl: string; contentType: string } | null>(null);
   const [integration, setIntegration] = useState<AskMkulimaIntegrationStatus | null>(null);
   const [dismissedEvidence, setDismissedEvidence] = useState<Set<string>>(new Set());
+  const [clientEvidence, setClientEvidence] = useState<ExtractedEvidence | null>(null);
   const listRef = useRef<FlatList<AskMkulimaMessage>>(null);
   const showVoice = Platform.OS === 'web';
 
@@ -141,6 +144,8 @@ export default function AskMkulima() {
     setError(null);
     setQuestion('');
     setPendingPhoto(null);
+    setClientEvidence(null);
+    const preExtracted = trimmed ? extractFromFarmerMessage(trimmed) : null;
     try {
       let attachmentId: string | undefined;
       if (photo) {
@@ -161,6 +166,7 @@ export default function AskMkulima() {
         attachmentId
       });
       setFailedQuestion('');
+      if (preExtracted) setClientEvidence(preExtracted);
     } catch (sendError) {
       setQuestion(trimmed);
       setFailedQuestion(trimmed);
@@ -238,17 +244,69 @@ export default function AskMkulima() {
     });
   }
 
-  async function saveEvidence(messageId: string, evidence: NonNullable<AskMkulimaMessage['metadata']>['extractedEvidence']) {
+  async function saveEvidence(messageId: string, evidence: ExtractedEvidence | null | undefined) {
     if (!evidence) return;
+    const eid = currentEnterprise?.id;
+    const fid = currentFarm?.id;
+    const occurredAt = evidence.date ?? new Date().toISOString();
     try {
-      await confirmAskAction(
-        { type: 'save_evidence', label: evidence.suggestedTitle },
-        { farmId: params.farmId, question: evidence.suggestedDescription ?? evidence.suggestedTitle }
-      );
+      if (evidence.category === 'sale' && eid && evidence.amount) {
+        await FarmerAppService.submitSale({
+          enterpriseId: eid,
+          amount: parseFloat(evidence.amount.replace(/,/g, '')),
+          currency: 'KES',
+          quantity: evidence.quantity ? parseFloat(evidence.quantity) : undefined,
+          unit: evidence.unit ?? undefined,
+          buyer: evidence.vendor ?? undefined,
+          occurredAt,
+          note: evidence.suggestedDescription,
+        });
+      } else if (evidence.category === 'planting' && eid && fid) {
+        await FarmerAppService.submitPlanting({
+          enterpriseId: eid,
+          farmId: fid,
+          variety: evidence.variety ?? undefined,
+          occurredAt,
+          note: evidence.suggestedDescription,
+        });
+      } else if ((evidence.category === 'harvest' || evidence.category === 'production') && eid) {
+        await FarmerAppService.submitProduction({
+          enterpriseId: eid,
+          metric: evidence.category === 'harvest' ? 'Harvest' : 'Production',
+          quantity: evidence.quantity ? parseFloat(evidence.quantity) : 0,
+          unit: evidence.unit ?? 'units',
+          occurredAt,
+          note: evidence.suggestedDescription,
+        });
+      } else if (evidence.category === 'cost' && eid && evidence.amount) {
+        await FarmerAppService.submitCost({
+          enterpriseId: eid,
+          category: 'Input',
+          amount: parseFloat(evidence.amount.replace(/,/g, '')),
+          currency: 'KES',
+          occurredAt,
+          note: evidence.suggestedDescription,
+        });
+      } else if (evidence.category === 'observation' || evidence.category === 'pest_disease') {
+        await FarmerAppService.submitObservation({
+          farmId: fid ?? '',
+          enterpriseId: eid ?? null,
+          kind: 'crop_problem',
+          symptoms: [evidence.symptom ?? evidence.pest ?? evidence.disease ?? 'Other'].filter(Boolean) as string[],
+          occurredAt,
+          note: evidence.suggestedTitle,
+        });
+      } else {
+        await confirmAskAction(
+          { type: 'save_evidence', label: evidence.suggestedTitle },
+          { farmId: params.farmId, question: evidence.suggestedDescription ?? evidence.suggestedTitle }
+        );
+      }
     } catch {
-      // Ignore — confirmAskAction handles its own errors
+      // Ignore — UI stays dismissed regardless
     }
     setDismissedEvidence((prev) => new Set([...prev, messageId]));
+    setClientEvidence(null);
   }
 
   const lastAssistantId = [...askMessages].reverse().find((item) => item.role === 'assistant')?.id;
@@ -341,26 +399,36 @@ export default function AskMkulima() {
               ) : null}
             </View>
           }
-          renderItem={({ item }) => (
-            <MessageBubble
-              message={item}
-              last={item.id === lastAssistantId}
-              sending={sending}
-              opened={openedSource === item.id}
-              speaking={speakingId === item.id}
-              evidenceDismissed={dismissedEvidence.has(item.id)}
-              language={settings.language}
-              ui={ui}
-              onToggleSource={() => setOpenedSource((current) => (current === item.id ? null : item.id))}
-              onFollowUp={(followUp) => void send(followUp)}
-              onSpeak={() => toggleSpeech(item)}
-              onConfirmAction={(card) => void confirmAskAction(card, { farmId: params.farmId, question: item.text })}
-              onConfirmDraft={item.metadata?.draft ? () => void confirmAskDraft(item.metadata!.draft!) : undefined}
-              onDismissDraft={item.metadata?.draft ? () => void dismissAskDraft() : undefined}
-              onSaveEvidence={item.metadata?.extractedEvidence ? () => saveEvidence(item.id, item.metadata!.extractedEvidence) : undefined}
-              onDismissEvidence={item.metadata?.extractedEvidence ? () => setDismissedEvidence((prev) => new Set([...prev, item.id])) : undefined}
-            />
-          )}
+          renderItem={({ item }) => {
+            const isLast = item.id === lastAssistantId;
+            const msgEvidence = item.metadata?.extractedEvidence;
+            const fallbackEvidence = isLast && !msgEvidence ? clientEvidence : null;
+            const ev = msgEvidence ?? fallbackEvidence;
+            return (
+              <MessageBubble
+                message={item}
+                last={isLast}
+                sending={sending}
+                opened={openedSource === item.id}
+                speaking={speakingId === item.id}
+                evidenceDismissed={dismissedEvidence.has(item.id)}
+                language={settings.language}
+                ui={ui}
+                extraEvidence={fallbackEvidence}
+                onToggleSource={() => setOpenedSource((current) => (current === item.id ? null : item.id))}
+                onFollowUp={(followUp) => void send(followUp)}
+                onSpeak={() => toggleSpeech(item)}
+                onConfirmAction={(card) => void confirmAskAction(card, { farmId: params.farmId, question: item.text })}
+                onConfirmDraft={item.metadata?.draft ? () => void confirmAskDraft(item.metadata!.draft!) : undefined}
+                onDismissDraft={item.metadata?.draft ? () => void dismissAskDraft() : undefined}
+                onSaveEvidence={ev ? () => saveEvidence(item.id, ev) : undefined}
+                onDismissEvidence={ev ? () => {
+                  setDismissedEvidence((prev) => new Set([...prev, item.id]));
+                  if (!msgEvidence) setClientEvidence(null);
+                } : undefined}
+              />
+            );
+          }}
           ListFooterComponent={
             sending ? (
               <View style={styles.typingRow}>
@@ -446,6 +514,7 @@ function MessageBubble({
   speaking,
   evidenceDismissed,
   language,
+  extraEvidence,
   onToggleSource,
   onFollowUp,
   onSpeak,
@@ -463,6 +532,7 @@ function MessageBubble({
   speaking: boolean;
   evidenceDismissed: boolean;
   language: 'en' | 'sw';
+  extraEvidence?: ExtractedEvidence | null;
   ui: (typeof ASK_UI)[keyof typeof ASK_UI];
   onToggleSource: () => void;
   onFollowUp: (text: string) => void;
@@ -576,14 +646,17 @@ function MessageBubble({
             </Pressable>
           </View>
         ) : null}
-        {last && message.metadata?.extractedEvidence && !evidenceDismissed && !sending && onSaveEvidence && onDismissEvidence ? (
-          <EvidenceConfirmCard
-            evidence={message.metadata.extractedEvidence}
-            language={language}
-            onConfirm={onSaveEvidence}
-            onDismiss={onDismissEvidence}
-          />
-        ) : null}
+        {last && !evidenceDismissed && !sending && onSaveEvidence && onDismissEvidence ? (() => {
+          const displayEvidence = message.metadata?.extractedEvidence ?? extraEvidence ?? null;
+          return displayEvidence ? (
+            <EvidenceConfirmCard
+              evidence={displayEvidence}
+              language={language}
+              onConfirm={onSaveEvidence}
+              onDismiss={onDismissEvidence}
+            />
+          ) : null;
+        })() : null}
         {last && message.metadata?.followUps.length && !sending && !message.metadata.draft ? (
           <View style={styles.inlineFollow}>
             {message.metadata.followUps.slice(0, 2).map((followUp) => (
