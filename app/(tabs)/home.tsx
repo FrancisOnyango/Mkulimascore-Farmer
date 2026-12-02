@@ -197,7 +197,7 @@ function quickActions(sw: boolean) {
       icon: 'cash' as const,
       title: sw ? 'Kupata mkopo' : 'Get financing',
       sub: sw ? 'Mikopo, bima, pembejeo' : 'Loans, insurance, inputs',
-      route: '/financing',
+      route: '/financing-start',
       accent: colors.brandDark,
       bg: colors.accentSoft
     }
@@ -609,13 +609,22 @@ export default function Home() {
           </View>
           <View style={styles.enterpriseActions}>
             <Pressable
-              onPress={() => router.push({ pathname: '/record-harvest', params: { enterpriseId: cropEnterprise.id } })}
+              onPress={() => router.push({ pathname: '/record-planting', params: { enterpriseId: cropEnterprise.id } })}
               style={[styles.enterpriseBtn, styles.enterpriseBtnCrop]}
+              accessibilityRole="button"
+              accessibilityLabel={sw ? 'Rekodi upandaji' : 'Record planting'}
+            >
+              <Ionicons name="add-circle-outline" size={15} color="#fff" />
+              <Text style={styles.enterpriseBtnText}>{sw ? 'Upandaji' : 'Record planting'}</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => router.push({ pathname: '/record-harvest', params: { enterpriseId: cropEnterprise.id } })}
+              style={[styles.enterpriseBtn, { borderColor: colors.success }]}
               accessibilityRole="button"
               accessibilityLabel={sw ? 'Rekodi mavuno' : 'Record harvest'}
             >
-              <Ionicons name="add-circle-outline" size={15} color="#fff" />
-              <Text style={styles.enterpriseBtnText}>{sw ? 'Rekodi mavuno' : 'Record harvest'}</Text>
+              <Ionicons name="basket-outline" size={15} color={colors.success} />
+              <Text style={[styles.enterpriseBtnText, { color: colors.success }]}>{sw ? 'Mavuno' : 'Harvest'}</Text>
             </Pressable>
             <Pressable
               onPress={() => router.push({ pathname: '/ask', params: { screen: 'home' } })}
@@ -624,7 +633,7 @@ export default function Home() {
               accessibilityLabel={sw ? 'Pata ushauri' : 'Get advice'}
             >
               <Ionicons name="chatbubble-ellipses-outline" size={15} color={colors.brand} />
-              <Text style={[styles.enterpriseBtnText, { color: colors.brand }]}>{sw ? 'Pata ushauri' : 'Get advice'}</Text>
+              <Text style={[styles.enterpriseBtnText, { color: colors.brand }]}>{sw ? 'Ushauri' : 'Ask'}</Text>
             </Pressable>
           </View>
         </View>

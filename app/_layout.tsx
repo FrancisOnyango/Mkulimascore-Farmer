@@ -135,6 +135,8 @@ export default function RootLayout() {
           <Stack.Screen name="connect-institution" options={{ title: 'Connect institution' }} />
           <Stack.Screen name="activity" options={{ title: 'Activity' }} />
           <Stack.Screen name="sync" options={{ title: 'Sync' }} />
+          <Stack.Screen name="record-planting" options={{ title: 'Record planting' }} />
+          <Stack.Screen name="record-harvest" options={{ title: 'Record harvest' }} />
         </Stack>
     </>
   );
