@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Image, View } from 'react-native';
 import { Redirect } from 'expo-router';
-import { BrandMark } from '@/components/BrandMark';
 import { colors } from '@/constants/theme';
 import type { OnboardingStep } from '@/domain/types';
+
+const wordmark = require('../assets/branding/wordmark.webp');
 
 export default function Index() {
   const [target, setTarget] = useState<string | null>(null);
@@ -38,9 +39,8 @@ export default function Index() {
 
   if (!target) {
     return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.canvas, gap: 16 }}>
-        <BrandMark size={72} />
-        <Text style={{ color: colors.brandDark, fontSize: 28, fontWeight: '800' }}>Mkulima</Text>
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.canvas }}>
+        <Image source={wordmark} resizeMode="contain" style={{ width: 220, height: 60 }} accessibilityLabel="MkulimaScore" />
       </View>
     );
   }

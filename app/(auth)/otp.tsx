@@ -12,7 +12,8 @@ import { routeForStep } from '@/lib/onboarding/routes';
 import { BrandMark } from '@/components/BrandMark';
 import { colors, spacing } from '@/constants/theme';
 import { digitsOnly } from '@/lib/phone/kenya';
-import { isTrialPhone, TRIAL_OTP, trialAccessEnabled } from '@/lib/auth/trialCredentials';
+import { isTrialPhone, TRIAL_MSID, TRIAL_OTP, trialAccessEnabled } from '@/lib/auth/trialCredentials';
+import { getStoredMsid } from '@/lib/session/sessionStore';
 
 export default function Otp() {
   const params = useLocalSearchParams<{ challengeId?: string; intent?: string; phone?: string }>();
@@ -36,8 +37,16 @@ export default function Otp() {
         router.replace(routeForStep(draft.step));
         return;
       }
-      if (trial) await FarmerAppService.restoreSampleFarm();
-      else await FarmerAppService.markReturningSession();
+      if (trial) {
+        await FarmerAppService.restoreSampleFarm();
+      } else {
+        // If previous session was trial data, clear it before marking real returning session
+        const prevMsid = await getStoredMsid();
+        if (prevMsid === TRIAL_MSID) {
+          await FarmerAppService.beginSelfOnboarding(phone);
+        }
+        await FarmerAppService.markReturningSession();
+      }
       await refresh();
       router.replace('/(tabs)/home');
     } catch {

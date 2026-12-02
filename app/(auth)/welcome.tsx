@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { AuthShell } from '@/components/AuthShell';
 import { Body, Caption } from '@/components/Typography';
@@ -8,7 +8,6 @@ import { FarmerAppService } from '@/application/FarmerAppService';
 import { useAppData } from '@/context/AppDataContext';
 import { createAuthService } from '@/lib/auth/AuthService';
 import { strings } from '@/constants/strings';
-import { BrandMark } from '@/components/BrandMark';
 import { colors, radius, spacing } from '@/constants/theme';
 import {
   TRIAL_CHALLENGE_ID,
@@ -17,6 +16,8 @@ import {
   TRIAL_PHONE_DISPLAY,
   trialAccessEnabled
 } from '@/lib/auth/trialCredentials';
+
+const wordmark = require('../../assets/branding/wordmark.webp');
 
 export default function Welcome() {
   const { refresh } = useAppData();
@@ -47,12 +48,17 @@ export default function Welcome() {
 
   return (
     <AuthShell>
+      {/* Brand identity */}
       <View style={styles.identity}>
-        <BrandMark size={72} />
-        <Text style={styles.kenya}>{strings.welcome.kenya}</Text>
-        <Text style={styles.brand}>{strings.welcome.brand}</Text>
+        <Image source={wordmark} resizeMode="contain" style={styles.wordmark} accessibilityLabel="MkulimaScore" />
+        <View style={styles.taglineRow}>
+          <View style={styles.taglineDot} />
+          <Text style={styles.tagline}>Agricultural intelligence · Kenya</Text>
+          <View style={styles.taglineDot} />
+        </View>
       </View>
 
+      {/* Value proposition */}
       <Text style={styles.headline}>{strings.welcome.line1}</Text>
       <Text style={styles.headline}>{strings.welcome.line2}</Text>
       <Text style={styles.headline}>{strings.welcome.line3}</Text>
@@ -64,11 +70,13 @@ export default function Welcome() {
         <Benefit label={strings.welcome.noLoan} />
       </View>
 
+      {/* Primary actions */}
       <View style={styles.actions}>
         <PrimaryButton label={strings.welcome.start} onPress={() => void start('new')} />
         <PrimaryButton label={strings.welcome.signIn} variant="secondary" onPress={() => void start('returning')} />
       </View>
 
+      {/* Trial access (staging/demo only) */}
       {showTrial ? (
         <View style={styles.trial}>
           <Caption style={styles.trialEyebrow}>{strings.welcome.trialTitle}</Caption>
@@ -109,9 +117,11 @@ function Benefit({ label }: { label: string }) {
 }
 
 const styles = StyleSheet.create({
-  identity: { alignItems: 'center', marginBottom: spacing.xxl, marginTop: spacing.lg },
-  kenya: { color: colors.brand, fontSize: 12, fontWeight: '800', letterSpacing: 1.4, textTransform: 'uppercase', marginTop: spacing.md },
-  brand: { color: colors.ink, fontSize: 32, lineHeight: 38, fontWeight: '800', marginTop: 4 },
+  identity: { alignItems: 'center', marginBottom: spacing.xxl, marginTop: spacing.xl },
+  wordmark: { width: 260, height: 72 },
+  taglineRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.sm },
+  taglineDot: { width: 4, height: 4, borderRadius: 2, backgroundColor: colors.brand },
+  tagline: { color: colors.brand, fontSize: 12, fontWeight: '700', letterSpacing: 0.5 },
   headline: { fontSize: 28, lineHeight: 34, fontWeight: '800', color: colors.ink },
   support: { marginTop: spacing.md, color: colors.muted, maxWidth: 360 },
   benefits: { marginTop: spacing.xl, gap: spacing.sm },

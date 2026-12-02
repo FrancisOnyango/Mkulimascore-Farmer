@@ -1,8 +1,7 @@
 import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
-import { colors } from '@/constants/theme';
 
-const logo = require('../../assets/icon.png');
+const iconMark = require('../../assets/branding/icon-mark.webp');
 
 export function BrandMark({ size = 48, light = false }: { size?: number; light?: boolean }) {
   return (
@@ -11,10 +10,11 @@ export function BrandMark({ size = 48, light = false }: { size?: number; light?:
       accessibilityLabel="MkulimaScore"
       style={[
         styles.wrap,
-        { width: size, height: size, borderRadius: size / 2, backgroundColor: light ? 'rgba(255,255,255,0.10)' : colors.accentSoft }
+        { width: size, height: size },
+        light && styles.wrapLight
       ]}
     >
-      <Image source={logo} resizeMode="contain" style={{ width: size, height: size }} />
+      <Image source={iconMark} resizeMode="contain" style={{ width: size * 0.9, height: size * 0.9 }} />
     </View>
   );
 }
@@ -24,7 +24,10 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.66)'
+    backgroundColor: 'transparent',
+  },
+  wrapLight: {
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderRadius: 999,
   }
 });
