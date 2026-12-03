@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import * as Speech from 'expo-speech';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { getSectorMeta } from '@/lib/sectors';
 import { AppShell } from '@/components/AppShell';
 import { Body, Caption, Eyebrow, H1, H2, H3 } from '@/components/Typography';
 import { EmptyState } from '@/components/EmptyState';
@@ -659,83 +660,89 @@ export default function Home() {
       ) : null}
 
       {/* ── Dairy enterprise card ────────────────────────────────────────────── */}
-      {dairyEnterprise ? (
-        <View style={styles.enterpriseCard}>
-          <View style={styles.enterpriseCardTop}>
-            <View style={styles.enterpriseIconWrap}>
-              <Ionicons name="water" size={18} color={colors.info} />
+      {dairyEnterprise ? (() => {
+        const meta = getSectorMeta(dairyEnterprise.sector);
+        return (
+          <View style={styles.enterpriseCard}>
+            <View style={styles.enterpriseHero}>
+              <Image source={{ uri: meta.imageUri }} style={styles.enterpriseHeroImg} resizeMode="cover" />
+              <View style={styles.enterpriseHeroOverlay} />
+              <View style={[styles.enterpriseSectorBadge, { borderColor: `${meta.color}44`, backgroundColor: `${meta.color}22` }]}>
+                <Ionicons name={meta.icon as keyof typeof Ionicons.glyphMap} size={11} color={meta.color} />
+                <Caption style={[styles.enterpriseSectorText, { color: meta.color }]}>{dairyEnterprise.sector}</Caption>
+              </View>
+              <Body style={styles.enterpriseHeroTitle}>{dairyEnterprise.name}</Body>
             </View>
-            <View style={{ flex: 1 }}>
-              <Body style={styles.enterpriseTitle}>{dairyEnterprise.name}</Body>
-              <Caption style={styles.enterpriseSub} numberOfLines={1}>{dairyEnterprise.summary}</Caption>
+            <View style={styles.enterpriseActions}>
+              <Pressable
+                onPress={() => router.push({ pathname: '/record-milk', params: { enterpriseId: dairyEnterprise.id } })}
+                style={[styles.enterpriseBtn, styles.enterpriseBtnPrimary]}
+                accessibilityRole="button"
+                accessibilityLabel={sw ? 'Rekodi maziwa' : 'Record milk'}
+              >
+                <Ionicons name="add-circle-outline" size={15} color="#0D1007" />
+                <Caption style={styles.enterpriseBtnText}>{sw ? 'Rekodi maziwa' : 'Record milk'}</Caption>
+              </Pressable>
+              <Pressable
+                onPress={() => router.push({ pathname: '/ask', params: { screen: 'home' } })}
+                style={styles.enterpriseBtn}
+                accessibilityRole="button"
+                accessibilityLabel={sw ? 'Pata ushauri' : 'Get advice'}
+              >
+                <Ionicons name="chatbubble-ellipses-outline" size={15} color={colors.brand} />
+                <Caption style={[styles.enterpriseBtnText, { color: colors.brand }]}>{sw ? 'Pata ushauri' : 'Get advice'}</Caption>
+              </Pressable>
             </View>
           </View>
-          <View style={styles.enterpriseActions}>
-            <Pressable
-              onPress={() => router.push({ pathname: '/record-milk', params: { enterpriseId: dairyEnterprise.id } })}
-              style={[styles.enterpriseBtn, styles.enterpriseBtnPrimary]}
-              accessibilityRole="button"
-              accessibilityLabel={sw ? 'Rekodi maziwa' : 'Record milk'}
-            >
-              <Ionicons name="add-circle-outline" size={15} color="#fff" />
-              <Caption style={styles.enterpriseBtnText}>{sw ? 'Rekodi maziwa' : 'Record milk'}</Caption>
-            </Pressable>
-            <Pressable
-              onPress={() => router.push({ pathname: '/ask', params: { screen: 'home' } })}
-              style={styles.enterpriseBtn}
-              accessibilityRole="button"
-              accessibilityLabel={sw ? 'Pata ushauri' : 'Get advice'}
-            >
-              <Ionicons name="chatbubble-ellipses-outline" size={15} color={colors.brand} />
-              <Caption style={[styles.enterpriseBtnText, { color: colors.brand }]}>{sw ? 'Pata ushauri' : 'Get advice'}</Caption>
-            </Pressable>
-          </View>
-        </View>
-      ) : null}
+        );
+      })() : null}
 
       {/* ── Crop enterprise card ─────────────────────────────────────────────── */}
-      {cropEnterprise ? (
-        <View style={[styles.enterpriseCard, styles.enterpriseCardCrop]}>
-          <View style={styles.enterpriseCardTop}>
-            <View style={[styles.enterpriseIconWrap, { backgroundColor: '#E8F5E2' }]}>
-              <Ionicons name="leaf" size={18} color={colors.success} />
+      {cropEnterprise ? (() => {
+        const meta = getSectorMeta(cropEnterprise.sector);
+        return (
+          <View style={[styles.enterpriseCard, styles.enterpriseCardCrop]}>
+            <View style={styles.enterpriseHero}>
+              <Image source={{ uri: meta.imageUri }} style={styles.enterpriseHeroImg} resizeMode="cover" />
+              <View style={styles.enterpriseHeroOverlay} />
+              <View style={[styles.enterpriseSectorBadge, { borderColor: `${meta.color}44`, backgroundColor: `${meta.color}22` }]}>
+                <Ionicons name={meta.icon as keyof typeof Ionicons.glyphMap} size={11} color={meta.color} />
+                <Caption style={[styles.enterpriseSectorText, { color: meta.color }]}>{cropEnterprise.sector}</Caption>
+              </View>
+              <Body style={styles.enterpriseHeroTitle}>{cropEnterprise.name}</Body>
             </View>
-            <View style={{ flex: 1 }}>
-              <Body style={styles.enterpriseTitle}>{cropEnterprise.name}</Body>
-              <Caption style={styles.enterpriseSub} numberOfLines={1}>{cropEnterprise.summary}</Caption>
+            <View style={styles.enterpriseActions}>
+              <Pressable
+                onPress={() => router.push({ pathname: '/record-planting', params: { enterpriseId: cropEnterprise.id } })}
+                style={[styles.enterpriseBtn, styles.enterpriseBtnCrop]}
+                accessibilityRole="button"
+                accessibilityLabel={sw ? 'Rekodi upandaji' : 'Record planting'}
+              >
+                <Ionicons name="add-circle-outline" size={15} color="#0D1007" />
+                <Caption style={styles.enterpriseBtnText}>{sw ? 'Upandaji' : 'Record planting'}</Caption>
+              </Pressable>
+              <Pressable
+                onPress={() => router.push({ pathname: '/record-harvest', params: { enterpriseId: cropEnterprise.id } })}
+                style={[styles.enterpriseBtn, { borderColor: colors.success }]}
+                accessibilityRole="button"
+                accessibilityLabel={sw ? 'Rekodi mavuno' : 'Record harvest'}
+              >
+                <Ionicons name="basket-outline" size={15} color={colors.success} />
+                <Caption style={[styles.enterpriseBtnText, { color: colors.success }]}>{sw ? 'Mavuno' : 'Harvest'}</Caption>
+              </Pressable>
+              <Pressable
+                onPress={() => router.push({ pathname: '/ask', params: { screen: 'home' } })}
+                style={styles.enterpriseBtn}
+                accessibilityRole="button"
+                accessibilityLabel={sw ? 'Pata ushauri' : 'Get advice'}
+              >
+                <Ionicons name="chatbubble-ellipses-outline" size={15} color={colors.brand} />
+                <Caption style={[styles.enterpriseBtnText, { color: colors.brand }]}>{sw ? 'Ushauri' : 'Ask'}</Caption>
+              </Pressable>
             </View>
           </View>
-          <View style={styles.enterpriseActions}>
-            <Pressable
-              onPress={() => router.push({ pathname: '/record-planting', params: { enterpriseId: cropEnterprise.id } })}
-              style={[styles.enterpriseBtn, styles.enterpriseBtnCrop]}
-              accessibilityRole="button"
-              accessibilityLabel={sw ? 'Rekodi upandaji' : 'Record planting'}
-            >
-              <Ionicons name="add-circle-outline" size={15} color="#fff" />
-              <Caption style={styles.enterpriseBtnText}>{sw ? 'Upandaji' : 'Record planting'}</Caption>
-            </Pressable>
-            <Pressable
-              onPress={() => router.push({ pathname: '/record-harvest', params: { enterpriseId: cropEnterprise.id } })}
-              style={[styles.enterpriseBtn, { borderColor: colors.success }]}
-              accessibilityRole="button"
-              accessibilityLabel={sw ? 'Rekodi mavuno' : 'Record harvest'}
-            >
-              <Ionicons name="basket-outline" size={15} color={colors.success} />
-              <Caption style={[styles.enterpriseBtnText, { color: colors.success }]}>{sw ? 'Mavuno' : 'Harvest'}</Caption>
-            </Pressable>
-            <Pressable
-              onPress={() => router.push({ pathname: '/ask', params: { screen: 'home' } })}
-              style={styles.enterpriseBtn}
-              accessibilityRole="button"
-              accessibilityLabel={sw ? 'Pata ushauri' : 'Get advice'}
-            >
-              <Ionicons name="chatbubble-ellipses-outline" size={15} color={colors.brand} />
-              <Caption style={[styles.enterpriseBtnText, { color: colors.brand }]}>{sw ? 'Ushauri' : 'Ask'}</Caption>
-            </Pressable>
-          </View>
-        </View>
-      ) : null}
+        );
+      })() : null}
 
       {/* ── Quick actions ────────────────────────────────────────────────────── */}
       <Eyebrow style={styles.actionsKicker}>{sw ? 'Tunaweza kukusaidia?' : 'What can we help you with?'}</Eyebrow>
@@ -1095,42 +1102,62 @@ const styles = StyleSheet.create({
   },
   onboardBtnText: { color: colors.brandDark, fontSize: 15, fontWeight: '800' },
 
-  // Dairy enterprise card
+  // Enterprise hero cards
   enterpriseCard: {
-    backgroundColor: 'rgba(91,196,232,0.09)',
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     borderWidth: 1,
-    borderColor: 'rgba(91,196,232,0.20)',
-    padding: spacing.md,
+    borderColor: 'rgba(255,255,255,0.12)',
     marginBottom: spacing.lg,
+    overflow: 'hidden',
+    backgroundColor: 'rgba(255,255,255,0.07)',
+    ...shadow.card,
   },
-  enterpriseCardTop: {
+  enterpriseCardCrop: {
+    // same as above, sector color handled by hero image
+  },
+  enterpriseHero: {
+    height: 140,
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  enterpriseHeroImg: {
+    ...StyleSheet.absoluteFill,
+  },
+  enterpriseHeroOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(8,12,4,0.58)',
+  },
+  enterpriseSectorBadge: {
+    position: 'absolute',
+    top: spacing.md,
+    left: spacing.md,
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.sm,
-    marginBottom: spacing.md,
-  },
-  enterpriseIconWrap: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: 'rgba(91,196,232,0.14)',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 5,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
   },
-  enterpriseTitle: {
+  enterpriseSectorText: {
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.3,
+  },
+  enterpriseHeroTitle: {
+    position: 'absolute',
+    bottom: spacing.md,
+    left: spacing.md,
+    right: spacing.md,
+    color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: '700',
-    color: colors.ink,
-  },
-  enterpriseSub: {
-    fontSize: 12,
-    color: colors.muted,
-    marginTop: 1,
+    fontWeight: '800',
+    letterSpacing: -0.2,
   },
   enterpriseActions: {
     flexDirection: 'row',
     gap: spacing.sm,
+    padding: spacing.md,
   },
   enterpriseBtn: {
     flexDirection: 'row',
@@ -1146,13 +1173,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.brand,
     borderColor: colors.brand,
   },
-  enterpriseCardCrop: {
-    backgroundColor: 'rgba(163,217,74,0.09)',
-    borderColor: 'rgba(163,217,74,0.20)',
-  },
   enterpriseBtnCrop: {
-    backgroundColor: colors.success,
-    borderColor: colors.success,
+    backgroundColor: colors.brand,
+    borderColor: colors.brand,
   },
   enterpriseBtnText: {
     fontSize: 13,

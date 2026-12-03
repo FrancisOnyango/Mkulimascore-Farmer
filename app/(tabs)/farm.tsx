@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import type { VerificationState } from '@/domain/types';
@@ -27,6 +27,7 @@ import { EoReadinessCard } from '@/components/EoReadinessCard';
 import { PassportCard } from '@/components/PassportCard';
 import { ContextualQuestionCard } from '@/components/ContextualQuestionCard';
 import { colors, radius, shadow, spacing } from '@/constants/theme';
+import { getSectorMeta } from '@/lib/sectors';
 
 const EXPOSURE_OPTIONS = [
   { key: 'nearWaterway' as const, label: 'Near a river, stream or drain' },
@@ -321,21 +322,44 @@ export default function Farms() {
 
       <SectionHeader title="Enterprises" />
       <View style={{ gap: spacing.md }}>
-        {(farmEnterprises.length ? farmEnterprises : enterprises).length ? (farmEnterprises.length ? farmEnterprises : enterprises).map((enterprise) => (
-          <Card key={enterprise.id} onPress={() => router.push(`/enterprise/${enterprise.id}`)}>
-            <View style={styles.row}>
-              <View style={{ flex: 1 }}>
-                <Caption>{enterprise.sector}</Caption>
-                <H3>{enterprise.name}</H3>
-                <Body style={{ marginTop: spacing.sm }}>{enterprise.summary}</Body>
+        {(farmEnterprises.length ? farmEnterprises : enterprises).length ? (farmEnterprises.length ? farmEnterprises : enterprises).map((enterprise) => {
+          const meta = getSectorMeta(enterprise.sector);
+          return (
+            <Pressable
+              key={enterprise.id}
+              onPress={() => router.push(`/enterprise/${enterprise.id}`)}
+              style={eStyles.card}
+              accessibilityRole="button"
+              accessibilityLabel={enterprise.name}
+            >
+              {/* Hero photo */}
+              <View style={eStyles.heroWrap}>
+                <Image source={{ uri: meta.imageUri }} style={eStyles.heroImg} resizeMode="cover" />
+                <View style={eStyles.heroOverlay} />
+                <View style={[eStyles.sectorBadge, { backgroundColor: `${meta.color}22`, borderColor: `${meta.color}44` }]}>
+                  <Ionicons name={meta.icon as keyof typeof Ionicons.glyphMap} size={11} color={meta.color} />
+                  <Caption style={[eStyles.sectorBadgeText, { color: meta.color }]}>{enterprise.sector}</Caption>
+                </View>
+                {enterprise.primary ? (
+                  <View style={eStyles.primaryBadge}>
+                    <Caption style={eStyles.primaryBadgeText}>Primary</Caption>
+                  </View>
+                ) : null}
               </View>
-              {enterprise.primary ? <StatusPill label="Primary" tone="good" /> : null}
-            </View>
-            <View style={styles.rule} />
-            <Caption>{enterprise.productionMetric}</Caption>
-            <Body style={styles.value}>{enterprise.productionValue}</Body>
-          </Card>
-        )) : <EmptyState title="Nothing growing yet" body="Add dairy, maize, tea, poultry or any other farm work." action="Add" onAction={() => router.push({ pathname: '/add', params: { context: 'enterprise', farmId: primaryFarm?.id } })} />}
+              {/* Body */}
+              <View style={eStyles.body}>
+                <H3 style={eStyles.name}>{enterprise.name}</H3>
+                {enterprise.summary ? <Body style={eStyles.summary} numberOfLines={2}>{enterprise.summary}</Body> : null}
+                {enterprise.productionValue ? (
+                  <View style={eStyles.metricRow}>
+                    <Caption style={eStyles.metricLabel}>{enterprise.productionMetric}</Caption>
+                    <Body style={eStyles.metricValue}>{enterprise.productionValue}</Body>
+                  </View>
+                ) : null}
+              </View>
+            </Pressable>
+          );
+        }) : <EmptyState title="Nothing growing yet" body="Add dairy, maize, tea, poultry or any other farm work." action="Add" onAction={() => router.push({ pathname: '/add', params: { context: 'enterprise', farmId: primaryFarm?.id } })} />}
       </View>
     </AppShell>
   );
@@ -500,6 +524,51 @@ const styles = StyleSheet.create({
   metricBox: { flex: 1, backgroundColor: colors.surfaceAlt, borderRadius: radius.sm, padding: spacing.md, borderWidth: 1, borderColor: 'rgba(46,53,97,0.08)' },
   value: { fontWeight: '800', marginTop: 3 },
   rule: { height: 1, backgroundColor: colors.line, marginVertical: spacing.lg }
+});
+
+const eStyles = StyleSheet.create({
+  card: {
+    backgroundColor: 'rgba(255,255,255,0.07)',
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+    overflow: 'hidden',
+    ...shadow.card,
+  },
+  heroWrap: { height: 130, position: 'relative', overflow: 'hidden' },
+  heroImg: { ...StyleSheet.absoluteFill },
+  heroOverlay: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(8,12,4,0.55)' },
+  sectorBadge: {
+    position: 'absolute',
+    top: spacing.md,
+    left: spacing.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  sectorBadgeText: { fontSize: 11, fontWeight: '800', letterSpacing: 0.3 },
+  primaryBadge: {
+    position: 'absolute',
+    top: spacing.md,
+    right: spacing.md,
+    backgroundColor: 'rgba(163,217,74,0.25)',
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: 'rgba(163,217,74,0.40)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  primaryBadgeText: { color: '#A3D94A', fontSize: 11, fontWeight: '800' },
+  body: { padding: spacing.md, gap: spacing.xs },
+  name: { color: '#FFFFFF', fontSize: 15, fontWeight: '800' },
+  summary: { color: 'rgba(255,255,255,0.55)', fontSize: 13, lineHeight: 19 },
+  metricRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.xs },
+  metricLabel: { color: 'rgba(255,255,255,0.40)', fontSize: 11, fontWeight: '700' },
+  metricValue: { color: '#A3D94A', fontSize: 13, fontWeight: '800' },
 });
 
 const farmStyles = StyleSheet.create({
