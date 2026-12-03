@@ -1,5 +1,16 @@
 import * as Sentry from '@sentry/react-native';
 
+// Suppress verbose logs in production to avoid leaking data to log aggregators
+if (!__DEV__) {
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
+  const noop = () => {};
+  console.log = noop;
+  console.info = noop;
+  console.debug = noop;
+  console.warn = noop;
+  // console.error is kept — Sentry and ErrorUtils rely on it
+}
+
 const dsn = process.env.EXPO_PUBLIC_SENTRY_DSN;
 if (dsn) {
   Sentry.init({

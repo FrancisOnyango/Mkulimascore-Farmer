@@ -2,20 +2,21 @@
   "expo": {
     "name": "Mkulima",
     "slug": "mkulima-farmer",
-    "version": "0.1.9",
+    "version": "0.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "mkulima",
     "userInterfaceStyle": "light",
     "android": {
       "package": "com.mkulimascore.farmer",
-      "versionCode": 10,
+      "versionCode": 11,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#F2EEF6"
       },
       "softwareKeyboardLayoutMode": "resize",
       "predictiveBackGestureEnabled": true,
+      "usesCleartextTraffic": false,
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.READ_MEDIA_IMAGES",
@@ -54,7 +55,10 @@
     },
     "plugins": [
       "expo-router",
-      "@react-native-google-signin/google-signin",
+      [
+        "@react-native-google-signin/google-signin",
+        {}
+      ],
       "expo-secure-store",
       "expo-sqlite",
       [
@@ -78,6 +82,7 @@
       ],
       "expo-document-picker",
       "expo-font",
+      "expo-screen-capture",
       [
         "expo-splash-screen",
         {
@@ -86,17 +91,7 @@
           "resizeMode": "contain",
           "backgroundColor": "#F2EEF6"
         }
-      ],
-      [
-        "@sentry/react-native/expo",
-        {
-          "organization": "REPLACE_WITH_SENTRY_ORG",
-          "project": "mkulima-farmer",
-          "url": "https://sentry.io/",
-          "disableAutoUpload": true
-        }
-      ],
-      "@react-native-google-signin/google-signin"
+      ]
     ],
     "extra": {
       "appRole": "farmer",

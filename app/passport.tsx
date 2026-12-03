@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import * as ScreenCapture from 'expo-screen-capture';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
@@ -23,6 +24,11 @@ export default function PassportScreen() {
   const { passport, farms, enterprises, consents, financing, records, activity, refresh } = useAppData();
   const [nationalId, setNationalId] = useState('');
   const [savingId, setSavingId] = useState(false);
+
+  useEffect(() => {
+    void ScreenCapture.preventScreenCaptureAsync();
+    return () => { void ScreenCapture.allowScreenCaptureAsync(); };
+  }, []);
   if (!passport) return <AppShell><Body>Loading passport...</Body></AppShell>;
   const activeConsents = consents.filter((consent) => consent.status === 'active');
   const nextActions = passportNextActions({ passport, farms, enterprises, records, consents, activity });

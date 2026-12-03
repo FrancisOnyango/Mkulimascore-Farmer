@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import * as ScreenCapture from 'expo-screen-capture';
 import { router } from 'expo-router';
 import { AppShell } from '@/components/AppShell';
 import { Body, Caption, H2 } from '@/components/Typography';
@@ -15,6 +16,11 @@ export default function Identity() {
   const [draft, setDraft] = useState<OnboardingDraft>({ intent: 'new', step: 'identity' });
   const [error, setError] = useState<string | null>(null);
   const [showCounties, setShowCounties] = useState(false);
+
+  useEffect(() => {
+    void ScreenCapture.preventScreenCaptureAsync();
+    return () => { void ScreenCapture.allowScreenCaptureAsync(); };
+  }, []);
 
   useEffect(() => {
     void FarmerAppService.getSessionState().then((session) => {

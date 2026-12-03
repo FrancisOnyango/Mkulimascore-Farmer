@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import * as ScreenCapture from 'expo-screen-capture';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppShell } from '@/components/AppShell';
@@ -25,6 +26,12 @@ function verificationBadge(state: VerificationState, sw: boolean) {
 export default function Profile() {
   const { passport, farms, enterprises, selectedFarmId, consents, settings } = useAppData();
   const [signingOut, setSigningOut] = useState(false);
+
+  useEffect(() => {
+    void ScreenCapture.preventScreenCaptureAsync();
+    return () => { void ScreenCapture.allowScreenCaptureAsync(); };
+  }, []);
+
   if (!passport) return <AppShell><Body>Loading profile...</Body></AppShell>;
 
   const sw = settings.language === 'sw';
