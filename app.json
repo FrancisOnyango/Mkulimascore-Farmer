@@ -4,15 +4,15 @@
     "slug": "mkulima-farmer",
     "version": "0.2.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/branding/icon-mark.webp",
     "scheme": "mkulima",
     "userInterfaceStyle": "light",
     "android": {
       "package": "com.mkulimascore.farmer",
       "versionCode": 11,
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#F2EEF6"
+        "foregroundImage": "./assets/branding/icon-mark.webp",
+        "backgroundColor": "#FFFFFF"
       },
       "softwareKeyboardLayoutMode": "resize",
       "predictiveBackGestureEnabled": true,
@@ -87,7 +87,7 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/icon.png",
+          "image": "./assets/branding/icon-mark.webp",
           "imageWidth": 180,
           "resizeMode": "contain",
           "backgroundColor": "#F2EEF6"
