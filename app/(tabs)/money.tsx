@@ -289,10 +289,10 @@ function SnapshotMetric({ value, label, sub, valueColor }: {
 const styles = StyleSheet.create({
   lead: { color: colors.muted, marginTop: spacing.sm, marginBottom: spacing.xl },
 
-  snapshotCard: { marginBottom: spacing.lg, padding: 0, overflow: 'hidden' },
+  snapshotCard: { marginBottom: spacing.lg, padding: 0, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.07)', borderColor: 'rgba(255,255,255,0.10)' },
   snapshotStrip: { flexDirection: 'row' },
   snapshotItem: { flex: 1, alignItems: 'center', paddingVertical: spacing.md, gap: 2 },
-  snapshotDivider: { width: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginVertical: spacing.sm },
+  snapshotDivider: { width: StyleSheet.hairlineWidth, backgroundColor: 'rgba(255,255,255,0.12)', marginVertical: spacing.sm },
   snapshotNum: { letterSpacing: -0.5 },
   snapshotLabel: { textTransform: 'uppercase', letterSpacing: 0.4 },
   snapshotMonth: { color: colors.faint },
@@ -308,10 +308,10 @@ const styles = StyleSheet.create({
   actionCard: {
     width: '31%',
     flexGrow: 1,
-    backgroundColor: colors.surfaceGlass,
+    backgroundColor: 'rgba(255,255,255,0.07)',
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: 'rgba(255,255,255,0.10)',
     padding: spacing.md,
     minHeight: 118,
     alignItems: 'flex-start',
@@ -321,7 +321,7 @@ const styles = StyleSheet.create({
   actionTitle: { fontWeight: '800', fontSize: 13, marginBottom: 3, lineHeight: 17 },
   actionSub: { lineHeight: 15 },
 
-  syncCard: { backgroundColor: colors.warningSoft, marginBottom: spacing.md },
+  syncCard: { backgroundColor: 'rgba(224,123,48,0.14)', marginBottom: spacing.md },
   syncRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   syncText: { flex: 1, color: colors.warmInk },
 
@@ -329,12 +329,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    backgroundColor: colors.brandSoft,
-    borderColor: colors.brand + '33',
+    backgroundColor: 'rgba(163,217,74,0.09)',
+    borderColor: 'rgba(163,217,74,0.22)',
     marginBottom: spacing.lg,
     minHeight: 68
   },
-  navIcon: { width: 44, height: 44, borderRadius: radius.md, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', ...shadow.card },
-  navTitle: { color: colors.brandDark },
+  navIcon: { width: 44, height: 44, borderRadius: radius.md, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center', ...shadow.card },
+  navTitle: { color: colors.brand },
   navSub: { marginTop: 2 },
 });

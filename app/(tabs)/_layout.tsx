@@ -1,8 +1,8 @@
 import React from 'react';
-import { Platform, StyleSheet } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, layout } from '@/constants/theme';
+import { colors, layout, radius, spacing } from '@/constants/theme';
 import { getStrings } from '@/constants/strings';
 import { useAppData } from '@/context/AppDataContext';
 import { useMobileLayout } from '@/hooks/useMobileLayout';
@@ -12,8 +12,16 @@ function TabIcon({ name, focused }: { name: keyof typeof Ionicons.glyphMap; focu
     <Ionicons
       name={name}
       size={focused ? layout.tabBarIcon + 1 : layout.tabBarIcon}
-      color={focused ? colors.brand : colors.faint}
+      color={focused ? colors.brand : 'rgba(255,255,255,0.40)'}
     />
+  );
+}
+
+function ScanTabIcon({ focused }: { focused: boolean }) {
+  return (
+    <View style={[styles.scanCircle, focused && styles.scanCircleActive]}>
+      <Ionicons name="scan-outline" size={22} color={focused ? '#0D1007' : colors.brand} />
+    </View>
   );
 }
 
@@ -26,22 +34,22 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.brandDark,
-        tabBarInactiveTintColor: colors.muted,
+        tabBarActiveTintColor: colors.brand,
+        tabBarInactiveTintColor: 'rgba(255,255,255,0.40)',
         tabBarHideOnKeyboard: true,
         tabBarAllowFontScaling: false,
         tabBarStyle: {
           height: tabBarHeight,
-          paddingTop: 4,
+          paddingTop: 6,
           paddingBottom: tabBottomInset,
-          borderTopWidth: StyleSheet.hairlineWidth,
-          borderTopColor: 'rgba(14,59,34,0.10)',
-          backgroundColor: colors.surfaceGlass,
-          elevation: 8,
-          shadowColor: colors.brandDark,
-          shadowOpacity: Platform.OS === 'ios' ? 0.12 : 0.16,
-          shadowRadius: 18,
-          shadowOffset: { width: 0, height: -6 }
+          borderTopWidth: 1,
+          borderTopColor: 'rgba(255,255,255,0.08)',
+          backgroundColor: '#0D1007',
+          elevation: 20,
+          shadowColor: '#000000',
+          shadowOpacity: Platform.OS === 'ios' ? 0.5 : 0.6,
+          shadowRadius: 20,
+          shadowOffset: { width: 0, height: -4 }
         },
         tabBarItemStyle: {
           paddingTop: 2,
@@ -77,7 +85,9 @@ export default function TabsLayout() {
         options={{
           title: strings.tabs.money,
           tabBarAccessibilityLabel: strings.tabs.money,
-          tabBarIcon: ({ focused }) => <TabIcon name={focused ? 'cash' : 'cash-outline'} focused={focused} />
+          tabBarIcon: ({ focused }) => <ScanTabIcon focused={focused} />,
+          tabBarLabel: () => null,
+          tabBarItemStyle: { paddingTop: 0, marginTop: -6 }
         }}
       />
       <Tabs.Screen
@@ -94,3 +104,20 @@ export default function TabsLayout() {
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  scanCircle: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: 'rgba(163,217,74,0.15)',
+    borderWidth: 2,
+    borderColor: colors.brand,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scanCircleActive: {
+    backgroundColor: colors.brand,
+    borderColor: colors.brand,
+  }
+});

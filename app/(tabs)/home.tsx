@@ -162,10 +162,10 @@ function formatForecastDay(dayStr: string, index: number, sw: boolean): string {
 }
 
 const PRIORITY_META: Record<AdvisoryPriority, { label: string; labelSw: string; bg: string; text: string; border: string }> = {
-  urgent:   { label: 'Action needed',  labelSw: 'Hatua inahitajika', bg: '#FFF1EE', text: colors.danger,  border: colors.danger },
-  advisory: { label: 'Advisory',       labelSw: 'Ushauri',           bg: '#FEF8EC', text: colors.harvest, border: colors.harvest },
-  watch:    { label: 'Watch',          labelSw: 'Angalia',           bg: '#EAF0FD', text: colors.info,    border: colors.info },
-  clear:    { label: 'All clear',      labelSw: 'Hali nzuri',        bg: '#E5F3EB', text: colors.success, border: colors.success }
+  urgent:   { label: 'Action needed',  labelSw: 'Hatua inahitajika', bg: 'rgba(224,85,53,0.14)',  text: '#FF7055',  border: '#E05535' },
+  advisory: { label: 'Advisory',       labelSw: 'Ushauri',           bg: 'rgba(224,123,48,0.14)', text: '#F0A050',  border: '#E07B30' },
+  watch:    { label: 'Watch',          labelSw: 'Angalia',           bg: 'rgba(91,196,232,0.12)', text: '#7DD4F0',  border: '#5BC4E8' },
+  clear:    { label: 'All clear',      labelSw: 'Hali nzuri',        bg: 'rgba(163,217,74,0.12)', text: '#A3D94A',  border: '#A3D94A' }
 };
 
 function quickActions(sw: boolean) {
@@ -175,32 +175,32 @@ function quickActions(sw: boolean) {
       title: sw ? 'Mazao yangu' : 'My crops',
       sub: sw ? 'Angalia hali ya mazao' : 'Satellite health check',
       route: '/insights/crop',
-      accent: colors.earthMid,
-      bg: colors.earthSoft
+      accent: '#A3D94A',
+      bg: 'rgba(163,217,74,0.10)'
     },
     {
       icon: 'layers' as const,
       title: sw ? 'Udongo wangu' : 'My soil',
       sub: sw ? 'pH, unyevu, rutuba' : 'pH, moisture, nutrients',
       route: '/insights/soil',
-      accent: colors.harvest,
-      bg: colors.harvestSoft
+      accent: '#E07B30',
+      bg: 'rgba(224,123,48,0.10)'
     },
     {
       icon: 'create' as const,
       title: sw ? 'Rekodi shughuli' : 'Record activity',
       sub: sw ? 'Upandaji, mavuno, mauzo, gharama' : 'Planting, harvest, sales, costs',
       route: '/add',
-      accent: colors.brand,
-      bg: colors.brandSoft
+      accent: '#A3D94A',
+      bg: 'rgba(163,217,74,0.10)'
     },
     {
       icon: 'cash' as const,
       title: sw ? 'Kupata mkopo' : 'Get financing',
-      sub: sw ? 'Mikopo, bima, pembejeo' : 'Loans, insurance, inputs',
+      sub: sw ? 'Mikopo, bima, pembejeo' : 'Matched products for your farm',
       route: '/financing-start',
-      accent: colors.brandDark,
-      bg: colors.accentSoft
+      accent: '#5BC4E8',
+      bg: 'rgba(91,196,232,0.10)'
     }
   ] as const;
 }
@@ -847,7 +847,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     alignSelf: 'flex-start'
   },
-  wxPillActive: { backgroundColor: 'rgba(26,107,64,0.35)' },
+  wxPillActive: { backgroundColor: 'rgba(163,217,74,0.20)' },
   wxCondition: { color: 'rgba(255,255,255,0.65)', fontSize: 12, fontWeight: '700' },
   wxConditionActive: { color: '#fff' },
   dateText: { color: 'rgba(255,255,255,0.45)', fontSize: 11, fontWeight: '700', letterSpacing: 0.2 },
@@ -877,7 +877,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm
   },
   advisoryBody: {
-    color: colors.text,
+    color: 'rgba(255,255,255,0.78)',
     fontSize: 15,
     lineHeight: 23,
     marginBottom: spacing.md
@@ -940,10 +940,10 @@ const styles = StyleSheet.create({
   // Intelligence strip
   intelStrip: {
     flexDirection: 'row',
-    backgroundColor: colors.surface,
+    backgroundColor: 'rgba(255,255,255,0.07)',
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: 'rgba(255,255,255,0.12)',
     marginBottom: spacing.lg,
     overflow: 'hidden',
     ...shadow.card
@@ -993,7 +993,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: 'rgba(255,255,255,0.10)',
     padding: spacing.md,
     minHeight: 112,
     justifyContent: 'flex-start',
@@ -1015,21 +1015,21 @@ const styles = StyleSheet.create({
   forecastContent: { paddingHorizontal: 4, gap: spacing.xs },
   forecastDay: {
     alignItems: 'center',
-    backgroundColor: colors.surface,
+    backgroundColor: 'rgba(255,255,255,0.07)',
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: 'rgba(255,255,255,0.10)',
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.md,
     minWidth: 70,
     gap: 5,
     ...shadow.card
   },
-  forecastDayToday: { backgroundColor: colors.midnight, borderColor: colors.midnight },
-  forecastDayLabel: { color: colors.muted, fontSize: 9, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.5 },
-  forecastDayLabelToday: { color: 'rgba(255,255,255,0.55)' },
-  forecastTemp: { color: colors.ink, fontSize: 14, fontWeight: '800' },
-  forecastTempToday: { color: '#fff' },
+  forecastDayToday: { backgroundColor: 'rgba(163,217,74,0.14)', borderColor: 'rgba(163,217,74,0.30)' },
+  forecastDayLabel: { color: 'rgba(255,255,255,0.40)', fontSize: 9, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.5 },
+  forecastDayLabelToday: { color: 'rgba(163,217,74,0.80)' },
+  forecastTemp: { color: 'rgba(255,255,255,0.84)', fontSize: 14, fontWeight: '800' },
+  forecastTempToday: { color: '#A3D94A' },
   forecastRainRow: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   forecastRainPct: { color: colors.info, fontSize: 9, fontWeight: '700' },
 
@@ -1044,26 +1044,26 @@ const styles = StyleSheet.create({
   marketScroll: { marginBottom: spacing.md, marginHorizontal: -4 },
   marketContent: { paddingHorizontal: 4, gap: spacing.sm },
   marketChip: {
-    backgroundColor: colors.surface,
+    backgroundColor: 'rgba(255,255,255,0.08)',
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: 'rgba(255,255,255,0.12)',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     alignItems: 'center',
     minWidth: 90,
     ...shadow.card,
   },
-  marketCommodity: { color: colors.muted, fontSize: 10, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.4 },
-  marketPrice: { color: colors.ink, fontSize: 15, fontWeight: '800', marginTop: 2 },
-  marketMovement: { color: colors.muted, fontSize: 10, fontWeight: '600', marginTop: 1 },
+  marketCommodity: { color: 'rgba(255,255,255,0.45)', fontSize: 10, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.4 },
+  marketPrice: { color: '#FFFFFF', fontSize: 15, fontWeight: '800', marginTop: 2 },
+  marketMovement: { color: 'rgba(255,255,255,0.45)', fontSize: 10, fontWeight: '600', marginTop: 1 },
 
   // Farm profile progress
   progressCard: {
-    backgroundColor: colors.surface,
+    backgroundColor: 'rgba(255,255,255,0.07)',
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: 'rgba(255,255,255,0.12)',
     padding: spacing.md,
     marginBottom: spacing.md,
     ...shadow.card,
@@ -1097,10 +1097,10 @@ const styles = StyleSheet.create({
 
   // Dairy enterprise card
   enterpriseCard: {
-    backgroundColor: '#EAF4FD',
+    backgroundColor: 'rgba(91,196,232,0.09)',
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: 'rgba(45,111,187,0.15)',
+    borderColor: 'rgba(91,196,232,0.20)',
     padding: spacing.md,
     marginBottom: spacing.lg,
   },
@@ -1114,7 +1114,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: 'rgba(45,111,187,0.12)',
+    backgroundColor: 'rgba(91,196,232,0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1147,8 +1147,8 @@ const styles = StyleSheet.create({
     borderColor: colors.brand,
   },
   enterpriseCardCrop: {
-    backgroundColor: '#F0F7EC',
-    borderColor: 'rgba(56,142,60,0.15)',
+    backgroundColor: 'rgba(163,217,74,0.09)',
+    borderColor: 'rgba(163,217,74,0.20)',
   },
   enterpriseBtnCrop: {
     backgroundColor: colors.success,
@@ -1157,6 +1157,6 @@ const styles = StyleSheet.create({
   enterpriseBtnText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#fff',
+    color: '#0D1007',
   },
 });

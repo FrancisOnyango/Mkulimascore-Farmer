@@ -1,53 +1,55 @@
+// TerraTech-inspired dark earth palette — deep olive canvas, lime-green brand, orange alerts
+
 export const colors = {
-  // ── Brand — from MkulimaScore logo identity (deep forest + growth green) ──
-  brand: '#1A6B40',           // primary forest green  — links, icons, active states
-  brandDark: '#0E3B22',       // deep forest           — primary buttons, dark headers
-  brandSoft: '#E6F4EC',       // pale green tint       — chip backgrounds, banners
-  brandMist: '#F2FAF6',       // near-white green      — subtle surface tints
-  accent: '#1A6B40',
-  accentSoft: '#E6F4EC',
+  // ── Brand — bright lime chartreuse (growth signal) ────────────────────────
+  brand: '#A3D94A',           // active states, CTAs, progress bars
+  brandDark: '#7CB730',       // pressed / deeper brand
+  brandSoft: 'rgba(163,217,74,0.14)',  // soft lime tint for card backgrounds
+  brandMist: 'rgba(163,217,74,0.07)',
+  accent: '#A3D94A',
+  accentSoft: 'rgba(163,217,74,0.14)',
 
-  // ── Text hierarchy ───────────────────────────────────────────────────────
-  ink: '#0A2316',             // near-black forest     — primary display text
-  text: '#1A3D2F',            // dark body             — paragraphs, descriptions
-  muted: '#3D6B53',           // mid-forest            — secondary / supporting text
-  faint: '#7DAD8E',           // soft mint             — captions, hints, placeholders
+  // ── Text hierarchy — light on dark ───────────────────────────────────────
+  ink: '#FFFFFF',                       // primary display text
+  text: 'rgba(255,255,255,0.84)',       // body paragraphs
+  muted: 'rgba(255,255,255,0.50)',      // secondary / supporting
+  faint: 'rgba(255,255,255,0.28)',      // captions, hints, placeholders
 
-  // ── Structural surfaces ──────────────────────────────────────────────────
-  line: '#C8E2D4',            // soft green border     — dividers, card outlines
-  surface: '#FFFFFF',
-  surfaceAlt: '#F2FAF6',      // = brandMist
-  surfaceGlass: 'rgba(255,255,255,0.86)',
-  surfaceWarm: '#FAFDF8',     // warm near-white
-  canvas: '#F4F9F5',          // fresh light green     — screen background
+  // ── Structural surfaces — glassmorphism on dark olive ────────────────────
+  line: 'rgba(255,255,255,0.12)',
+  surface: 'rgba(255,255,255,0.08)',
+  surfaceAlt: 'rgba(255,255,255,0.05)',
+  surfaceGlass: 'rgba(255,255,255,0.09)',
+  surfaceWarm: 'rgba(255,255,255,0.06)',
+  canvas: '#141508',                   // main screen background — dark olive-black
 
-  // ── Agricultural domain ──────────────────────────────────────────────────
-  earth: '#0E3B22',           // deep forest (= brandDark)
-  earthMid: '#1A6B40',        // forest green (= brand)
-  earthSoft: '#E6F4EC',       // soft green (= brandSoft)
-  harvest: '#B05E00',         // rich amber            — money, financial highlight
-  harvestSoft: '#FEF0E3',     // pale amber
+  // ── Agricultural domain ───────────────────────────────────────────────────
+  earth: '#1E220E',
+  earthMid: '#A3D94A',                 // = brand
+  earthSoft: 'rgba(163,217,74,0.12)',
+  harvest: '#E07B30',                  // amber orange — money, financial
+  harvestSoft: 'rgba(224,123,48,0.18)',
 
   // ── Status ───────────────────────────────────────────────────────────────
-  warm: '#FFF4E0',
-  warmInk: '#7A4600',
-  success: '#19804A',         // slightly brighter than brand for positive feedback
-  successSoft: '#E3F5EC',
-  warning: '#C96C00',
-  warningSoft: '#FEF3E2',
-  danger: '#AD3324',
-  dangerSoft: '#FDEAE7',
-  info: '#1A6B70',            // teal for informational
-  infoSoft: '#E5F3F5',
-  water: '#1A6B70',           // teal — water/irrigation screens
-  waterSoft: '#E5F3F5',
-  clay: '#9C4F38',
-  claySoft: '#F5E8E3',
+  warm: 'rgba(224,123,48,0.18)',
+  warmInk: '#F0A050',
+  success: '#A3D94A',
+  successSoft: 'rgba(163,217,74,0.15)',
+  warning: '#E07B30',
+  warningSoft: 'rgba(224,123,48,0.20)',
+  danger: '#E05535',
+  dangerSoft: 'rgba(224,85,53,0.20)',
+  info: '#5BC4E8',
+  infoSoft: 'rgba(91,196,232,0.15)',
+  water: '#5BC4E8',
+  waterSoft: 'rgba(91,196,232,0.15)',
+  clay: '#C07840',
+  claySoft: 'rgba(192,120,64,0.18)',
 
   // ── Deep / hero surfaces ─────────────────────────────────────────────────
-  dark: '#0E3B22',
-  midnight: '#051A0C',
-  midnightGlow: '#0C2E17',    // slightly lighter deep for layering
+  dark: '#0E1007',
+  midnight: '#0D1007',
+  midnightGlow: '#1A1E0D',
 } as const;
 
 export const radius = {
@@ -68,7 +70,6 @@ export const spacing = {
   xxxl: 44
 } as const;
 
-/** Mobile chrome — keep screens, tab bar and FAB aligned. */
 export const layout = {
   screenPadCompact: 12,
   screenPad: 16,
@@ -89,18 +90,18 @@ export const layout = {
 
 export const shadow = {
   card: {
-    shadowColor: '#0E3B22',
-    shadowOpacity: 0.08,
+    shadowColor: '#000000',
+    shadowOpacity: 0.35,
     shadowRadius: 20,
     shadowOffset: { width: 0, height: 8 },
-    elevation: 3
+    elevation: 5
   },
   lift: {
-    shadowColor: '#0E3B22',
-    shadowOpacity: 0.14,
+    shadowColor: '#000000',
+    shadowOpacity: 0.55,
     shadowRadius: 28,
     shadowOffset: { width: 0, height: 16 },
-    elevation: 6
+    elevation: 10
   }
 };
 

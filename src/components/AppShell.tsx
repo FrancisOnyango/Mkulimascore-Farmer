@@ -77,26 +77,26 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     padding: spacing.md,
     borderRadius: radius.md,
-    backgroundColor: colors.claySoft,
+    backgroundColor: 'rgba(224,85,53,0.14)',
     borderWidth: 1,
-    borderColor: '#DFC2C0',
+    borderColor: 'rgba(224,85,53,0.30)',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.md
   },
-  errorTitle: { flex: 1, color: colors.clay, fontSize: 14, fontWeight: '800' },
-  errorAction: { color: colors.brandDark, fontSize: 14, fontWeight: '800' },
+  errorTitle: { flex: 1, color: '#FF7055', fontSize: 14, fontWeight: '800' },
+  errorAction: { color: colors.brand, fontSize: 14, fontWeight: '800' },
   offlineBanner: {
     marginTop: spacing.sm,
     padding: spacing.md,
     borderRadius: radius.md,
-    backgroundColor: colors.warm,
+    backgroundColor: 'rgba(224,123,48,0.14)',
     borderWidth: 1,
-    borderColor: '#E8D0A8',
+    borderColor: 'rgba(224,123,48,0.28)',
     ...shadow.card
   },
   offlineTitle: { color: colors.warmInk, fontWeight: '800' },
   offlineText: { marginTop: 2 },
-  freshness: { marginTop: spacing.xs, fontSize: 12, fontWeight: '700' }
+  freshness: { marginTop: spacing.xs, fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.28)' }
 });
