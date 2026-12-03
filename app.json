@@ -84,7 +84,6 @@
       ],
       "expo-document-picker",
       "expo-font",
-      "expo-screen-capture",
       [
         "expo-splash-screen",
         {
