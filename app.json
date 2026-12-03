@@ -57,7 +57,9 @@
       "expo-router",
       [
         "@react-native-google-signin/google-signin",
-        {}
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.288586694506-fek9pn1pq093ddd33d5rsdpv7e34fc7f"
+        }
       ],
       "expo-secure-store",
       "expo-sqlite",
