@@ -38,7 +38,7 @@ function useDeepLinkHandler() {
         const path = parsed.pathname.replace(/^\/+/, '');
         const params = Object.fromEntries(parsed.searchParams.entries());
         if (path === 'auth/verify' || path === 'otp') {
-          router.replace({ pathname: '/(auth)/verify', params });
+          router.replace({ pathname: '/(auth)/otp', params });
         } else if (path.startsWith('farm/')) {
           const farmId = path.split('/')[1];
           if (farmId) router.push({ pathname: '/farm/[id]', params: { id: farmId } });
@@ -138,6 +138,8 @@ export default function RootLayout() {
           <Stack.Screen name="sync" options={{ title: 'Sync' }} />
           <Stack.Screen name="record-planting" options={{ title: 'Record planting' }} />
           <Stack.Screen name="record-harvest" options={{ title: 'Record harvest' }} />
+          <Stack.Screen name="record-milk" options={{ title: 'Record milk production' }} />
+          <Stack.Screen name="add/planting" options={{ title: 'Record planting', presentation: 'modal' }} />
         </Stack>
     </>
   );

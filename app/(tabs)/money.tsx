@@ -30,7 +30,7 @@ const RECORD_ACTIONS: RecordAction[] = [
     titleSw: 'Nilinunua kitu',
     subEn: 'Input, feed, supplies',
     subSw: 'Pembejeo, chakula, vifaa',
-    route: '/add/expense',
+    route: '/add/cost',
     accent: '#946018'
   },
   {
@@ -57,7 +57,7 @@ const RECORD_ACTIONS: RecordAction[] = [
     titleSw: 'Nilivuna',
     subEn: 'Quantity and quality',
     subSw: 'Kiasi na ubora',
-    route: '/add/harvest',
+    route: '/record-harvest',
     accent: colors.brandDark
   },
   {
@@ -66,7 +66,7 @@ const RECORD_ACTIONS: RecordAction[] = [
     titleSw: 'Nilipata maziwa',
     subEn: 'Litres milked or delivered',
     subSw: 'Lita zilizokamua au kutolewa',
-    route: '/add/milk',
+    route: '/record-milk',
     accent: '#3A7FB5'
   },
   {
@@ -75,7 +75,7 @@ const RECORD_ACTIONS: RecordAction[] = [
     titleSw: 'Piga picha',
     subEn: 'Crop, animal or document',
     subSw: 'Mazao, mnyama au hati',
-    route: '/add/photo',
+    route: '/add/observation',
     accent: colors.clay
   }
 ];
