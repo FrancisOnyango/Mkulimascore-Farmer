@@ -29,6 +29,7 @@
       "env": {
         "EXPO_PUBLIC_APP_MODE": "production",
         "EXPO_PUBLIC_ENVIRONMENT": "production",
+        "EXPO_PUBLIC_API_BASE_URL": "https://v27oclbqdpqr576iubuqxdumpy0qlviw.lambda-url.us-east-1.on.aws",
         "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "288586694506-fek9pn1pq093ddd33d5rsdpv7e34fc7f.apps.googleusercontent.com"
       },
       "android": {
