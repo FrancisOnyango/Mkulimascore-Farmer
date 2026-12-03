@@ -9,8 +9,7 @@
         "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "288586694506-fek9pn1pq093ddd33d5rsdpv7e34fc7f.apps.googleusercontent.com"
       },
       "android": {
-        "buildType": "apk",
-        "gradleCommand": ":app:assembleDebug"
+        "buildType": "apk"
       }
     },
     "staging": {

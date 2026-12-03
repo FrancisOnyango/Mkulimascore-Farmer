@@ -9,7 +9,8 @@
           "expo-notifications",
           "react-native-maps",
           "react-native-reanimated",
-          "react-native-worklets"
+          "react-native-worklets",
+          "@sentry/react-native"
         ]
       }
     }
